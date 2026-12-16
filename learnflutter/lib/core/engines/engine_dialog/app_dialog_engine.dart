@@ -4,6 +4,7 @@ import 'package:learnflutter/core/engines/engine_dialog/widgets/dialog_base_widg
 import 'package:learnflutter/core/engines/engine_dialog/widgets/process_stepper_widget.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/multi_transfer_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/update_patch_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/transaction_success_dialog.dart';
 import 'package:learnflutter/core/utils/utils_helper.dart';
 import 'package:learnflutter/shared/widgets/highlighted_text.dart';
 
@@ -289,6 +290,51 @@ class AppDialogEngine {
           ),
         );
       },
+    );
+  }
+
+  /// Hiển thị dialog **giao dịch thành công** — card 3D (nghiêng theo cảm biến/kéo tay),
+  /// check mark tự vẽ, confetti, số tiền đếm tăng, biên lai dạng vé.
+  ///
+  /// - [details]       : các dòng (nhãn, giá trị) trên biên lai.
+  /// - [transactionId] : hiển thị cuối biên lai, tap để copy.
+  /// - [onShare]       : null → ẩn nút chia sẻ.
+  static Future<void> showTransactionSuccess(
+    BuildContext context, {
+    required num amount,
+    String currency = '₫',
+    String title = 'Giao dịch thành công',
+    String? subtitle,
+    List<(String, String)> details = const [],
+    String? transactionId,
+    Color accentColor = const Color(0xFF16A34A),
+    VoidCallback? onDone,
+    VoidCallback? onShare,
+    bool showConfetti = true,
+    bool enableTilt = true,
+  }) {
+    return showGeneralDialog(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.6),
+      barrierDismissible: false,
+      barrierLabel: 'app_transaction_success_dialog',
+      // Entrance (3D flip, check, confetti) is animated inside the widget.
+      transitionDuration: const Duration(milliseconds: 200),
+      transitionBuilder: (ctx, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+      pageBuilder: (ctx, _, __) => AppTransactionSuccessDialog(
+        amount: amount,
+        currency: currency,
+        title: title,
+        subtitle: subtitle,
+        details: details,
+        transactionId: transactionId,
+        accentColor: accentColor,
+        onDone: onDone,
+        onShare: onShare,
+        showConfetti: showConfetti,
+        enableTilt: enableTilt,
+      ),
     );
   }
 

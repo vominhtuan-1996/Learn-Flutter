@@ -21,6 +21,7 @@
 /// AppDialogEngine.error('...');
 /// AppDialogEngine.warning('...', onConfirm: () {});
 /// AppDialogEngine.showUpdatePatch(version: '1.2.3', changelog: [...], onUpdate: () {});
+/// AppDialogEngine.showTransactionSuccess(context, amount: 1250000, details: [('Người nhận', 'A')]);
 /// ```
 ///
 /// ## Snackbar shortcuts:
@@ -41,3 +42,4 @@ export 'widgets/snackbar_base_widget.dart';
 export 'widgets/process_stepper_widget.dart';
 export 'widgets/multi_transfer_dialog.dart';
 export 'widgets/update_patch_dialog.dart';
+export 'widgets/transaction_success_dialog.dart';
