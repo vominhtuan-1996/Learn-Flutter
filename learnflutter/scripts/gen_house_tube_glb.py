@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tube house 4 m x 22 m (nha ong), one storey -> assets/3d/house_tube.glb and
-assets/3d/house_tube_interior.glb (no roof/ceiling, to see the rooms).
+"""Tube house 4 m x 22 m (nha ong), one storey -> assets/3d/house/house_tube.glb and
+assets/3d/house/house_tube_interior.glb (no roof/ceiling, to see the rooms).
 glTF 2.0, meters, Y-up. Front faces +Z. Procedural, not photogrammetry.
 
 Plan (outer 4.0 x 22.0 m, X = width, Z = length, front at +Z):
@@ -45,6 +45,13 @@ XW, ZF, ZB = 2.0, 11.0, -11.0      # half width, front / back outer faces
 IX, IZF, IZB = XW - T, ZF - T, ZB + T
 ZY = -7.5                          # wall between toilet/corridor and drying yard
 
+# exterior openings: (center, width, sill, height) -- shared with gen_house_tube_2d.py
+FRONT = [(0.8, 1.0, 0, 2.1), (-0.8, 1.0, 0.9, 1.2)]
+BACK = [(0.0, 1.2, 1.2, 0.8)]
+LEFT = [(10.0, 1.0, 0.9, 1.2), (3.8, 0.9, 1.1, 0.9), (0.5, 1.0, 0.9, 1.2),
+        (-3.0, 1.0, 0.9, 1.2), (-6.2, 0.5, 1.5, 0.5)]
+RIGHT = [(9.5, 1.2, 0.9, 1.2), (3.5, 0.9, 1.1, 0.9), (-1.2, 0.6, 1.3, 0.6), (-4.5, 0.6, 1.3, 0.6)]
+
 
 def build(with_roof):
     G.parts.clear()
@@ -74,11 +81,7 @@ def build(with_roof):
 
     # ---- exterior walls (center, width, sill, height) ---------------------------
     cf, cb, cl, cr = ZF - T / 2, ZB + T / 2, -XW + T / 2, XW - T / 2
-    front = [(0.8, 1.0, 0, 2.1), (-0.8, 1.0, 0.9, 1.2)]
-    back = [(0.0, 1.2, 1.2, 0.8)]
-    left = [(10.0, 1.0, 0.9, 1.2), (3.8, 0.9, 1.1, 0.9), (0.5, 1.0, 0.9, 1.2),
-            (-3.0, 1.0, 0.9, 1.2), (-6.2, 0.5, 1.5, 0.5)]
-    right = [(9.5, 1.2, 0.9, 1.2), (3.5, 0.9, 1.1, 0.9), (-1.2, 0.6, 1.3, 0.6), (-4.5, 0.6, 1.3, 0.6)]
+    front, back, left, right = FRONT, BACK, LEFT, RIGHT
     wall("wall_front", "x", cf, -XW, XW, T, front)
     wall("wall_back", "x", cb, -XW, XW, T, back)
     wall("wall_left", "z", cl, IZB, IZF, T, left)
@@ -648,6 +651,6 @@ def export(path, with_roof):
 
 
 if __name__ == "__main__":
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "assets/3d"
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "assets/3d/house"
     export(out / "house_tube.glb", True)
     export(out / "house_tube_interior.glb", False)
