@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:learnflutter/app/theme/app_colors.dart';
 
 class CustomTextField extends StatefulWidget {
-  CustomTextField({
+  const CustomTextField({
     super.key,
     this.controller,
     this.prefixIcon,
@@ -29,11 +29,13 @@ class CustomTextField extends StatefulWidget {
     required this.textCapitalization,
     this.enabled,
     required this.isShowCounterText,
+    this.onSuffixTap,
+    this.suffixClearsText = false,
   });
 
   @override
   State<CustomTextField> createState() => _CustomTextFieldState();
-  TextEditingController? controller;
+  final TextEditingController? controller;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   final ValueChanged<String>? onTextChange;
@@ -57,11 +59,22 @@ class CustomTextField extends StatefulWidget {
   final TextCapitalization textCapitalization;
   final bool? enabled;
   final bool isShowCounterText;
+
+  /// Tap on [suffixIcon] (e.g. toggle password visibility).
+  final VoidCallback? onSuffixTap;
+
+  /// Make [suffixIcon] a clear button. Off by default — the suffix used to always
+  /// wipe the text, which erased passwords when the suffix was an eye icon.
+  final bool suffixClearsText;
 }
 
 class _CustomTextFieldState extends State<CustomTextField> {
   final FocusNode focusNode = FocusNode();
+  TextEditingController? _ownController;
   bool focus = false;
+
+  TextEditingController get _controller =>
+      widget.controller ?? (_ownController ??= TextEditingController());
 
   void _focusChange() {
     setState(() {
@@ -72,15 +85,15 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   void initState() {
-    widget.controller ??= TextEditingController();
-
-    focusNode.addListener(_focusChange);
     super.initState();
+    focusNode.addListener(_focusChange);
   }
 
   @override
   void dispose() {
     focusNode.removeListener(_focusChange);
+    focusNode.dispose();
+    _ownController?.dispose(); // only the one we created; callers own theirs
     super.dispose();
   }
 
@@ -121,7 +134,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
             Expanded(
               child: TextField(
                 maxLength: widget.maxLenght,
-                controller: widget.controller,
+                controller: _controller,
                 textAlign: widget.textAlign,
                 onChanged: widget.onTextChange,
                 textCapitalization: widget.textCapitalization,
@@ -141,8 +154,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
                   focusedBorder: InputBorder.none,
                   prefixIconConstraints: const BoxConstraints(maxWidth: 20, maxHeight: 20),
                 ),
-                maxLines: widget.maxLine,
-                minLines: widget.minLines,
+                // Obscured fields must be single-line (TextField asserts otherwise).
+                maxLines: widget.secureText ? 1 : widget.maxLine,
+                minLines: widget.secureText ? null : widget.minLines,
                 onTapOutside: (event) {
                   FocusScopeNode currentFocus = FocusScope.of(context);
                   if (!currentFocus.hasPrimaryFocus && currentFocus.focusedChild != null) {
@@ -156,9 +170,11 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 padding: const EdgeInsets.only(left: 8),
                 child: GestureDetector(
                   onTap: () {
-                    setState(() {
-                      widget.controller?.text = '';
-                    });
+                    if (widget.suffixClearsText) {
+                      _controller.clear();
+                      widget.onTextChange?.call('');
+                    }
+                    widget.onSuffixTap?.call();
                   },
                   child: widget.suffixIcon!,
                 ),

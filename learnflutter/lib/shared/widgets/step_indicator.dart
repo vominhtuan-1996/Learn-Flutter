@@ -107,7 +107,8 @@ class StepIndicator extends StatelessWidget {
                     : Text(
                         '${i + 1}',
                         style: AppTextStyles.textStyleManrope(
-                          isActive ? AppColors.white : AppColors.white,
+                          // Upcoming steps sit on a light circle — white text was unreadable.
+                          isActive ? AppColors.white : AppColors.grey,
                           12,
                           FontWeight.w700,
                         ),
