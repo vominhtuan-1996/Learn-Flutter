@@ -1,9 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:learnflutter/core/global/func_global.dart';
 
 class AppText extends StatelessWidget {
-  AppText(
+  const AppText(
     this.text, {
     super.key,
     this.requiredMark = false,
@@ -19,7 +18,7 @@ class AppText extends StatelessWidget {
 
   final String text;
   final bool requiredMark;
-  TextStyle? style;
+  final TextStyle? style;
   final Color? color;
   final double? fontSize;
   final FontWeight? weight;
@@ -30,7 +29,11 @@ class AppText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final newStyle = (style ??= getThemeBloc(context).state.tokens.texts.bodyMedium.toTextStyle(color ?? Colors.transparent)).copyWith(
+    final tokens = getThemeBloc(context).state.tokens;
+    // Token text styles carry no colour of their own — fall back to onSurface so
+    // `AppText('...')` without a colour is visible (it used to be transparent).
+    final base = style ?? tokens.texts.bodyMedium.toTextStyle(tokens.colors.onSurface);
+    final newStyle = base.copyWith(
       color: color,
       fontSize: fontSize,
       fontWeight: weight,
@@ -50,7 +53,7 @@ class AppText extends StatelessWidget {
           text: text,
           style: newStyle,
           children: [
-            TextSpan(text: ' *', style: TextStyle(color: getThemeBloc(context).state.tokens.colors.primary)),
+            TextSpan(text: ' *', style: TextStyle(color: tokens.colors.primary)),
           ],
         ),
       );
