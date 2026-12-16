@@ -21,6 +21,10 @@ import 'package:learnflutter/core/engines/engine_dialog/widgets/savings_goal_dia
 import 'package:learnflutter/core/engines/engine_dialog/widgets/spending_insight_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/date_range_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/card_controls_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/loan_calculator_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/exchange_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/scratch_card_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/lucky_wheel_dialog.dart';
 import 'package:learnflutter/core/utils/utils_helper.dart';
 import 'package:learnflutter/shared/widgets/highlighted_text.dart';
 
@@ -894,6 +898,107 @@ class AppDialogEngine {
           spentThisMonth: spentThisMonth,
           authenticate: authenticate,
           accentColor: accentColor,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **tính khoản vay** — slider số tiền / lãi suất, kỳ hạn, lịch trả nợ.
+  static Future<AppLoanQuote?> showLoanCalculator(
+    BuildContext context, {
+    int minAmount = 5000000,
+    int maxAmount = 500000000,
+    int initialAmount = 50000000,
+    List<int> terms = const [6, 12, 18, 24, 36, 48, 60],
+    int initialTerm = 12,
+    double initialRate = 12,
+    Color accentColor = const Color(0xFF2563EB),
+    bool haptics = true,
+  }) =>
+      _showPop<AppLoanQuote>(
+        context,
+        AppLoanCalculatorDialog(
+          minAmount: minAmount,
+          maxAmount: maxAmount,
+          initialAmount: initialAmount,
+          terms: terms,
+          initialTerm: initialTerm,
+          initialRate: initialRate,
+          accentColor: accentColor,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **quy đổi ngoại tệ** — đảo chiều lật 3D, tỷ giá live, sparkline 7 ngày.
+  static Future<void> showExchange(
+    BuildContext context, {
+    required List<AppCurrency> currencies,
+    String from = 'USD',
+    String to = 'VND',
+    double initialAmount = 100,
+    Stream<Map<String, double>>? rates,
+    Map<String, List<double>> history = const {},
+    Color accentColor = const Color(0xFF2563EB),
+    bool haptics = true,
+  }) =>
+      _showPop<void>(
+        context,
+        AppExchangeDialog(
+          currencies: currencies,
+          from: from,
+          to: to,
+          initialAmount: initialAmount,
+          rates: rates,
+          history: history,
+          accentColor: accentColor,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **thẻ cào** — cào lớp bạc, tự lộ khi đủ [revealThreshold].
+  static Future<void> showScratchCard(
+    BuildContext context, {
+    String title = 'Cào để nhận quà',
+    String prizeText = 'Bạn nhận được 20.000 ₫',
+    Widget? prize,
+    double revealThreshold = 0.6,
+    VoidCallback? onRevealed,
+    Color accentColor = const Color(0xFFF59E0B),
+    bool playSound = true,
+    bool haptics = true,
+  }) =>
+      _showPop<void>(
+        context,
+        AppScratchCardDialog(
+          title: title,
+          prizeText: prizeText,
+          prize: prize,
+          revealThreshold: revealThreshold,
+          onRevealed: onRevealed,
+          accentColor: accentColor,
+          playSound: playSound,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **vòng quay may mắn** — kết quả do [pickWinner] (server) quyết định.
+  /// Trả index ô trúng, hoặc `null` nếu đóng trước khi nhận.
+  static Future<int?> showLuckyWheel(
+    BuildContext context, {
+    required List<AppWheelSegment> segments,
+    Future<int> Function()? pickWinner,
+    String title = 'Vòng quay may mắn',
+    Color accentColor = const Color(0xFFDC2626),
+    bool playSound = true,
+    bool haptics = true,
+  }) =>
+      _showPop<int>(
+        context,
+        AppLuckyWheelDialog(
+          segments: segments,
+          pickWinner: pickWinner,
+          title: title,
+          accentColor: accentColor,
+          playSound: playSound,
           haptics: haptics,
         ),
       );

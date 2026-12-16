@@ -41,6 +41,10 @@
 /// AppDialogEngine.showSpendingInsight(context, categories: [...]);
 /// final range = await AppDialogEngine.showDateRange(context, presets: AppDateRangePreset.defaults);
 /// final settings = await AppDialogEngine.showCardControls(context, card: card, authenticate: () => ...);
+/// final quote = await AppDialogEngine.showLoanCalculator(context);
+/// AppDialogEngine.showExchange(context, currencies: [...], rates: api.rateStream());
+/// AppDialogEngine.showScratchCard(context, prizeText: 'Voucher 50K');
+/// final won = await AppDialogEngine.showLuckyWheel(context, segments: [...], pickWinner: api.spin);
 /// ```
 ///
 /// ## Snackbar shortcuts:
@@ -79,3 +83,7 @@ export 'widgets/savings_goal_dialog.dart';
 export 'widgets/spending_insight_dialog.dart';
 export 'widgets/date_range_dialog.dart';
 export 'widgets/card_controls_dialog.dart';
+export 'widgets/loan_calculator_dialog.dart';
+export 'widgets/exchange_dialog.dart';
+export 'widgets/scratch_card_dialog.dart';
+export 'widgets/lucky_wheel_dialog.dart';
