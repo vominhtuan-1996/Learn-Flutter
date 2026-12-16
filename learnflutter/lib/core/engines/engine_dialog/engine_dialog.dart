@@ -23,7 +23,11 @@
 /// AppDialogEngine.showUpdatePatch(version: '1.2.3', changelog: [...], onUpdate: () {});
 /// AppDialogEngine.showTransactionSuccess(context, amount: 1250000, details: [('Người nhận', 'A')]);
 /// AppDialogEngine.showTransactionFailed(context, amount: 1250000, reason: 'Số dư không đủ', onRetry: () {});
-/// AppDialogEngine.showTransactionPending(context, amount: 1250000);
+/// AppDialogEngine.showTransactionPending(context, amount: 1250000, result: api.confirm()); // morph khi có kết quả
+/// final ok = await AppDialogEngine.showSwipeConfirm(context, amount: 1250000, details: [...]);
+/// final otpOk = await AppDialogEngine.showOtp(context, onVerify: (code) => api.verify(code));
+/// final bio = await AppDialogEngine.showBiometric(context, authenticate: () => localAuth.authenticate(...));
+/// AppDialogEngine.showReward(context, amount: 15000);
 /// ```
 ///
 /// ## Snackbar shortcuts:
@@ -45,3 +49,8 @@ export 'widgets/process_stepper_widget.dart';
 export 'widgets/multi_transfer_dialog.dart';
 export 'widgets/update_patch_dialog.dart';
 export 'widgets/transaction_dialog.dart';
+export 'widgets/dialog_feedback.dart';
+export 'widgets/otp_dialog.dart';
+export 'widgets/swipe_confirm_dialog.dart';
+export 'widgets/reward_dialog.dart';
+export 'widgets/biometric_dialog.dart';
