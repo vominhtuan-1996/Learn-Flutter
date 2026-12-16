@@ -32,6 +32,11 @@
 /// AppDialogEngine.showQr(context, data: vietQr, expiresIn: Duration(minutes: 5), onRefresh: api.newQr);
 /// final ok = await AppDialogEngine.showTimeline(context, steps: [...], events: api.statusStream());
 /// final stars = await AppDialogEngine.showRating(context, onSubmit: api.sendRating);
+/// final who = await AppDialogEngine.showRecipientPicker(context, recipients: [...], recent: [...]);
+/// final shares = await AppDialogEngine.showBillSplit(context, total: 900000, people: ['Bạn', 'An', 'Bình']);
+/// final action = await AppDialogEngine.showSessionTimeout(context, onStay: auth.refresh);
+/// final isMe = await AppDialogEngine.showSecurityAlert(context, device: 'iPhone 15 Pro', location: 'Hà Nội');
+/// final done = await AppDialogEngine.showOnboarding(context, pages: [...]);
 /// ```
 ///
 /// ## Snackbar shortcuts:
@@ -62,3 +67,7 @@ export 'widgets/amount_input_dialog.dart';
 export 'widgets/qr_dialog.dart';
 export 'widgets/timeline_dialog.dart';
 export 'widgets/rating_dialog.dart';
+export 'widgets/recipient_picker_dialog.dart';
+export 'widgets/bill_split_dialog.dart';
+export 'widgets/security_dialogs.dart';
+export 'widgets/onboarding_dialog.dart';

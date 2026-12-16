@@ -395,6 +395,98 @@ class EngineDialogDemoScreen extends StatelessWidget {
                 },
               ),
             ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Người nhận',
+                icon: Icons.contacts_rounded,
+                color: const Color(0xFF2563EB),
+                onTap: () async {
+                  final r = await AppDialogEngine.showRecipientPicker(
+                    context,
+                    recipients: _demoRecipients,
+                    recent: _demoRecipients.take(4).toList(),
+                  );
+                  debugPrint('Recipient: ${r?.name}');
+                },
+              ),
+              _DemoCard(
+                label: 'Chia hoá đơn',
+                icon: Icons.call_split_rounded,
+                color: const Color(0xFF10B981),
+                onTap: () async {
+                  final shares = await AppDialogEngine.showBillSplit(
+                    context,
+                    total: 1250000,
+                    people: const ['Bạn', 'Trần An', 'Lê Bình', 'Phạm Chi'],
+                  );
+                  debugPrint('Split: $shares');
+                },
+              ),
+            ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Hết phiên 15s',
+                icon: Icons.hourglass_bottom_rounded,
+                color: const Color(0xFFF59E0B),
+                onTap: () async {
+                  final a = await AppDialogEngine.showSessionTimeout(
+                    context,
+                    countdown: const Duration(seconds: 15),
+                    onStay: () => Future.delayed(
+                        const Duration(milliseconds: 800), () => true),
+                  );
+                  debugPrint('Session: $a');
+                },
+              ),
+              _DemoCard(
+                label: 'Đăng nhập lạ',
+                icon: Icons.gpp_maybe_rounded,
+                color: const Color(0xFFDC2626),
+                onTap: () async {
+                  final isMe = await AppDialogEngine.showSecurityAlert(
+                    context,
+                    device: 'iPhone 15 Pro • iOS 26.1',
+                    location: 'Quận 1, TP. Hồ Chí Minh',
+                    time: DateTime.now(),
+                    ip: '113.161.42.7',
+                  );
+                  debugPrint('Security: $isMe');
+                },
+              ),
+            ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Giới thiệu',
+                icon: Icons.auto_awesome_rounded,
+                color: const Color(0xFF8B5CF6),
+                onTap: () => AppDialogEngine.showOnboarding(
+                  context,
+                  pages: const [
+                    AppOnboardingPage(
+                      title: 'Chuyển tiền 24/7',
+                      description: 'Chuyển nhanh tới mọi ngân hàng, miễn phí, chỉ vài giây.',
+                      icon: Icons.send_rounded,
+                      color: Color(0xFF2563EB),
+                    ),
+                    AppOnboardingPage(
+                      title: 'Quét QR thanh toán',
+                      description: 'Thanh toán tại hàng nghìn cửa hàng bằng một lần quét.',
+                      icon: Icons.qr_code_scanner_rounded,
+                      color: Color(0xFF10B981),
+                    ),
+                    AppOnboardingPage(
+                      title: 'Bảo mật sinh trắc học',
+                      description: 'Face ID / vân tay bảo vệ mọi giao dịch của bạn.',
+                      icon: Icons.fingerprint_rounded,
+                      color: Color(0xFF8B5CF6),
+                    ),
+                  ],
+                ),
+              ),
+            ]),
 
             const SizedBox(height: 28),
 
@@ -1494,3 +1586,13 @@ Stream<AppTimelineEvent> _demoTimeline({required bool fail}) async* {
   await Future.delayed(tick);
   yield const AppTimelineEvent(3, AppTimelineStepStatus.done);
 }
+
+const _demoRecipients = [
+  AppRecipient(name: 'Nguyễn Văn An', accountNumber: '0123456789', bankName: 'VCB', isFavorite: true),
+  AppRecipient(name: 'Trần Thị Bình', accountNumber: '1903221188', bankName: 'TCB'),
+  AppRecipient(name: 'Lê Hoàng Cường', accountNumber: '0071000123', bankName: 'VCB'),
+  AppRecipient(name: 'Phạm Minh Đức', accountNumber: '2223334445', bankName: 'MB', isFavorite: true),
+  AppRecipient(name: 'Võ Thu Hà', accountNumber: '8801234567', bankName: 'ACB'),
+  AppRecipient(name: 'Đặng Quốc Khánh', accountNumber: '5550001112', bankName: 'BIDV'),
+  AppRecipient(name: 'Bùi Ngọc Lan', accountNumber: '3216549870', bankName: 'VPB'),
+];

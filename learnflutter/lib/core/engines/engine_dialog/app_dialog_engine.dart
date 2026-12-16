@@ -13,6 +13,10 @@ import 'package:learnflutter/core/engines/engine_dialog/widgets/amount_input_dia
 import 'package:learnflutter/core/engines/engine_dialog/widgets/qr_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/timeline_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/rating_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/recipient_picker_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/bill_split_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/security_dialogs.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/onboarding_dialog.dart';
 import 'package:learnflutter/core/utils/utils_helper.dart';
 import 'package:learnflutter/shared/widgets/highlighted_text.dart';
 
@@ -691,6 +695,107 @@ class AppDialogEngine {
           haptics: haptics,
         ),
       );
+
+  /// Dialog **chọn người nhận** — tìm không dấu, gần đây, yêu thích (vuốt để đánh dấu).
+  static Future<AppRecipient?> showRecipientPicker(
+    BuildContext context, {
+    required List<AppRecipient> recipients,
+    List<AppRecipient> recent = const [],
+    String title = 'Chọn người nhận',
+    void Function(AppRecipient recipient, bool favorite)? onFavoriteChanged,
+    Color accentColor = const Color(0xFF2563EB),
+    bool haptics = true,
+  }) =>
+      _showPop<AppRecipient>(
+        context,
+        AppRecipientPickerDialog(
+          recipients: recipients,
+          recent: recent,
+          title: title,
+          onFavoriteChanged: onFavoriteChanged,
+          accentColor: accentColor,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **chia hoá đơn** — chia đều / tuỳ chỉnh, donut chart. Trả các phần chia hoặc `null`.
+  static Future<List<AppSplitShare>?> showBillSplit(
+    BuildContext context, {
+    required int total,
+    required List<String> people,
+    String title = 'Chia hoá đơn',
+    String currency = '₫',
+    String confirmText = 'Gửi yêu cầu',
+    Color accentColor = const Color(0xFF2563EB),
+    bool haptics = true,
+  }) =>
+      _showPop<List<AppSplitShare>>(
+        context,
+        AppBillSplitDialog(
+          total: total,
+          people: people,
+          title: title,
+          currency: currency,
+          confirmText: confirmText,
+          accentColor: accentColor,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **phiên sắp hết hạn** — vòng đếm ngược, tự trả `expired` khi về 0.
+  static Future<AppSessionAction> showSessionTimeout(
+    BuildContext context, {
+    Duration countdown = const Duration(seconds: 60),
+    String title = 'Phiên sắp hết hạn',
+    Future<bool> Function()? onStay,
+    Color accentColor = const Color(0xFF2563EB),
+    bool haptics = true,
+  }) async =>
+      await _showPop<AppSessionAction>(
+        context,
+        AppSessionTimeoutDialog(
+          countdown: countdown,
+          title: title,
+          onStay: onStay,
+          accentColor: accentColor,
+          haptics: haptics,
+        ),
+      ) ??
+      AppSessionAction.logout;
+
+  /// Dialog **đăng nhập lạ** — `true` "Đây là tôi", `false` "Không phải tôi" (giữ 1s để xác nhận).
+  static Future<bool?> showSecurityAlert(
+    BuildContext context, {
+    required String device,
+    String? location,
+    DateTime? time,
+    String? ip,
+    String title = 'Phát hiện đăng nhập lạ',
+    bool haptics = true,
+  }) =>
+      _showPop<bool>(
+        context,
+        AppSecurityAlertDialog(
+          device: device,
+          location: location,
+          time: time,
+          ip: ip,
+          title: title,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **giới thiệu tính năng** nhiều trang. `true` khi xem hết, `false` khi bỏ qua.
+  static Future<bool> showOnboarding(
+    BuildContext context, {
+    required List<AppOnboardingPage> pages,
+    bool haptics = true,
+  }) async =>
+      await _showPop<bool>(
+        context,
+        AppOnboardingDialog(pages: pages, haptics: haptics),
+      ) ??
+      false;
 
   /// Shared presenter for the confirm / reward dialogs: fade + soft scale, not dismissible
   /// by tapping outside (money flows shouldn't close by accident).
