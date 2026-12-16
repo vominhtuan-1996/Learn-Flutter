@@ -5,6 +5,10 @@ import 'package:learnflutter/core/engines/engine_dialog/widgets/process_stepper_
 import 'package:learnflutter/core/engines/engine_dialog/widgets/multi_transfer_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/update_patch_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/transaction_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/otp_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/swipe_confirm_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/reward_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/biometric_dialog.dart';
 import 'package:learnflutter/core/utils/utils_helper.dart';
 import 'package:learnflutter/shared/widgets/highlighted_text.dart';
 
@@ -306,8 +310,13 @@ class AppDialogEngine {
     Color? accentColor,
     VoidCallback? onDone,
     VoidCallback? onShare,
+    bool shareReceiptImage = false,
     bool showConfetti = true,
     bool enableTilt = true,
+    Duration? autoCloseAfter,
+    bool playSound = true,
+    bool haptics = true,
+    bool swipeToDismiss = true,
   }) =>
       showTransaction(
         context,
@@ -325,6 +334,11 @@ class AppDialogEngine {
           onShare: onShare,
           showConfetti: showConfetti,
           enableTilt: enableTilt,
+          shareReceiptImage: shareReceiptImage,
+          autoCloseAfter: autoCloseAfter,
+          playSound: playSound,
+          haptics: haptics,
+          swipeToDismiss: swipeToDismiss,
         ),
       );
 
@@ -342,11 +356,19 @@ class AppDialogEngine {
     VoidCallback? onDone,
     VoidCallback? onRetry,
     bool enableTilt = true,
+    Duration? autoCloseAfter,
+    bool playSound = true,
+    bool haptics = true,
+    bool swipeToDismiss = true,
   }) =>
       showTransaction(
         context,
         dialog: AppTransactionDialog(
           status: AppTransactionStatus.failed,
+          autoCloseAfter: autoCloseAfter,
+          playSound: playSound,
+          haptics: haptics,
+          swipeToDismiss: swipeToDismiss,
           amount: amount,
           message: reason,
           currency: currency,
@@ -362,6 +384,9 @@ class AppDialogEngine {
 
   /// Dialog **giao dịch đang xử lý** — đồng hồ chạy + vòng xoay, [message] mặc định
   /// báo kết quả sẽ được thông báo sau.
+  ///
+  /// Truyền [result] để dialog tự morph sang thành công / thất bại khi Future hoàn tất
+  /// (Future lỗi → giữ pending + nhắc kiểm tra lịch sử, không kết luận thất bại).
   static Future<void> showTransactionPending(
     BuildContext context, {
     required num amount,
@@ -373,12 +398,28 @@ class AppDialogEngine {
     List<(String, String)> details = const [],
     String? transactionId,
     VoidCallback? onDone,
+    VoidCallback? onShare,
+    VoidCallback? onRetry,
+    Future<AppTransactionResult>? result,
+    bool shareReceiptImage = false,
     bool enableTilt = true,
+    Duration? autoCloseAfter,
+    bool playSound = true,
+    bool haptics = true,
+    bool swipeToDismiss = true,
   }) =>
       showTransaction(
         context,
         dialog: AppTransactionDialog(
           status: AppTransactionStatus.pending,
+          result: result,
+          shareReceiptImage: shareReceiptImage,
+          autoCloseAfter: autoCloseAfter,
+          playSound: playSound,
+          haptics: haptics,
+          swipeToDismiss: swipeToDismiss,
+          onShare: onShare,
+          onRetry: onRetry,
           amount: amount,
           message: message,
           currency: currency,
@@ -405,6 +446,148 @@ class AppDialogEngine {
       transitionDuration: const Duration(milliseconds: 200),
       transitionBuilder: (ctx, animation, _, child) =>
           FadeTransition(opacity: animation, child: child),
+      pageBuilder: (ctx, _, __) => dialog,
+    );
+  }
+
+  /// Dialog **xác nhận trượt** trước thanh toán. Trả `true` khi đã xác nhận.
+  static Future<bool> showSwipeConfirm(
+    BuildContext context, {
+    required num amount,
+    String currency = '₫',
+    String title = 'Xác nhận thanh toán',
+    List<(String, String)> details = const [],
+    String swipeText = 'Trượt để xác nhận',
+    Future<bool> Function()? onConfirm,
+    Color accentColor = const Color(0xFF2563EB),
+    bool playSound = true,
+    bool haptics = true,
+  }) async =>
+      await _showPop<bool>(
+        context,
+        AppSwipeConfirmDialog(
+          amount: amount,
+          currency: currency,
+          title: title,
+          details: details,
+          swipeText: swipeText,
+          onConfirm: onConfirm,
+          accentColor: accentColor,
+          playSound: playSound,
+          haptics: haptics,
+        ),
+      ) ??
+      false;
+
+  /// Dialog **nhập OTP / PIN**. Trả `true` khi [onVerify] chấp nhận mã.
+  static Future<bool> showOtp(
+    BuildContext context, {
+    required Future<bool> Function(String code) onVerify,
+    String title = 'Xác thực OTP',
+    String? subtitle,
+    int length = 6,
+    bool obscure = false,
+    Future<void> Function()? onResend,
+    Duration resendAfter = const Duration(seconds: 60),
+    int maxAttempts = 5,
+    Color accentColor = const Color(0xFF2563EB),
+    bool playSound = true,
+    bool haptics = true,
+  }) async =>
+      await _showPop<bool>(
+        context,
+        AppOtpDialog(
+          onVerify: onVerify,
+          title: title,
+          subtitle: subtitle,
+          length: length,
+          obscure: obscure,
+          onResend: onResend,
+          resendAfter: resendAfter,
+          maxAttempts: maxAttempts,
+          accentColor: accentColor,
+          playSound: playSound,
+          haptics: haptics,
+        ),
+      ) ??
+      false;
+
+  /// Dialog **sinh trắc học** (Face ID / vân tay) — [authenticate] thực hiện xác thực thật.
+  static Future<AppBiometricResult> showBiometric(
+    BuildContext context, {
+    required Future<bool> Function() authenticate,
+    AppBiometricType type = AppBiometricType.face,
+    String? title,
+    String subtitle = 'Xác thực để xác nhận giao dịch',
+    String fallbackText = 'Dùng mã PIN',
+    int maxAttempts = 3,
+    Color accentColor = const Color(0xFF2563EB),
+    bool playSound = true,
+    bool haptics = true,
+  }) async =>
+      await _showPop<AppBiometricResult>(
+        context,
+        AppBiometricDialog(
+          authenticate: authenticate,
+          type: type,
+          title: title,
+          subtitle: subtitle,
+          fallbackText: fallbackText,
+          maxAttempts: maxAttempts,
+          accentColor: accentColor,
+          playSound: playSound,
+          haptics: haptics,
+        ),
+      ) ??
+      AppBiometricResult.cancelled;
+
+  /// Dialog **phần thưởng / hoàn tiền** — hộp quà mở ra, xu bung, số tiền đếm tăng.
+  static Future<void> showReward(
+    BuildContext context, {
+    required num amount,
+    String currency = '₫',
+    String title = 'Chúc mừng!',
+    String subtitle = 'Bạn nhận được hoàn tiền',
+    String claimText = 'Nhận ngay',
+    bool autoOpen = false,
+    Color accentColor = const Color(0xFFF59E0B),
+    VoidCallback? onClaim,
+    bool playSound = true,
+    bool haptics = true,
+  }) =>
+      _showPop<void>(
+        context,
+        AppRewardDialog(
+          amount: amount,
+          currency: currency,
+          title: title,
+          subtitle: subtitle,
+          claimText: claimText,
+          autoOpen: autoOpen,
+          accentColor: accentColor,
+          onClaim: onClaim,
+          playSound: playSound,
+          haptics: haptics,
+        ),
+      );
+
+  /// Shared presenter for the confirm / reward dialogs: fade + soft scale, not dismissible
+  /// by tapping outside (money flows shouldn't close by accident).
+  static Future<T?> _showPop<T>(BuildContext context, Widget dialog) {
+    return showGeneralDialog<T>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.6),
+      barrierDismissible: false,
+      barrierLabel: 'app_engine_dialog',
+      transitionDuration: const Duration(milliseconds: 280),
+      transitionBuilder: (ctx, a, _, child) => FadeTransition(
+        opacity: a,
+        child: ScaleTransition(
+          scale: Tween(begin: 0.92, end: 1.0)
+              .animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
+          child: child,
+        ),
+      ),
       pageBuilder: (ctx, _, __) => dialog,
     );
   }
