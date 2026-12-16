@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Split the tube house into small per-module glb files (assets/3d/modules/tube_<id>.glb).
+"""Split the tube house into small per-module glb files (assets/3d/house/modules/tube_<id>.glb).
 Each module = the house clipped to a region (meshes crossing the region are cut with caps),
 so one room / the yard / the roof garden can be inspected on its own.
 Usage: python scripts/gen_house_tube_modules.py [out_dir]
@@ -81,4 +81,4 @@ def main(out: Path):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "assets/3d/modules")
+    main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "assets/3d/house/modules")

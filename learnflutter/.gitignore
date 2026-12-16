@@ -60,7 +60,6 @@ release
 .ios
 .android
 .vscode
-lib/l10n
 
 vendor
 

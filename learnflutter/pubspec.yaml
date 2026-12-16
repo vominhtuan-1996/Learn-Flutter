@@ -168,7 +168,7 @@ dependencies:
   talker_dio_logger: ^5.1.14
   restart_app: ^1.8.3
   opencv_dart: ^1.4.5
-  onnxruntime: ^1.4.1
+  onnxruntime_v2: ^1.23.2+2
   # flutter_map_tappable_polygon:
   #   git:
   #     url: https://github.com/fleaflet/flutter_map
@@ -214,13 +214,13 @@ flutter:
     - assets/json/boudery_hcm.json
     - assets/json/heatmap_port_wh_quick.json
     - assets/3d/business_man.glb
-    - assets/3d/house.glb
-    - assets/3d/house_scene.glb
-    - assets/3d/modules/
-    - assets/3d/house_detailed.glb
-    - assets/3d/house_interior.glb
-    - assets/3d/house_tube.glb
-    - assets/3d/house_tube_interior.glb
+    - assets/3d/house/house.glb
+    - assets/3d/house/house_scene.glb
+    - assets/3d/house/modules/
+    - assets/3d/house/house_detailed.glb
+    - assets/3d/house/house_interior.glb
+    - assets/3d/house/house_tube.glb
+    - assets/3d/house/house_tube_interior.glb
     - assets/lottie/refresh_water_drop.json
     - assets/sound/sound_effect_refreshing.wav
     - assets/kml/

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Detailed procedural house with interior -> assets/3d/house_detailed.glb and
-assets/3d/house_interior.glb (same house, roof removed so rooms are visible
+"""Detailed procedural house with interior -> assets/3d/house/house_detailed.glb and
+assets/3d/house/house_interior.glb (same house, roof removed so rooms are visible
 from above). glTF 2.0, meters, Y-up. Front faces +Z. Not photogrammetry.
 
 Layout (plan, X right, Z toward the viewer/front):
@@ -289,6 +289,6 @@ def export(path, with_roof):
 
 
 if __name__ == "__main__":
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "assets/3d"
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "assets/3d/house"
     export(out / "house_detailed.glb", True)
     export(out / "house_interior.glb", False)

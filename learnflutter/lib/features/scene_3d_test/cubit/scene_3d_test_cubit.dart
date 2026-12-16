@@ -15,22 +15,22 @@ class Scene3dTestCubit extends Cubit<Scene3dTestState> {
         isRemote: false),
     Scene3dModelOption(
         label: 'House (procedural)',
-        src: 'assets/3d/house.glb',
+        src: 'assets/3d/house/house.glb',
         isRemote: false,
         cameraPresets: housePresets),
     Scene3dModelOption(
         label: 'House + nature (procedural)',
-        src: 'assets/3d/house_scene.glb',
+        src: 'assets/3d/house/house_scene.glb',
         isRemote: false,
         cameraPresets: houseScenePresets),
     Scene3dModelOption(
         label: 'House detailed (4 sides)',
-        src: 'assets/3d/house_detailed.glb',
+        src: 'assets/3d/house/house_detailed.glb',
         isRemote: false,
         cameraPresets: houseDetailedPresets),
     Scene3dModelOption(
         label: 'House interior (no roof)',
-        src: 'assets/3d/house_interior.glb',
+        src: 'assets/3d/house/house_interior.glb',
         isRemote: false,
         cameraPresets: houseInteriorPresets),
     // Public glb, needs network; used because only one local glb exists.
