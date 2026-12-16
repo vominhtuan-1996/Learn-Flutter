@@ -15,7 +15,8 @@ class MaterialSlider extends StatefulWidget {
 }
 
 class _MaterialSliderState extends State<MaterialSlider> with ComponentMaterialDetail {
-  double valueSlider = 50;
+  // One value per bar: they have different ranges.
+  double barA = 50, barB = 25, barC = 40;
   double sliderValue = 50;
   @override
   void initState() {
@@ -50,12 +51,9 @@ class _MaterialSliderState extends State<MaterialSlider> with ComponentMaterialD
                   min: 0,
                   max: 100,
                   showLabel: true,
-                  initValue: valueSlider,
-                  backGroundLabel: Colors.yellow,
-                  onChanged: (value) {
-                    valueSlider = value;
-                    // setState(() {});
-                  },
+                  value: barA,
+                  labelBackground: Colors.yellow,
+                  onChanged: (value) => setState(() => barA = value),
                 ),
               ),
             ),
@@ -71,12 +69,9 @@ class _MaterialSliderState extends State<MaterialSlider> with ComponentMaterialD
                 min: 0,
                 max: 50,
                 showLabel: false,
-                initValue: valueSlider,
-                backGroundLabel: Colors.yellow,
-                onChanged: (value) {
-                  valueSlider = value;
-                  // setState(() {});
-                },
+                value: barB,
+                labelBackground: Colors.yellow,
+                onChanged: (value) => setState(() => barB = value),
               ),
             ),
             Padding(
@@ -90,23 +85,18 @@ class _MaterialSliderState extends State<MaterialSlider> with ComponentMaterialD
                 min: 0,
                 max: 80,
                 showLabel: true,
-                backGroundLabel: Colors.blue,
-                initValue: valueSlider,
-                styleLabel: const TextStyle(
+                labelBackground: Colors.blue,
+                value: barC,
+                labelStyle: const TextStyle(
                   color: Colors.red,
                   fontSize: 24,
                 ),
-                onChanged: (value) {
-                  valueSlider = value;
-                  // setState(() {});
-                },
+                onChanged: (value) => setState(() => barC = value),
               ),
             ),
             CustomSoftSlider(
               value: sliderValue,
-              onChanged: (value) {
-                sliderValue = value;
-              },
+              onChanged: (value) => setState(() => sliderValue = value),
               enableHaptic: true,
               showLabel: true,
               useGradientTrack: true,

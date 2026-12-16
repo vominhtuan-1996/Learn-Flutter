@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class CustomSoftSlider extends StatefulWidget {
-  double value;
+  final double value;
   final double min;
   final double max;
   final bool showLabel;
@@ -12,7 +12,7 @@ class CustomSoftSlider extends StatefulWidget {
   final bool useGradientTrack;
   final ValueChanged<double> onChanged;
 
-  CustomSoftSlider({
+  const CustomSoftSlider({
     super.key,
     required this.value,
     required this.onChanged,
@@ -30,17 +30,28 @@ class CustomSoftSlider extends StatefulWidget {
 class _CustomSoftSliderState extends State<CustomSoftSlider> {
   double? lastHapticTrigger;
 
+  /// Current value; the widget's [CustomSoftSlider.value] is only the
+  /// starting point and is re-applied when the parent changes it.
+  late double _value = widget.value;
+
+  @override
+  void didUpdateWidget(CustomSoftSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != oldWidget.value) _value = widget.value;
+  }
+
   void _handleChanged(double newValue) {
     setState(() {
       if (widget.enableHaptic) {
         if (newValue == widget.min || newValue == widget.max) {
-          if (lastHapticTrigger == null || (newValue - lastHapticTrigger!).abs() >= 1) {
+          if (lastHapticTrigger == null ||
+              (newValue - lastHapticTrigger!).abs() >= 1) {
             HapticFeedback.lightImpact();
             lastHapticTrigger = newValue;
           }
         }
       }
-      widget.value = newValue;
+      _value = newValue;
       widget.onChanged(newValue); // Gọi callback sau khi setState nếu cần
     });
   }
@@ -58,9 +69,13 @@ class _CustomSoftSliderState extends State<CustomSoftSlider> {
           shadowYOffset: 4,
         ),
         overlayColor: Colors.transparent,
-        trackShape: CenteredThumbTrackShape(),
+        trackShape: widget.useGradientTrack
+            ? const _GradientTrackShape()
+            : CenteredThumbTrackShape(),
         valueIndicatorShape: PaddleSliderValueIndicatorShape(),
-        showValueIndicator: widget.showLabel ? ShowValueIndicator.always : ShowValueIndicator.never,
+        showValueIndicator: widget.showLabel
+            ? ShowValueIndicator.always
+            : ShowValueIndicator.never,
         activeTrackColor: Colors.blue,
         inactiveTrackColor: Colors.grey.shade300,
         thumbColor: Colors.white,
@@ -68,8 +83,8 @@ class _CustomSoftSliderState extends State<CustomSoftSlider> {
       child: Slider(
         min: widget.min,
         max: widget.max,
-        value: widget.value,
-        label: widget.showLabel ? widget.value.toStringAsFixed(0) : null,
+        value: _value.clamp(widget.min, widget.max),
+        label: widget.showLabel ? _value.toStringAsFixed(0) : null,
         onChanged: _handleChanged,
       ),
     );
@@ -111,7 +126,8 @@ class _ShadowRectThumbShape extends SliderComponentShape {
   }) {
     final canvas = context.canvas;
 
-    final rect = Rect.fromCenter(center: center, width: size.width, height: size.height);
+    final rect =
+        Rect.fromCenter(center: center, width: size.width, height: size.height);
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(borderRadius));
 
     // Shadow
@@ -182,7 +198,8 @@ class _GradientTrackShape extends RoundedRectSliderTrackShape {
       ).createShader(activeTrackRect);
 
     // 🎨 Inactive Paint
-    final inactivePaint = Paint()..color = sliderTheme.inactiveTrackColor ?? Colors.grey;
+    final inactivePaint = Paint()
+      ..color = sliderTheme.inactiveTrackColor ?? Colors.grey;
 
     // 🟦 Vẽ phần track từ đầu tới thumb (active)
     canvas.drawRRect(
@@ -303,7 +320,8 @@ class CenteredValueIndicatorShape extends SliderComponentShape {
 
     final paint = Paint()..color = color;
     final rect = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: center.translate(0, -height), width: width, height: height),
+      Rect.fromCenter(
+          center: center.translate(0, -height), width: width, height: height),
       Radius.circular(borderRadius),
     );
 
@@ -372,7 +390,8 @@ class CustomPaddleValueIndicatorShape extends SliderComponentShape {
       height: boxHeight,
     );
 
-    final RRect rrect = RRect.fromRectAndRadius(rect, Radius.circular(borderRadius * scale));
+    final RRect rrect =
+        RRect.fromRectAndRadius(rect, Radius.circular(borderRadius * scale));
 
     canvas.drawRRect(rrect, paint);
 
