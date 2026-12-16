@@ -4,6 +4,7 @@ import 'package:learnflutter/core/engines/engine_dialog/widgets/dialog_base_widg
 import 'package:learnflutter/core/engines/engine_dialog/widgets/process_stepper_widget.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/multi_transfer_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/update_patch_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/transaction_dialog.dart';
 import 'package:learnflutter/core/utils/utils_helper.dart';
 import 'package:learnflutter/shared/widgets/highlighted_text.dart';
 
@@ -289,6 +290,122 @@ class AppDialogEngine {
           ),
         );
       },
+    );
+  }
+
+  /// Dialog **giao dịch thành công** — check tự vẽ + sparkle burst, nút Chia sẻ tuỳ chọn.
+  static Future<void> showTransactionSuccess(
+    BuildContext context, {
+    required num amount,
+    String currency = '₫',
+    String? title,
+    String? subtitle,
+    String? message,
+    List<(String, String)> details = const [],
+    String? transactionId,
+    Color? accentColor,
+    VoidCallback? onDone,
+    VoidCallback? onShare,
+    bool showConfetti = true,
+    bool enableTilt = true,
+  }) =>
+      showTransaction(
+        context,
+        dialog: AppTransactionDialog(
+          status: AppTransactionStatus.success,
+          amount: amount,
+          currency: currency,
+          title: title,
+          subtitle: subtitle,
+          message: message,
+          details: details,
+          transactionId: transactionId,
+          accentColor: accentColor,
+          onDone: onDone,
+          onShare: onShare,
+          showConfetti: showConfetti,
+          enableTilt: enableTilt,
+        ),
+      );
+
+  /// Dialog **giao dịch thất bại** — X tự vẽ + rung lắc, [reason] trong khung đỏ,
+  /// nút Thử lại khi có [onRetry].
+  static Future<void> showTransactionFailed(
+    BuildContext context, {
+    required num amount,
+    String? reason,
+    String currency = '₫',
+    String? title,
+    String? subtitle,
+    List<(String, String)> details = const [],
+    String? transactionId,
+    VoidCallback? onDone,
+    VoidCallback? onRetry,
+    bool enableTilt = true,
+  }) =>
+      showTransaction(
+        context,
+        dialog: AppTransactionDialog(
+          status: AppTransactionStatus.failed,
+          amount: amount,
+          message: reason,
+          currency: currency,
+          title: title,
+          subtitle: subtitle,
+          details: details,
+          transactionId: transactionId,
+          onDone: onDone,
+          onRetry: onRetry,
+          enableTilt: enableTilt,
+        ),
+      );
+
+  /// Dialog **giao dịch đang xử lý** — đồng hồ chạy + vòng xoay, [message] mặc định
+  /// báo kết quả sẽ được thông báo sau.
+  static Future<void> showTransactionPending(
+    BuildContext context, {
+    required num amount,
+    String? message =
+        'Giao dịch đang được ngân hàng xử lý. Kết quả sẽ được thông báo cho bạn trong ít phút.',
+    String currency = '₫',
+    String? title,
+    String? subtitle,
+    List<(String, String)> details = const [],
+    String? transactionId,
+    VoidCallback? onDone,
+    bool enableTilt = true,
+  }) =>
+      showTransaction(
+        context,
+        dialog: AppTransactionDialog(
+          status: AppTransactionStatus.pending,
+          amount: amount,
+          message: message,
+          currency: currency,
+          title: title,
+          subtitle: subtitle,
+          details: details,
+          transactionId: transactionId,
+          onDone: onDone,
+          enableTilt: enableTilt,
+        ),
+      );
+
+  /// Hiển thị một [AppTransactionDialog] tuỳ biến hoàn toàn.
+  static Future<void> showTransaction(
+    BuildContext context, {
+    required AppTransactionDialog dialog,
+  }) {
+    return showGeneralDialog(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.6),
+      barrierDismissible: false,
+      barrierLabel: 'app_transaction_dialog',
+      // Entrance (3D flip, icon, sparkle) is animated inside the widget.
+      transitionDuration: const Duration(milliseconds: 200),
+      transitionBuilder: (ctx, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+      pageBuilder: (ctx, _, __) => dialog,
     );
   }
 

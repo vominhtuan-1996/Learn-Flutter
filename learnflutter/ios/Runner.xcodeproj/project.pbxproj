@@ -41,6 +41,7 @@
 		DD0000041CF9000F007C1234 /* UserNotificationsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DD0000021CF9000F007C0000 /* UserNotificationsUI.framework */; };
 		F109A8ACA9D7CD35D4F1C9A1 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4B6BD1096E787033545325C5 /* Pods_RunnerTests.framework */; };
 		SE0001051CF9000F007C1234 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = SE0001011CF9000F007C1234 /* ShareViewController.swift */; };
+		FA0000171CF9000F007C1234 /* LiveActivityExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = FA0000051CF9000F007C1234 /* LiveActivityExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		SE0001061CF9000F007C1234 /* ShareExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = SE0001041CF9000F007C1234 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		SE0001201CF9000F007C1234 /* ShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SE0001191CF9000F007C1234 /* ShareView.swift */; };
 		SE0002021CF9000F007C1234 /* MapKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = SE0002011CF9000F007C1234 /* MapKit.framework */; };
@@ -104,6 +105,7 @@
 				AA0000161CF9000F007C1234 /* NotificationContent.appex in Embed App Extensions */,
 				058DA806303D2F8100D34BF2 /* HomeWidgetExtension.appex in Embed App Extensions */,
 				SE0001061CF9000F007C1234 /* ShareExtension.appex in Embed App Extensions */,
+				FA0000171CF9000F007C1234 /* LiveActivityExtension.appex in Embed App Extensions */,
 			);
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
