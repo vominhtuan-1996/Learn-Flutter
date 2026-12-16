@@ -156,6 +156,161 @@ class EngineDialogDemoScreen extends StatelessWidget {
                 ),
               ),
             ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Chờ → OK',
+                icon: Icons.published_with_changes_rounded,
+                color: const Color(0xFF16A34A),
+                onTap: () => AppDialogEngine.showTransactionPending(
+                  context,
+                  amount: 2500000,
+                  details: const [('Người nhận', 'LE VAN C')],
+                  transactionId: 'FT26350892344',
+                  onShare: () => debugPrint('📤 Share receipt'),
+                  result: Future.delayed(
+                    const Duration(seconds: 3),
+                    () => const AppTransactionResult.success(),
+                  ),
+                ),
+              ),
+              _DemoCard(
+                label: 'Chờ → Lỗi',
+                icon: Icons.sync_problem_rounded,
+                color: const Color(0xFFDC2626),
+                onTap: () => AppDialogEngine.showTransactionPending(
+                  context,
+                  amount: 2500000,
+                  details: const [('Người nhận', 'LE VAN C')],
+                  transactionId: 'FT26350892345',
+                  onRetry: () => debugPrint('🔁 Retry transaction'),
+                  result: Future.delayed(
+                    const Duration(seconds: 3),
+                    () => const AppTransactionResult.failed(
+                      message:
+                          'Ngân hàng thụ hưởng từ chối giao dịch. Tiền chưa bị trừ khỏi tài khoản của bạn.',
+                    ),
+                  ),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Tự đóng 5s',
+                icon: Icons.timer_rounded,
+                color: const Color(0xFF0EA5E9),
+                onTap: () => AppDialogEngine.showTransactionSuccess(
+                  context,
+                  amount: 320000,
+                  details: const [('Dịch vụ', 'Nạp tiền điện thoại')],
+                  transactionId: 'TP26350001',
+                  autoCloseAfter: const Duration(seconds: 5),
+                ),
+              ),
+              _DemoCard(
+                label: 'Share ảnh',
+                icon: Icons.image_rounded,
+                color: const Color(0xFF16A34A),
+                onTap: () => AppDialogEngine.showTransactionSuccess(
+                  context,
+                  amount: 1250000,
+                  subtitle: 'Chuyển tiền tới NGUYEN VAN A',
+                  details: const [
+                    ('Người nhận', 'NGUYEN VAN A'),
+                    ('Ngân hàng', 'Vietcombank • 0123 4567 89'),
+                  ],
+                  transactionId: 'FT26350892346',
+                  shareReceiptImage: true,
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Trượt xác nhận',
+                icon: Icons.swipe_right_alt_rounded,
+                color: const Color(0xFF2563EB),
+                onTap: () async {
+                  final ok = await AppDialogEngine.showSwipeConfirm(
+                    context,
+                    amount: 1250000,
+                    details: const [
+                      ('Người nhận', 'NGUYEN VAN A'),
+                      ('Phí', 'Miễn phí'),
+                    ],
+                    onConfirm: () =>
+                        Future.delayed(const Duration(seconds: 1), () => true),
+                  );
+                  debugPrint('Swipe confirm: $ok');
+                },
+              ),
+              _DemoCard(
+                label: 'OTP (123456)',
+                icon: Icons.password_rounded,
+                color: const Color(0xFF7C3AED),
+                onTap: () async {
+                  final ok = await AppDialogEngine.showOtp(
+                    context,
+                    subtitle: 'Mã OTP đã được gửi tới số ***789',
+                    resendAfter: const Duration(seconds: 15),
+                    onResend: () async => debugPrint('📨 Resend OTP'),
+                    onVerify: (code) => Future.delayed(
+                        const Duration(milliseconds: 800),
+                        () => code == '123456'),
+                  );
+                  debugPrint('OTP: $ok');
+                },
+              ),
+            ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Face ID',
+                icon: Icons.face_retouching_natural_rounded,
+                color: const Color(0xFF0F172A),
+                onTap: () async {
+                  // Demo: lần đầu thất bại, lần sau thành công.
+                  var attempt = 0;
+                  final r = await AppDialogEngine.showBiometric(
+                    context,
+                    authenticate: () => Future.delayed(
+                        const Duration(milliseconds: 1600),
+                        () => attempt++ > 0),
+                  );
+                  debugPrint('Biometric: $r');
+                },
+              ),
+              _DemoCard(
+                label: 'Vân tay',
+                icon: Icons.fingerprint_rounded,
+                color: const Color(0xFFDB2777),
+                onTap: () => AppDialogEngine.showBiometric(
+                  context,
+                  type: AppBiometricType.fingerprint,
+                  authenticate: () => Future.delayed(
+                      const Duration(milliseconds: 1800), () => true),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Hoàn tiền',
+                icon: Icons.redeem_rounded,
+                color: const Color(0xFFF59E0B),
+                onTap: () => AppDialogEngine.showReward(
+                  context,
+                  amount: 15000,
+                ),
+              ),
+              _DemoCard(
+                label: 'Flow đầy đủ',
+                icon: Icons.account_tree_rounded,
+                color: const Color(0xFF14B8A6),
+                onTap: () => _runPaymentFlow(context),
+              ),
+            ]),
 
             const SizedBox(height: 28),
 
@@ -1184,4 +1339,52 @@ class _StatItem extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Demo luồng thanh toán: trượt xác nhận → Face ID (fallback OTP) → pending → kết quả → thưởng.
+Future<void> _runPaymentFlow(BuildContext context) async {
+  const amount = 1250000;
+  const details = [
+    ('Người nhận', 'NGUYEN VAN A'),
+    ('Ngân hàng', 'Vietcombank • 0123 4567 89'),
+  ];
+  final confirmed = await AppDialogEngine.showSwipeConfirm(
+    context,
+    amount: amount,
+    details: details,
+  );
+  if (!confirmed || !context.mounted) return;
+
+  final bio = await AppDialogEngine.showBiometric(
+    context,
+    authenticate: () =>
+        Future.delayed(const Duration(milliseconds: 1500), () => true),
+  );
+  if (!context.mounted) return;
+  if (bio == AppBiometricResult.cancelled) return;
+  if (bio == AppBiometricResult.fallback) {
+    final otpOk = await AppDialogEngine.showOtp(
+      context,
+      obscure: true,
+      title: 'Nhập mã PIN',
+      subtitle: 'Demo: 123456',
+      onVerify: (code) => Future.delayed(
+          const Duration(milliseconds: 600), () => code == '123456'),
+    );
+    if (!otpOk || !context.mounted) return;
+  }
+
+  await AppDialogEngine.showTransactionPending(
+    context,
+    amount: amount,
+    details: details,
+    transactionId: 'FT26350899999',
+    shareReceiptImage: true,
+    result: Future.delayed(
+      const Duration(seconds: 2),
+      () => const AppTransactionResult.success(),
+    ),
+  );
+  if (!context.mounted) return;
+  await AppDialogEngine.showReward(context, amount: 12500);
 }

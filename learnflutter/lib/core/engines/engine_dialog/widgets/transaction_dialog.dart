@@ -1,10 +1,16 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/dialog_feedback.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// Trạng thái giao dịch — quyết định màu, icon, hiệu ứng và nút mặc định.
 enum AppTransactionStatus { success, failed, pending }
@@ -28,6 +34,22 @@ extension AppTransactionStatusX on AppTransactionStatus {
         AppTransactionStatus.pending => 'Đã hiểu',
       };
 }
+
+/// Kết quả cuối của một giao dịch pending — truyền qua [AppTransactionDialog.result].
+class AppTransactionResult {
+  const AppTransactionResult.success({this.message})
+      : status = AppTransactionStatus.success;
+  const AppTransactionResult.failed({this.message})
+      : status = AppTransactionStatus.failed;
+
+  final AppTransactionStatus status;
+
+  /// Ghi chú hiển thị sau khi chuyển trạng thái (vd lý do thất bại). Null → ẩn khung.
+  final String? message;
+}
+
+/// `t` remapped to 0..1 inside [a, b].
+double _iv(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
 
 /// Dialog kết quả giao dịch kiểu fintech hiện đại (thành công / thất bại / đang xử lý):
 /// - Card 3D lật vào (perspective rotateX), nghiêng theo cảm biến + kéo tay, có vệt sáng gloss.
@@ -55,6 +77,14 @@ class AppTransactionDialog extends StatefulWidget {
     this.onRetry,
     this.showConfetti = true,
     this.enableTilt = true,
+    this.result,
+    this.autoCloseAfter,
+    this.shareReceiptImage = false,
+    this.playSound = true,
+    this.haptics = true,
+    this.swipeToDismiss = true,
+    this.unknownResultText =
+        'Chưa nhận được kết quả. Vui lòng kiểm tra lịch sử giao dịch trước khi thực hiện lại.',
   });
 
   final num amount;
@@ -92,6 +122,28 @@ class AppTransactionDialog extends StatefulWidget {
 
   /// Nghiêng card theo cảm biến / kéo tay.
   final bool enableTilt;
+
+  /// Chỉ dùng khi [status] là pending: khi Future hoàn tất, dialog morph sang
+  /// success/failed tại chỗ. Future lỗi → giữ pending, hiện [unknownResultText]
+  /// (không kết luận thất bại khi chưa rõ kết quả).
+  final Future<AppTransactionResult>? result;
+  final String unknownResultText;
+
+  /// Tự đóng sau khoảng thời gian này khi đã có kết quả (không áp dụng lúc pending).
+  /// Nút chính hiện vòng đếm ngược; chạm/kéo card sẽ tạm dừng.
+  final Duration? autoCloseAfter;
+
+  /// Success: nút Chia sẻ chụp biên lai thành ảnh PNG và mở share sheet.
+  final bool shareReceiptImage;
+
+  /// Chime thành công / thất bại.
+  final bool playSound;
+
+  /// Rung phản hồi.
+  final bool haptics;
+
+  /// Vuốt card xuống để đóng (rơi ra sau theo 3D).
+  final bool swipeToDismiss;
 
   @override
   State<AppTransactionDialog> createState() => _AppTransactionDialogState();
@@ -140,14 +192,59 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
     curve: const Interval(0.55, 0.85),
   );
 
-  AppTransactionStatus get _status => widget.status;
-  Color get _accent => widget.accentColor ?? _status.accent;
+  /// Pending → result morph. Stays at 1 (idle) unless a result arrives.
+  late final AnimationController _morph = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1300),
+    value: 1,
+  )..addListener(() => setState(() {}));
+
+  late AppTransactionStatus _status = widget.status;
+  bool _fromPending = false;
+  bool _resolved = false;
+  String? _resultMessage;
+
+  String? get _message => _resolved ? _resultMessage : widget.message;
+
+  /// Pending stays visible at least this long, so a fast API doesn't flash.
+  static const _minPending = Duration(milliseconds: 1600);
+
+  Color get _accent {
+    if (widget.accentColor != null) return widget.accentColor!;
+    if (!_fromPending) return _status.accent;
+    final t = Curves.easeInOut.transform(_iv(_morph.value, 0.2, 0.55));
+    return Color.lerp(AppTransactionStatus.pending.accent, _status.accent, t)!;
+  }
+
   bool get _sparkle =>
       widget.showConfetti && _status == AppTransactionStatus.success;
 
   StreamSubscription<AccelerometerEvent>? _sensorSub;
   Offset _sensorTilt = Offset.zero; // radians (x = rotateY, y = rotateX)
   Offset _dragTilt = Offset.zero;
+
+  // Swipe-down dismiss.
+  double _dismissDy = 0;
+  static const _dismissDistance = 140.0;
+  late final AnimationController _drag = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 280),
+  )..addListener(() => setState(() => _dismissDy = _dragAnim.value));
+  Animation<double> _dragAnim = const AlwaysStoppedAnimation(0);
+
+  // Auto-close countdown.
+  late final AnimationController _autoClose = AnimationController(
+    vsync: this,
+    duration: widget.autoCloseAfter ?? Duration.zero,
+  )
+    ..addListener(() => setState(() {}))
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) _close(widget.onDone);
+    });
+
+  // Receipt capture.
+  final _receiptKey = GlobalKey();
+  bool _capturing = false;
   bool _reduceMotion = false;
 
   static const _maxTilt = 0.22;
@@ -176,20 +273,23 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
   }
 
   void _start() {
-    switch (_status) {
-      case AppTransactionStatus.success:
-        HapticFeedback.mediumImpact();
-      case AppTransactionStatus.failed:
-        HapticFeedback.heavyImpact();
-      case AppTransactionStatus.pending:
-        HapticFeedback.lightImpact();
+    _feedback(_status, sound: false);
+    if (_status != AppTransactionStatus.pending) {
+      // Chime lands with the mark drawing in.
+      Future.delayed(
+        _reduceMotion ? Duration.zero : const Duration(milliseconds: 650),
+        () => DialogFeedback.play(_soundFor(_status), enabled: _soundOn),
+      );
     }
     if (_reduceMotion) {
       _intro.value = 1;
+      _listenResult();
+      _startAutoClose();
       return;
     }
-    _intro.forward();
+    _intro.forward().whenComplete(_startAutoClose);
     if (_status == AppTransactionStatus.pending) _loop.repeat();
+    _listenResult();
     if (_sparkle) {
       Future.delayed(const Duration(milliseconds: 720), () {
         if (mounted) _confetti.forward();
@@ -213,16 +313,173 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
     }
   }
 
+  void _listenResult() {
+    final result = widget.result;
+    if (result == null || _status != AppTransactionStatus.pending) return;
+    Future.wait<Object?>([result, Future<void>.delayed(_minPending)]).then(
+      (v) => _applyResult(v.first! as AppTransactionResult),
+      onError: (Object _) {
+        if (!mounted) return;
+        setState(() {
+          _resolved = true;
+          _resultMessage = widget.unknownResultText;
+        });
+      },
+    );
+  }
+
+  void _applyResult(AppTransactionResult r) {
+    if (!mounted) return;
+    setState(() {
+      _status = r.status;
+      _fromPending = true;
+      _resolved = true;
+      _resultMessage = r.message;
+    });
+    void land() {
+      if (!mounted) return;
+      _feedback(r.status);
+      if (r.status == AppTransactionStatus.success &&
+          widget.showConfetti &&
+          !_reduceMotion) {
+        _confetti.forward(from: 0);
+      }
+    }
+
+    if (_reduceMotion) {
+      _loop.stop();
+      land();
+      _startAutoClose();
+      return;
+    }
+    _morph.forward(from: 0).whenComplete(() {
+      if (!mounted) return;
+      _loop.stop();
+      _startAutoClose();
+    });
+    // Feedback lands with the mark, not when the morph starts.
+    Future.delayed(_morph.duration! * 0.45, land);
+  }
+
+  bool get _soundOn => widget.playSound;
+
+  DialogSound _soundFor(AppTransactionStatus s) =>
+      s == AppTransactionStatus.failed
+          ? DialogSound.failed
+          : DialogSound.success;
+
+  void _feedback(AppTransactionStatus s, {bool sound = true}) {
+    DialogFeedback.haptic(
+      switch (s) {
+        AppTransactionStatus.success => DialogHaptic.medium,
+        AppTransactionStatus.failed => DialogHaptic.heavy,
+        AppTransactionStatus.pending => DialogHaptic.light,
+      },
+      enabled: widget.haptics,
+    );
+    if (sound && s != AppTransactionStatus.pending) {
+      DialogFeedback.play(_soundFor(s), enabled: _soundOn);
+    }
+  }
+
+  void _startAutoClose() {
+    if (!mounted ||
+        widget.autoCloseAfter == null ||
+        _status == AppTransactionStatus.pending) {
+      return;
+    }
+    _autoClose.forward();
+  }
+
+  void _pauseAutoClose() => _autoClose.stop();
+
+  void _resumeAutoClose() {
+    if (_autoClose.value > 0 && !_autoClose.isCompleted) _autoClose.forward();
+  }
+
+  void _animateDrag(double to, {VoidCallback? then}) {
+    _dragAnim = Tween(begin: _dismissDy, end: to).animate(CurvedAnimation(
+      parent: _drag,
+      curve: to == 0 ? Curves.easeOutBack : Curves.easeInCubic,
+    ));
+    _drag.forward(from: 0).whenComplete(() => then?.call());
+  }
+
+  void _onPanUpdate(DragUpdateDetails d) {
+    setState(() {
+      if (widget.enableTilt && !_reduceMotion) {
+        _dragTilt = Offset(
+          (_dragTilt.dx + d.delta.dx / 300).clamp(-_maxTilt, _maxTilt),
+          0,
+        );
+      }
+      if (widget.swipeToDismiss) {
+        _dismissDy = math.max(0, _dismissDy + d.delta.dy);
+      }
+    });
+  }
+
+  void _onPanEnd(DragEndDetails d) {
+    setState(() => _dragTilt = Offset.zero);
+    if (!widget.swipeToDismiss) return _resumeAutoClose();
+    if (_dismissDy > _dismissDistance || d.velocity.pixelsPerSecond.dy > 900) {
+      DialogFeedback.haptic(DialogHaptic.light, enabled: widget.haptics);
+      _animateDrag(
+        MediaQuery.of(context).size.height,
+        then: () => _close(widget.onDone),
+      );
+    } else {
+      _animateDrag(0);
+      _resumeAutoClose();
+    }
+  }
+
+  /// Captures the ticket card (without gloss) as PNG and opens the share sheet.
+  Future<void> _shareReceipt() async {
+    _pauseAutoClose();
+    setState(() => _capturing = true);
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      final boundary = _receiptKey.currentContext?.findRenderObject()
+          as RenderRepaintBoundary?;
+      if (boundary == null) return;
+      final image = await boundary.toImage(pixelRatio: 3);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (bytes == null) return;
+      final dir = await getTemporaryDirectory();
+      final file = File(
+          '${dir.path}/receipt_${widget.transactionId ?? DateTime.now().millisecondsSinceEpoch}.png');
+      await file.writeAsBytes(bytes.buffer.asUint8List());
+      if (mounted) setState(() => _capturing = false);
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile(file.path, mimeType: 'image/png')],
+        text:
+            '${_status.defaultTitle} • ${formatDialogAmount(widget.amount)} ${widget.currency}',
+      ));
+    } finally {
+      if (mounted) setState(() => _capturing = false);
+      _resumeAutoClose();
+    }
+  }
+
   @override
   void dispose() {
     _sensorSub?.cancel();
     _intro.dispose();
     _confetti.dispose();
     _loop.dispose();
+    _morph.dispose();
+    _drag.dispose();
+    _autoClose.dispose();
     super.dispose();
   }
 
+  bool _closed = false;
+
   void _close(VoidCallback? then) {
+    if (_closed || !mounted) return;
+    _closed = true;
+    _autoClose.stop();
     Navigator.of(context).pop();
     then?.call();
   }
@@ -232,8 +489,10 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final tilt = Offset(
       (_sensorTilt.dx + _dragTilt.dx).clamp(-_maxTilt, _maxTilt),
-      (_sensorTilt.dy + _dragTilt.dy).clamp(-_maxTilt, _maxTilt),
+      _sensorTilt.dy.clamp(-_maxTilt, _maxTilt),
     );
+    // Swipe-down: card drops and tips back, fading out.
+    final dismissT = (_dismissDy / 500).clamp(0.0, 1.0);
 
     return Center(
       child: Padding(
@@ -245,33 +504,37 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
             alignment: Alignment.topCenter,
             children: [
               GestureDetector(
-                onPanUpdate: widget.enableTilt && !_reduceMotion
-                    ? (d) => setState(() => _dragTilt = Offset(
-                          (_dragTilt.dx + d.delta.dx / 300)
-                              .clamp(-_maxTilt, _maxTilt),
-                          (_dragTilt.dy - d.delta.dy / 300)
-                              .clamp(-_maxTilt, _maxTilt),
-                        ))
-                    : null,
-                onPanEnd: (_) => setState(() => _dragTilt = Offset.zero),
+                onPanStart: (_) => _pauseAutoClose(),
+                onPanUpdate: _onPanUpdate,
+                onPanEnd: _onPanEnd,
+                onTapDown: (_) => _pauseAutoClose(),
+                onTapUp: (_) => _resumeAutoClose(),
+                // Child buttons win the arena → we get a cancel, not an up.
+                onTapCancel: _resumeAutoClose,
                 child: AnimatedBuilder(
                   animation: _flip,
                   builder: (context, child) {
                     final t = _flip.value;
                     return Opacity(
-                      opacity: t.clamp(0.0, 1.0),
+                      opacity: (t * (1 - dismissT)).clamp(0.0, 1.0),
                       child: TweenAnimationBuilder<Offset>(
                         tween: Tween(end: tilt),
                         duration: const Duration(milliseconds: 180),
-                        builder: (context, tl, child) => Transform(
-                          alignment: Alignment.center,
-                          transform: Matrix4.identity()
-                            ..setEntry(3, 2, 0.0015)
-                            ..rotateX((1 - t) * -1.1 + tl.dy)
-                            ..rotateY(tl.dx)
-                            ..scaleByDouble(
-                                0.85 + 0.15 * t, 0.85 + 0.15 * t, 1, 1),
-                          child: _buildCard(isDark, tl),
+                        builder: (context, tl, child) => Transform.translate(
+                          offset: Offset(0, _dismissDy),
+                          child: Transform(
+                            alignment: Alignment.center,
+                            transform: Matrix4.identity()
+                              ..setEntry(3, 2, 0.0015)
+                              ..rotateX((1 - t) * -1.1 + tl.dy - dismissT * 0.6)
+                              ..rotateY(tl.dx)
+                              ..scaleByDouble(
+                                  _cardScale(t), _cardScale(t), 1, 1),
+                            child: RepaintBoundary(
+                              key: _receiptKey,
+                              child: _buildCard(isDark, tl),
+                            ),
+                          ),
                         ),
                       ),
                     );
@@ -299,6 +562,14 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
         ),
       ),
     );
+  }
+
+  /// Entrance grow + small "bump" when the pending result lands.
+  double _cardScale(double flip) {
+    final bump = _fromPending
+        ? 0.035 * math.sin(math.pi * _iv(_morph.value, 0.4, 0.7))
+        : 0.0;
+    return 0.85 + 0.15 * flip + bump;
   }
 
   Widget _buildCard(bool isDark, Offset tilt) {
@@ -348,20 +619,28 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
                 children: [
                   _buildCheck(),
                   const SizedBox(height: 18),
-                  Text(
-                    widget.title ?? _status.defaultTitle,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: textColor,
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 350),
+                    transitionBuilder: _slideFade,
+                    child: Text(
+                      // Custom title only applies to the initial status.
+                      _fromPending
+                          ? _status.defaultTitle
+                          : widget.title ?? _status.defaultTitle,
+                      key: ValueKey(_status),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: textColor,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
                   AnimatedBuilder(
                     animation: _amount,
                     builder: (_, __) => Text(
-                      '${_formatAmount(widget.amount * _amount.value)} ${widget.currency}',
+                      '${formatDialogAmount(widget.amount * _amount.value)} ${widget.currency}',
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w800,
@@ -385,10 +664,21 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
                       style: TextStyle(fontSize: 13, color: mutedColor),
                     ),
                   ],
-                  if (widget.message != null) ...[
-                    const SizedBox(height: 16),
-                    _buildMessage(isDark),
-                  ],
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      transitionBuilder: _slideFade,
+                      child: _message == null
+                          ? const SizedBox(width: double.infinity)
+                          : Padding(
+                              key: ValueKey((_status, _message)),
+                              padding: const EdgeInsets.only(top: 16),
+                              child: _buildMessage(isDark),
+                            ),
+                    ),
+                  ),
                   const SizedBox(height: 22),
                   CustomPaint(
                     key: _dividerKey,
@@ -398,29 +688,37 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
                   const SizedBox(height: 16),
                   ..._buildDetails(textColor, mutedColor),
                   const SizedBox(height: 20),
-                  _buildActions(),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    transitionBuilder: _slideFade,
+                    child: KeyedSubtree(
+                      key: ValueKey(_status),
+                      child: _buildActions(),
+                    ),
+                  ),
                 ],
               ),
             ),
-            // Gloss highlight following the tilt — sells the 3D.
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment(-1 + tilt.dx * 6, -1 + tilt.dy * 6),
-                      end: Alignment(1 + tilt.dx * 6, 1 + tilt.dy * 6),
-                      colors: [
-                        Colors.white.withValues(alpha: 0),
-                        Colors.white.withValues(alpha: isDark ? 0.06 : 0.35),
-                        Colors.white.withValues(alpha: 0),
-                      ],
-                      stops: const [0.35, 0.5, 0.65],
+            // Gloss highlight following the tilt — sells the 3D (hidden in shared image).
+            if (!_capturing)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment(-1 + tilt.dx * 6, -1 + tilt.dy * 6),
+                        end: Alignment(1 + tilt.dx * 6, 1 + tilt.dy * 6),
+                        colors: [
+                          Colors.white.withValues(alpha: 0),
+                          Colors.white.withValues(alpha: isDark ? 0.06 : 0.35),
+                          Colors.white.withValues(alpha: 0),
+                        ],
+                        stops: const [0.35, 0.5, 0.65],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -435,7 +733,7 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
         animation: Listenable.merge([_intro, _loop]),
         builder: (_, __) {
           // Failed: decaying horizontal shake — the "nope" head-shake.
-          final p = _shake.value;
+          final p = _fromPending ? _iv(_morph.value, 0.7, 0.95) : _shake.value;
           final dx = _status == AppTransactionStatus.failed && p > 0 && p < 1
               ? math.sin(p * math.pi * 6) * 8 * (1 - p)
               : 0.0;
@@ -445,10 +743,11 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
               painter: _StatusIconPainter(
                 status: _status,
                 color: _accent,
-                circle: _checkCircle.value,
+                circle: _fromPending ? 1 : _checkCircle.value,
                 mark: _checkMark.value,
                 rings: _rings.value,
                 loop: _loop.value,
+                morph: _fromPending ? _morph.value : 1,
               ),
             ),
           );
@@ -456,6 +755,15 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
       ),
     );
   }
+
+  static Widget _slideFade(Widget child, Animation<double> a) => FadeTransition(
+        opacity: a,
+        child: SlideTransition(
+          position: Tween(begin: const Offset(0, 0.25), end: Offset.zero)
+              .animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
+          child: child,
+        ),
+      );
 
   Widget _buildMessage(bool isDark) {
     final icon = switch (_status) {
@@ -478,7 +786,7 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              widget.message!,
+              _message!,
               style: TextStyle(
                 fontSize: 13,
                 height: 1.4,
@@ -508,7 +816,8 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
           trailing: Icon(Icons.copy_rounded, size: 14, color: mutedColor),
           onTap: () {
             Clipboard.setData(ClipboardData(text: widget.transactionId!));
-            HapticFeedback.selectionClick();
+            DialogFeedback.haptic(DialogHaptic.selection,
+                enabled: widget.haptics);
             ScaffoldMessenger.maybeOf(context)?.showSnackBar(
               const SnackBar(content: Text('Đã sao chép mã giao dịch')),
             );
@@ -530,12 +839,41 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
         minimumSize: const Size.fromHeight(48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
-      child: Text(widget.doneText ?? _status.defaultDoneText,
-          style: const TextStyle(fontWeight: FontWeight.w700)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_autoClose.isAnimating || _autoClose.value > 0) ...[
+            SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(
+                value: 1 - _autoClose.value,
+                strokeWidth: 2.2,
+                color: Colors.white,
+                backgroundColor: Colors.white24,
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Text(
+            widget.doneText ?? _status.defaultDoneText,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          if (_autoClose.isAnimating || _autoClose.value > 0)
+            Text(
+              ' (${((1 - _autoClose.value) * widget.autoCloseAfter!.inMilliseconds / 1000).ceil()}s)',
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
+        ],
+      ),
     );
     final (VoidCallback?, IconData, String) secondary = switch (_status) {
       AppTransactionStatus.success => (
-          widget.onShare,
+          widget.shareReceiptImage
+              ? () async {
+                  await _shareReceipt();
+                  widget.onShare?.call();
+                }
+              : widget.onShare,
           Icons.ios_share_rounded,
           widget.shareText
         ),
@@ -569,12 +907,6 @@ class _AppTransactionDialogState extends State<AppTransactionDialog>
     );
   }
 }
-
-/// `1250000.4` → `1.250.000` (VN thousand separator, no decimals).
-String _formatAmount(num v) => v
-    .round()
-    .toString()
-    .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
 
 class _DetailRow extends StatelessWidget {
   const _DetailRow({
@@ -635,41 +967,77 @@ class _StatusIconPainter extends CustomPainter {
     required this.mark,
     required this.rings,
     required this.loop,
+    this.morph = 1,
   });
 
   final AppTransactionStatus status;
   final Color color;
   final double circle, mark, rings, loop;
 
+  /// < 1 while morphing pending → [status]; 1 when idle.
+  final double morph;
+
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.width / 2 * 0.62;
+    final pending = status == AppTransactionStatus.pending;
+    final morphing = !pending && morph < 1;
+    final pendingColor = AppTransactionStatus.pending.accent;
 
-    if (status == AppTransactionStatus.pending) {
-      _paintSpinner(canvas, c, r);
-    } else {
-      _paintRipples(canvas, c, r);
+    // Timeline of the pending → result morph (all 0..1).
+    final close = _iv(morph, 0.0, 0.35); // spinner closes into full ring
+    final ringFade = 1 - _iv(morph, 0.3, 0.45);
+    final clockFade = 1 - _iv(morph, 0.1, 0.3);
+    final squash = math.sin(math.pi * _iv(morph, 0.1, 0.35));
+    final pop = math.sin(math.pi * _iv(morph, 0.35, 0.6));
+
+    if (pending) {
+      _paintSpinner(canvas, c, r, color, math.pi * 1.2, 1);
+    } else if (morphing) {
+      _paintSpinner(
+        canvas,
+        c,
+        r,
+        pendingColor,
+        math.pi * (1.2 + 0.8 * Curves.easeIn.transform(close)),
+        ringFade,
+      );
     }
+    final ripple = morphing ? _iv(morph, 0.5, 1) : rings;
+    if (!pending) _paintRipples(canvas, c, r, ripple);
 
-    // Filled disc pops in with overshoot
-    final scale =
-        Curves.elasticOut.transform(circle.clamp(0.0, 1.0)) * circle.sign;
+    // Filled disc: pops in on entrance; squash → pop + colour shift on morph.
+    final discColor = morphing
+        ? Color.lerp(pendingColor, color, _iv(morph, 0.2, 0.5))!
+        : color;
+    final scale = morphing
+        ? 1 - 0.12 * squash + 0.12 * pop
+        : Curves.elasticOut.transform(circle.clamp(0.0, 1.0)) * circle.sign;
     canvas.drawCircle(
       c,
       r * scale,
       Paint()
         ..shader = RadialGradient(
-          colors: [Color.lerp(color, Colors.white, 0.25)!, color],
+          colors: [Color.lerp(discColor, Colors.white, 0.25)!, discColor],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
 
-    if (mark <= 0) return;
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = r * 0.16
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
+      ..color = Colors.white;
+
+    if (pending || (morphing && clockFade > 0)) {
+      _paintClock(canvas, c, r, stroke, pending ? mark : clockFade);
+    }
+    final markT =
+        morphing ? Curves.easeOut.transform(_iv(morph, 0.45, 0.75)) : mark;
+    if (pending || markT <= 0) return;
+    stroke
+      ..strokeWidth = r * 0.16
       ..color = Colors.white;
 
     switch (status) {
@@ -680,7 +1048,7 @@ class _StatusIconPainter extends CustomPainter {
             ..moveTo(c.dx - r * 0.42, c.dy + r * 0.02)
             ..lineTo(c.dx - r * 0.1, c.dy + r * 0.34)
             ..lineTo(c.dx + r * 0.46, c.dy - r * 0.3),
-          mark,
+          markT,
           stroke,
         );
       case AppTransactionStatus.failed:
@@ -691,7 +1059,7 @@ class _StatusIconPainter extends CustomPainter {
           Path()
             ..moveTo(c.dx - d, c.dy - d)
             ..lineTo(c.dx + d, c.dy + d),
-          (mark * 2).clamp(0.0, 1.0),
+          (markT * 2).clamp(0.0, 1.0),
           stroke,
         );
         _drawProgress(
@@ -699,23 +1067,28 @@ class _StatusIconPainter extends CustomPainter {
           Path()
             ..moveTo(c.dx + d, c.dy - d)
             ..lineTo(c.dx - d, c.dy + d),
-          (mark * 2 - 1).clamp(0.0, 1.0),
+          (markT * 2 - 1).clamp(0.0, 1.0),
           stroke,
         );
       case AppTransactionStatus.pending:
-        // Clock: face fades in, minute hand sweeps with the loop.
-        final face = r * 0.5;
-        stroke.strokeWidth = r * 0.11;
-        stroke.color = Colors.white.withValues(alpha: mark);
-        canvas.drawCircle(c, face, stroke);
-        final minute = loop * math.pi * 2 - math.pi / 2;
-        canvas.drawLine(
-          c,
-          c + Offset(math.cos(minute), math.sin(minute)) * face * 0.72,
-          stroke,
-        );
-        canvas.drawLine(c, c + Offset(face * 0.45, 0), stroke);
+        break;
     }
+  }
+
+  /// Clock face + minute hand sweeping with the loop.
+  void _paintClock(Canvas canvas, Offset c, double r, Paint stroke, double a) {
+    final face = r * 0.5;
+    stroke
+      ..strokeWidth = r * 0.11
+      ..color = Colors.white.withValues(alpha: a.clamp(0.0, 1.0));
+    canvas.drawCircle(c, face, stroke);
+    final minute = loop * math.pi * 2 - math.pi / 2;
+    canvas.drawLine(
+      c,
+      c + Offset(math.cos(minute), math.sin(minute)) * face * 0.72,
+      stroke,
+    );
+    canvas.drawLine(c, c + Offset(face * 0.45, 0), stroke);
   }
 
   void _drawProgress(Canvas canvas, Path path, double t, Paint paint) {
@@ -724,9 +1097,9 @@ class _StatusIconPainter extends CustomPainter {
     canvas.drawPath(metric.extractPath(0, metric.length * t), paint);
   }
 
-  void _paintRipples(Canvas canvas, Offset c, double r) {
+  void _paintRipples(Canvas canvas, Offset c, double r, double t) {
     for (var i = 0; i < 2; i++) {
-      final p = (rings - i * 0.25).clamp(0.0, 1.0);
+      final p = (t - i * 0.25).clamp(0.0, 1.0);
       if (p <= 0 || p >= 1) continue;
       canvas.drawCircle(
         c,
@@ -740,28 +1113,35 @@ class _StatusIconPainter extends CustomPainter {
   }
 
   /// Rotating gradient arc + soft breathing halo around the disc.
-  void _paintSpinner(Canvas canvas, Offset c, double r) {
-    final appear = circle.clamp(0.0, 1.0);
+  void _paintSpinner(
+    Canvas canvas,
+    Offset c,
+    double r,
+    Color tint,
+    double sweep,
+    double alpha,
+  ) {
+    final appear = circle.clamp(0.0, 1.0) * alpha;
     if (appear <= 0) return;
     final breathe = 0.5 + 0.5 * math.sin(loop * math.pi * 2);
     canvas.drawCircle(
       c,
       r * (1.18 + 0.08 * breathe),
-      Paint()..color = color.withValues(alpha: 0.12 * appear),
+      Paint()..color = tint.withValues(alpha: 0.12 * appear),
     );
     final rect = Rect.fromCircle(center: c, radius: r * 1.32);
     canvas.drawArc(
       rect,
       loop * math.pi * 2,
-      math.pi * 1.2,
+      sweep,
       false,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round
         ..shader = SweepGradient(
-          colors: [color.withValues(alpha: 0), color.withValues(alpha: appear)],
-          stops: const [0.0, 0.6],
+          colors: [tint.withValues(alpha: 0), tint.withValues(alpha: appear)],
+          stops: [0.0, (sweep / (math.pi * 2)).clamp(0.1, 1.0) * 0.6],
           transform: GradientRotation(loop * math.pi * 2),
         ).createShader(rect),
     );
@@ -773,6 +1153,7 @@ class _StatusIconPainter extends CustomPainter {
       old.mark != mark ||
       old.rings != rings ||
       old.loop != loop ||
+      old.morph != morph ||
       old.status != status ||
       old.color != color;
 }

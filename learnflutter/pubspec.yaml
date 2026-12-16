@@ -169,6 +169,7 @@ dependencies:
   restart_app: ^1.8.3
   opencv_dart: ^1.4.5
   onnxruntime_v2: ^1.23.2+2
+  audioplayers: ^6.7.1
   # flutter_map_tappable_polygon:
   #   git:
   #     url: https://github.com/fleaflet/flutter_map
@@ -223,6 +224,9 @@ flutter:
     - assets/3d/house/house_tube_interior.glb
     - assets/lottie/refresh_water_drop.json
     - assets/sound/sound_effect_refreshing.wav
+    - assets/sound/tx_success.wav
+    - assets/sound/tx_failed.wav
+    - assets/sound/tx_reward.wav
     - assets/kml/
     - assets/models/
 

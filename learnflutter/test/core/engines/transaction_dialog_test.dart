@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learnflutter/core/engines/engine_dialog/engine_dialog.dart';
@@ -125,5 +127,95 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Giao dịch đang xử lý'), findsNothing);
+  });
+
+  group('pending result morph', () {
+    Future<void> pendingWith(
+      WidgetTester tester,
+      Future<AppTransactionResult> result, {
+      VoidCallback? onRetry,
+    }) =>
+        open(
+          tester,
+          (c) => AppDialogEngine.showTransactionPending(
+            c,
+            amount: 100000,
+            enableTilt: false,
+            onRetry: onRetry,
+            result: result,
+          ),
+          settle: false,
+        );
+
+    testWidgets('instant result still shows pending for the minimum time',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => AppDialogEngine.showTransactionPending(
+              context,
+              amount: 100000,
+              enableTilt: false,
+              result: Future.value(const AppTransactionResult.success()),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1000));
+      expect(find.text('Giao dịch đang xử lý'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 700)); // past 1.6s
+      await tester.pumpAndSettle();
+      expect(find.text('Giao dịch thành công'), findsOneWidget);
+    });
+
+    testWidgets('morphs to success, hides pending message, shows Hoàn tất',
+        (tester) async {
+      final c = Completer<AppTransactionResult>();
+      await pendingWith(tester, c.future);
+      expect(find.text('Giao dịch đang xử lý'), findsOneWidget);
+
+      c.complete(const AppTransactionResult.success());
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Giao dịch thành công'), findsOneWidget);
+      expect(find.textContaining('ngân hàng xử lý'), findsNothing);
+      expect(find.text('Hoàn tất'), findsOneWidget);
+    });
+
+    testWidgets('morphs to failed with reason and retry button',
+        (tester) async {
+      final c = Completer<AppTransactionResult>();
+      var retried = false;
+      await pendingWith(tester, c.future, onRetry: () => retried = true);
+
+      c.complete(const AppTransactionResult.failed(message: 'Bị từ chối'));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Giao dịch thất bại'), findsOneWidget);
+      expect(find.text('Bị từ chối'), findsOneWidget);
+      await tester.tap(find.text('Thử lại'));
+      await tester.pumpAndSettle();
+      expect(retried, isTrue);
+    });
+
+    testWidgets('error keeps pending and asks to check history, never failed',
+        (tester) async {
+      final c = Completer<AppTransactionResult>();
+      await pendingWith(tester, c.future);
+
+      c.completeError(Exception('timeout'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Giao dịch đang xử lý'), findsOneWidget);
+      expect(find.text('Giao dịch thất bại'), findsNothing);
+      expect(find.textContaining('kiểm tra lịch sử'), findsOneWidget);
+    });
   });
 }
