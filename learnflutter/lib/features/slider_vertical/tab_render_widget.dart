@@ -16,7 +16,11 @@ class TabRenderWidget extends StatefulWidget {
     this.left = 0.0,
     this.right = 0.0,
     this.avatarSide = AvatarSide.top,
-  });
+    this.value = 0.0,
+    this.onChanged,
+    this.onChangeEnd,
+    this.contentQuarterTurns = 0,
+  }) : assert(value >= 0 && value <= 1, 'value phải trong khoảng 0..1');
 
   final Color tabColor;
   final Color thumbColor;
@@ -36,12 +40,29 @@ class TabRenderWidget extends StatefulWidget {
   /// Khi di chuyển thanh trượt, avatar sẽ tự động thay đổi dựa trên phần trăm (%).
   final List<String> avatarUrls;
 
+  /// Thumb position 0..1. Applied whenever the parent passes a new value;
+  /// in between, the widget keeps what the user dragged to.
+  final double value;
+  final ValueChanged<double>? onChanged;
+  final ValueChanged<double>? onChangeEnd;
+
+  /// Quarter turns applied to the avatar image so it stays upright when the
+  /// whole widget is placed inside a [RotatedBox] (pass the opposite turns,
+  /// e.g. 1 inside `RotatedBox(quarterTurns: 3)`).
+  final int contentQuarterTurns;
+
   @override
   State<TabRenderWidget> createState() => _TabRenderWidgetState();
 }
 
 class _TabRenderWidgetState extends State<TabRenderWidget> {
-  double _currentThumbValue = 0.0;
+  late double _currentThumbValue = widget.value;
+
+  @override
+  void didUpdateWidget(TabRenderWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != oldWidget.value) _currentThumbValue = widget.value;
+  }
 
   void _updateThumbPosition(Offset localPosition, double trackWidth) {
     const trackPadding = 4.0;
@@ -57,15 +78,15 @@ class _TabRenderWidgetState extends State<TabRenderWidget> {
     // Giới hạn giá trị X dựa trên vị trí chạm
     var dx = localPosition.dx.clamp(thumbCenterMinX, thumbCenterMaxX);
 
-    setState(() {
-      _currentThumbValue =
-          (dx - thumbCenterMinX) / (thumbCenterMaxX - thumbCenterMinX);
-    });
+    final next = (dx - thumbCenterMinX) / (thumbCenterMaxX - thumbCenterMinX);
+    if (next == _currentThumbValue) return;
+    setState(() => _currentThumbValue = next);
+    widget.onChanged?.call(next);
   }
 
   @override
   Widget build(BuildContext context) {
-    final trackHeight = math.max(widget.thumbSize, widget.thumbSize + 16);
+    final trackHeight = widget.thumbSize + 16;
     const trackPadding = 4.0;
     final avatarSize = widget.avatarSize; // Kích thước của Avatar nổi phía trên
     const spacing = 16.0; // Tăng khoảng cách để thấy rõ Path hình tag
@@ -137,6 +158,8 @@ class _TabRenderWidgetState extends State<TabRenderWidget> {
               _updateThumbPosition(details.localPosition, trackWidth),
           onHorizontalDragUpdate: (details) =>
               _updateThumbPosition(details.localPosition, trackWidth),
+          onHorizontalDragEnd: (_) =>
+              widget.onChangeEnd?.call(_currentThumbValue),
           child: SizedBox(
             height: stackHeight,
             width: trackWidth,
@@ -229,13 +252,7 @@ class _TabRenderWidgetState extends State<TabRenderWidget> {
                       clipBehavior: Clip.antiAlias,
                       child: ClipOval(
                         child: RotatedBox(
-                          quarterTurns: widget.avatarSide == AvatarSide.right
-                              ? 1
-                              : widget.avatarSide == AvatarSide.bottom
-                                  ? 3
-                                  : widget.avatarSide == AvatarSide.left
-                                      ? 1
-                                      : 0,
+                          quarterTurns: widget.contentQuarterTurns,
                           child: Image.network(
                             currentAvatar,
                             fit: BoxFit.cover,
