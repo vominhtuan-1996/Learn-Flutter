@@ -27,6 +27,7 @@ import 'package:learnflutter/features/custom_paint/custom_paint_screen.dart';
 import 'package:learnflutter/features/custom_scroll/custom_scroll_screen.dart';
 import 'package:learnflutter/features/drag_target/drag_target_screen.dart';
 import 'package:learnflutter/features/tile_puzzle/tile_puzzle_screen.dart';
+import 'package:learnflutter/features/cinema_booking/cinema_booking_screen.dart';
 import 'package:learnflutter/features/drop_refresh_control/drop_refresh_screen.dart';
 import 'package:learnflutter/features/excel/excel_screen.dart';
 import 'package:learnflutter/features/graphics/graphics_screen.dart';
@@ -266,6 +267,7 @@ class Routes {
   static const String chart = 'chart_screen';
   static const String dragTargetScreen = 'drag_target_screen';
   static const String tilePuzzleScreen = 'tile_puzzle_screen';
+  static const String cinemaBookingScreen = 'cinema_booking_screen';
   static const String regexExampleScreen = 'regex_example_screen';
   static const String customScrollScreen = 'custom_scroll_screen';
   static const String materialScreen = 'material_screen';
@@ -982,6 +984,11 @@ class Routes {
         return SlideRightRoute(
           routeSettings: RouteSettings(name: tilePuzzleScreen),
           builder: (_) => const TilePuzzleScreen(),
+        );
+      case cinemaBookingScreen:
+        return SlideRightRoute(
+          routeSettings: RouteSettings(name: cinemaBookingScreen),
+          builder: (_) => const CinemaBookingScreen(),
         );
       case regexExampleScreen:
         return SlideRightRoute(
