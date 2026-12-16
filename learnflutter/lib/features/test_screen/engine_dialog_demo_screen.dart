@@ -311,6 +311,90 @@ class EngineDialogDemoScreen extends StatelessWidget {
                 onTap: () => _runPaymentFlow(context),
               ),
             ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Nhập tiền',
+                icon: Icons.dialpad_rounded,
+                color: const Color(0xFF2563EB),
+                onTap: () async {
+                  final amount = await AppDialogEngine.showAmountInput(
+                    context,
+                    balance: 5000000,
+                    max: 3000000,
+                  );
+                  debugPrint('Amount: $amount');
+                },
+              ),
+              _DemoCard(
+                label: 'QR nhận tiền',
+                icon: Icons.qr_code_rounded,
+                color: const Color(0xFF0F766E),
+                onTap: () => AppDialogEngine.showQr(
+                  context,
+                  data: '00020101021238570010A000000727012700069704360113012345678900208QRIBFTTA53037045802VN6304ABCD',
+                  accountName: 'NGUYEN VAN A',
+                  accountNumber: '0123 4567 89',
+                  amount: 250000,
+                  expiresIn: const Duration(seconds: 40),
+                  onRefresh: () => Future.delayed(
+                    const Duration(milliseconds: 800),
+                    () => 'demo-qr-${DateTime.now().millisecondsSinceEpoch}',
+                  ),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Timeline',
+                icon: Icons.timeline_rounded,
+                color: const Color(0xFF6366F1),
+                onTap: () => AppDialogEngine.showTimeline(
+                  context,
+                  steps: const [
+                    AppTimelineStep('Tạo lệnh', description: 'Đã ghi nhận yêu cầu'),
+                    AppTimelineStep('Xác thực', description: 'Kiểm tra OTP / sinh trắc'),
+                    AppTimelineStep('Ngân hàng xử lý', description: 'Chuyển tới Vietcombank'),
+                    AppTimelineStep('Hoàn tất'),
+                  ],
+                  events: _demoTimeline(fail: false),
+                ),
+              ),
+              _DemoCard(
+                label: 'Timeline lỗi',
+                icon: Icons.running_with_errors_rounded,
+                color: const Color(0xFFDC2626),
+                onTap: () => AppDialogEngine.showTimeline(
+                  context,
+                  steps: const [
+                    AppTimelineStep('Tạo lệnh'),
+                    AppTimelineStep('Xác thực'),
+                    AppTimelineStep('Ngân hàng xử lý'),
+                    AppTimelineStep('Hoàn tất'),
+                  ],
+                  events: _demoTimeline(fail: true),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Đánh giá',
+                icon: Icons.sentiment_satisfied_alt_rounded,
+                color: const Color(0xFFF59E0B),
+                onTap: () async {
+                  final stars = await AppDialogEngine.showRating(
+                    context,
+                    onSubmit: (r, tags, comment) => Future.delayed(
+                      const Duration(milliseconds: 700),
+                      () => debugPrint('⭐ $r $tags $comment'),
+                    ),
+                  );
+                  debugPrint('Rating: $stars');
+                },
+              ),
+            ]),
 
             const SizedBox(height: 28),
 
@@ -1387,4 +1471,26 @@ Future<void> _runPaymentFlow(BuildContext context) async {
   );
   if (!context.mounted) return;
   await AppDialogEngine.showReward(context, amount: 12500);
+}
+
+/// Demo: giả lập server đẩy trạng thái từng bước mỗi ~1.2s.
+Stream<AppTimelineEvent> _demoTimeline({required bool fail}) async* {
+  const tick = Duration(milliseconds: 1200);
+  yield const AppTimelineEvent(0, AppTimelineStepStatus.active);
+  await Future.delayed(tick);
+  yield const AppTimelineEvent(0, AppTimelineStepStatus.done, note: 'Mã lệnh: FT26350899999');
+  yield const AppTimelineEvent(1, AppTimelineStepStatus.active);
+  await Future.delayed(tick);
+  yield const AppTimelineEvent(1, AppTimelineStepStatus.done);
+  yield const AppTimelineEvent(2, AppTimelineStepStatus.active, note: 'Đang chờ ngân hàng phản hồi...');
+  await Future.delayed(tick * 2);
+  if (fail) {
+    yield const AppTimelineEvent(2, AppTimelineStepStatus.failed,
+        note: 'Ngân hàng thụ hưởng từ chối. Tiền chưa bị trừ.');
+    return;
+  }
+  yield const AppTimelineEvent(2, AppTimelineStepStatus.done, note: 'Ngân hàng đã chấp nhận');
+  yield const AppTimelineEvent(3, AppTimelineStepStatus.active);
+  await Future.delayed(tick);
+  yield const AppTimelineEvent(3, AppTimelineStepStatus.done);
 }
