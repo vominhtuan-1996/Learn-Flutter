@@ -37,6 +37,10 @@
 /// final action = await AppDialogEngine.showSessionTimeout(context, onStay: auth.refresh);
 /// final isMe = await AppDialogEngine.showSecurityAlert(context, device: 'iPhone 15 Pro', location: 'Hà Nội');
 /// final done = await AppDialogEngine.showOnboarding(context, pages: [...]);
+/// final added = await AppDialogEngine.showSavingsGoal(context, goalName: 'Du lịch', target: 20000000, saved: 8500000);
+/// AppDialogEngine.showSpendingInsight(context, categories: [...]);
+/// final range = await AppDialogEngine.showDateRange(context, presets: AppDateRangePreset.defaults);
+/// final settings = await AppDialogEngine.showCardControls(context, card: card, authenticate: () => ...);
 /// ```
 ///
 /// ## Snackbar shortcuts:
@@ -71,3 +75,7 @@ export 'widgets/recipient_picker_dialog.dart';
 export 'widgets/bill_split_dialog.dart';
 export 'widgets/security_dialogs.dart';
 export 'widgets/onboarding_dialog.dart';
+export 'widgets/savings_goal_dialog.dart';
+export 'widgets/spending_insight_dialog.dart';
+export 'widgets/date_range_dialog.dart';
+export 'widgets/card_controls_dialog.dart';

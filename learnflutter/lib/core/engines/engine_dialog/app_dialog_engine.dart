@@ -17,6 +17,10 @@ import 'package:learnflutter/core/engines/engine_dialog/widgets/recipient_picker
 import 'package:learnflutter/core/engines/engine_dialog/widgets/bill_split_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/security_dialogs.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/onboarding_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/savings_goal_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/spending_insight_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/date_range_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/card_controls_dialog.dart';
 import 'package:learnflutter/core/utils/utils_helper.dart';
 import 'package:learnflutter/shared/widgets/highlighted_text.dart';
 
@@ -796,6 +800,103 @@ class AppDialogEngine {
         AppOnboardingDialog(pages: pages, haptics: haptics),
       ) ??
       false;
+
+  /// Dialog **mục tiêu tiết kiệm** — hũ nước sóng, nạp nhanh, huy hiệu mốc.
+  /// Trả tổng đã nạp trong lần mở, `null` nếu không nạp.
+  static Future<int?> showSavingsGoal(
+    BuildContext context, {
+    required String goalName,
+    required int target,
+    required int saved,
+    IconData icon = Icons.beach_access_rounded,
+    List<int> quickDeposits = const [50000, 100000, 200000, 500000],
+    Future<bool> Function(int amount)? onDeposit,
+    Color accentColor = const Color(0xFF0EA5E9),
+    bool playSound = true,
+    bool haptics = true,
+  }) =>
+      _showPop<int>(
+        context,
+        AppSavingsGoalDialog(
+          goalName: goalName,
+          target: target,
+          saved: saved,
+          icon: icon,
+          quickDeposits: quickDeposits,
+          onDeposit: onDeposit,
+          accentColor: accentColor,
+          playSound: playSound,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **tổng kết chi tiêu** — donut / cột, so sánh kỳ trước theo danh mục.
+  static Future<void> showSpendingInsight(
+    BuildContext context, {
+    required List<AppSpendingCategory> categories,
+    String periodLabel = 'Tháng này',
+    String currency = '₫',
+    bool haptics = true,
+  }) =>
+      _showPop<void>(
+        context,
+        AppSpendingInsightDialog(
+          categories: categories,
+          periodLabel: periodLabel,
+          currency: currency,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **chọn khoảng ngày** — lịch Thứ 2 đầu tuần, dải highlight, preset nhanh.
+  static Future<DateTimeRange?> showDateRange(
+    BuildContext context, {
+    DateTimeRange? initialRange,
+    DateTime? firstDate,
+    DateTime? lastDate,
+    List<AppDateRangePreset>? presets,
+    String title = 'Chọn khoảng thời gian',
+    Color accentColor = const Color(0xFF2563EB),
+    bool haptics = true,
+  }) =>
+      _showPop<DateTimeRange>(
+        context,
+        AppDateRangeDialog(
+          initialRange: initialRange,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          presets: presets,
+          title: title,
+          accentColor: accentColor,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **quản lý thẻ** — lật 3D xem CVV, hiện số thẻ (qua [authenticate]), khoá thẻ, hạn mức.
+  static Future<AppCardSettings?> showCardControls(
+    BuildContext context, {
+    required AppCardInfo card,
+    bool frozen = false,
+    int limit = 10000000,
+    int maxLimit = 50000000,
+    int? spentThisMonth,
+    Future<bool> Function()? authenticate,
+    Color accentColor = const Color(0xFF2563EB),
+    bool haptics = true,
+  }) =>
+      _showPop<AppCardSettings>(
+        context,
+        AppCardControlsDialog(
+          card: card,
+          frozen: frozen,
+          limit: limit,
+          maxLimit: maxLimit,
+          spentThisMonth: spentThisMonth,
+          authenticate: authenticate,
+          accentColor: accentColor,
+          haptics: haptics,
+        ),
+      );
 
   /// Shared presenter for the confirm / reward dialogs: fade + soft scale, not dismissible
   /// by tapping outside (money flows shouldn't close by accident).
