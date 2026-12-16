@@ -28,6 +28,10 @@
 /// final otpOk = await AppDialogEngine.showOtp(context, onVerify: (code) => api.verify(code));
 /// final bio = await AppDialogEngine.showBiometric(context, authenticate: () => localAuth.authenticate(...));
 /// AppDialogEngine.showReward(context, amount: 15000);
+/// final amount = await AppDialogEngine.showAmountInput(context, balance: 5000000);
+/// AppDialogEngine.showQr(context, data: vietQr, expiresIn: Duration(minutes: 5), onRefresh: api.newQr);
+/// final ok = await AppDialogEngine.showTimeline(context, steps: [...], events: api.statusStream());
+/// final stars = await AppDialogEngine.showRating(context, onSubmit: api.sendRating);
 /// ```
 ///
 /// ## Snackbar shortcuts:
@@ -54,3 +58,7 @@ export 'widgets/otp_dialog.dart';
 export 'widgets/swipe_confirm_dialog.dart';
 export 'widgets/reward_dialog.dart';
 export 'widgets/biometric_dialog.dart';
+export 'widgets/amount_input_dialog.dart';
+export 'widgets/qr_dialog.dart';
+export 'widgets/timeline_dialog.dart';
+export 'widgets/rating_dialog.dart';

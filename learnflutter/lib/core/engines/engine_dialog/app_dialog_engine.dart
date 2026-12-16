@@ -9,6 +9,10 @@ import 'package:learnflutter/core/engines/engine_dialog/widgets/otp_dialog.dart'
 import 'package:learnflutter/core/engines/engine_dialog/widgets/swipe_confirm_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/reward_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/biometric_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/amount_input_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/qr_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/timeline_dialog.dart';
+import 'package:learnflutter/core/engines/engine_dialog/widgets/rating_dialog.dart';
 import 'package:learnflutter/core/utils/utils_helper.dart';
 import 'package:learnflutter/shared/widgets/highlighted_text.dart';
 
@@ -567,6 +571,123 @@ class AppDialogEngine {
           accentColor: accentColor,
           onClaim: onClaim,
           playSound: playSound,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **nhập số tiền** bằng bàn phím số riêng. Trả số tiền, `null` khi huỷ.
+  static Future<int?> showAmountInput(
+    BuildContext context, {
+    String title = 'Nhập số tiền',
+    int? initialAmount,
+    num? balance,
+    num min = 1000,
+    num? max,
+    List<int> quickAmounts = const [100000, 500000, 1000000, 2000000],
+    String currency = '₫',
+    String confirmText = 'Tiếp tục',
+    bool showInWords = true,
+    Color accentColor = const Color(0xFF2563EB),
+    bool haptics = true,
+  }) =>
+      _showPop<int>(
+        context,
+        AppAmountInputDialog(
+          title: title,
+          initialAmount: initialAmount,
+          balance: balance,
+          min: min,
+          max: max,
+          quickAmounts: quickAmounts,
+          currency: currency,
+          confirmText: confirmText,
+          showInWords: showInWords,
+          accentColor: accentColor,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **mã QR** thanh toán / nhận tiền — tia quét, đếm ngược hết hạn, làm mới, chia sẻ.
+  static Future<void> showQr(
+    BuildContext context, {
+    required String data,
+    String title = 'Mã QR nhận tiền',
+    String? accountName,
+    String? accountNumber,
+    num? amount,
+    String currency = '₫',
+    Duration? expiresIn,
+    Future<String> Function()? onRefresh,
+    ImageProvider? logo,
+    Color accentColor = const Color(0xFF2563EB),
+    bool haptics = true,
+  }) =>
+      _showPop<void>(
+        context,
+        AppQrDialog(
+          data: data,
+          title: title,
+          accountName: accountName,
+          accountNumber: accountNumber,
+          amount: amount,
+          currency: currency,
+          expiresIn: expiresIn,
+          onRefresh: onRefresh,
+          logo: logo,
+          accentColor: accentColor,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **timeline giao dịch** cập nhật realtime từ [events].
+  /// Trả `true` hoàn tất, `false` có bước lỗi, `null` nếu đóng giữa chừng.
+  static Future<bool?> showTimeline(
+    BuildContext context, {
+    required List<AppTimelineStep> steps,
+    required Stream<AppTimelineEvent> events,
+    String title = 'Tiến trình giao dịch',
+    Color accentColor = const Color(0xFF2563EB),
+    bool playSound = true,
+    bool haptics = true,
+  }) =>
+      _showPop<bool>(
+        context,
+        AppTimelineDialog(
+          steps: steps,
+          events: events,
+          title: title,
+          accentColor: accentColor,
+          playSound: playSound,
+          haptics: haptics,
+        ),
+      );
+
+  /// Dialog **đánh giá** — mặt biến hình theo sao, tag gợi ý, góp ý. Trả số sao hoặc `null`.
+  static Future<int?> showRating(
+    BuildContext context, {
+    String title = 'Bạn thấy trải nghiệm thế nào?',
+    String subtitle = 'Đánh giá giúp chúng tôi phục vụ bạn tốt hơn',
+    Future<void> Function(int rating, List<String> tags, String? comment)?
+        onSubmit,
+    List<String> lowTags = const ['Chậm', 'Khó dùng', 'Bị lỗi', 'Phí cao'],
+    List<String> highTags = const [
+      'Nhanh chóng',
+      'Dễ dùng',
+      'Giao diện đẹp',
+      'An toàn',
+    ],
+    Color accentColor = const Color(0xFF2563EB),
+    bool haptics = true,
+  }) =>
+      _showPop<int>(
+        context,
+        AppRatingDialog(
+          title: title,
+          subtitle: subtitle,
+          onSubmit: onSubmit,
+          lowTags: lowTags,
+          highTags: highTags,
+          accentColor: accentColor,
           haptics: haptics,
         ),
       );
