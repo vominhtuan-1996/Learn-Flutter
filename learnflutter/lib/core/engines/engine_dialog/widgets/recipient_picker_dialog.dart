@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/dialog_feedback.dart';
+import 'package:learnflutter/core/utils/vn_format.dart';
+import 'package:learnflutter/shared/widgets/app_avatar.dart';
 
 class AppRecipient {
   const AppRecipient({
@@ -305,81 +307,13 @@ class _AppRecipientPickerDialogState extends State<AppRecipientPickerDialog> {
   }
 }
 
-/// Avatar chữ cái đầu, màu gradient ổn định theo tên.
+/// Kept for existing call sites — now a thin wrapper over the shared [AppAvatar].
 class RecipientAvatar extends StatelessWidget {
   const RecipientAvatar({super.key, required this.name, this.size = 40});
 
   final String name;
   final double size;
 
-  static const _palette = [
-    [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-    [Color(0xFF0EA5E9), Color(0xFF2563EB)],
-    [Color(0xFF10B981), Color(0xFF059669)],
-    [Color(0xFFF59E0B), Color(0xFFEA580C)],
-    [Color(0xFFEC4899), Color(0xFFDB2777)],
-    [Color(0xFF14B8A6), Color(0xFF0D9488)],
-  ];
-
   @override
-  Widget build(BuildContext context) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    final initials = parts.length == 1
-        ? parts.first.characters.take(2).toString()
-        : '${parts[parts.length - 2].characters.first}${parts.last.characters.first}';
-    final colors = _palette[name.hashCode.abs() % _palette.length];
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: colors,
-        ),
-      ),
-      child: Text(
-        initials.toUpperCase(),
-        style: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w700,
-          fontSize: size * 0.36,
-        ),
-      ),
-    );
-  }
-}
-
-/// `0123456789` → `•••• 6789`.
-String maskAccount(String account) {
-  final digits = account.replaceAll(RegExp(r'\s'), '');
-  if (digits.length <= 4) return digits;
-  return '•••• ${digits.substring(digits.length - 4)}';
-}
-
-/// Lowercase + bỏ dấu tiếng Việt để tìm kiếm: `Nguyễn Đức` → `nguyen duc`.
-String foldVietnamese(String s) {
-  const groups = {
-    'a': 'àáạảãâầấậẩẫăằắặẳẵ',
-    'e': 'èéẹẻẽêềếệểễ',
-    'i': 'ìíịỉĩ',
-    'o': 'òóọỏõôồốộổỗơờớợởỡ',
-    'u': 'ùúụủũưừứựửữ',
-    'y': 'ỳýỵỷỹ',
-    'd': 'đ',
-  };
-  final buf = StringBuffer();
-  for (final ch in s.toLowerCase().characters) {
-    var out = ch;
-    for (final e in groups.entries) {
-      if (e.value.contains(ch)) {
-        out = e.key;
-        break;
-      }
-    }
-    buf.write(out);
-  }
-  return buf.toString();
+  Widget build(BuildContext context) => AppAvatar(name: name, size: size);
 }

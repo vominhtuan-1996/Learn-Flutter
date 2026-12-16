@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/dialog_feedback.dart';
+import 'package:learnflutter/core/utils/vn_format.dart';
+import 'package:learnflutter/shared/widgets/app_number_keypad.dart';
 
 /// Dialog nhập số tiền bằng bàn phím số riêng:
 /// - Số tiền to, nảy nhẹ mỗi lần bấm; đọc bằng chữ tiếng Việt bên dưới.
@@ -183,7 +185,12 @@ class _AppAmountInputDialogState extends State<AppAmountInputDialog> {
             ),
           ),
           const SizedBox(height: 12),
-          _keypad(text),
+          AppNumberKeypad(
+            onKey: _press,
+            onBackspace: _backspace,
+            onClear: () => _set(''),
+            textColor: text,
+          ),
           const SizedBox(height: 14),
           FilledButton(
             onPressed: _valid ? () => Navigator.of(context).pop(_amount) : null,
@@ -204,53 +211,6 @@ class _AppAmountInputDialogState extends State<AppAmountInputDialog> {
     );
   }
 
-  Widget _keypad(Color text) {
-    Widget key(String label,
-            {VoidCallback? onTap, VoidCallback? onLong, Widget? child}) =>
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: _KeypadKey(
-              onTap: onTap ?? () => _press(label),
-              onLongPress: onLong,
-              semanticLabel: label.isEmpty ? 'Xoá' : label,
-              child: child ??
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
-                      color: text,
-                    ),
-                  ),
-            ),
-          ),
-        );
-
-    return Column(
-      children: [
-        for (final row in const [
-          ['1', '2', '3'],
-          ['4', '5', '6'],
-          ['7', '8', '9'],
-        ])
-          Row(children: [for (final k in row) key(k)]),
-        Row(
-          children: [
-            key('000'),
-            key('0'),
-            key(
-              '',
-              onTap: _backspace,
-              onLong: () => _set(''),
-              child: Icon(Icons.backspace_outlined, color: text),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
   /// 500000 → "500K", 2000000 → "2Tr".
   static String _short(int v) {
     if (v >= 1000000000) return '${_trim(v / 1000000000)} tỷ';
@@ -261,104 +221,4 @@ class _AppAmountInputDialogState extends State<AppAmountInputDialog> {
 
   static String _trim(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
-}
-
-class _KeypadKey extends StatefulWidget {
-  const _KeypadKey({
-    required this.onTap,
-    required this.child,
-    required this.semanticLabel,
-    this.onLongPress,
-  });
-
-  final VoidCallback onTap;
-  final VoidCallback? onLongPress;
-  final Widget child;
-  final String semanticLabel;
-
-  @override
-  State<_KeypadKey> createState() => _KeypadKeyState();
-}
-
-class _KeypadKeyState extends State<_KeypadKey> {
-  bool _down = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = DialogSurface.isDark(context);
-    return Semantics(
-      button: true,
-      label: widget.semanticLabel,
-      excludeSemantics: true, // the child Text would otherwise be read twice
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _down = true),
-        onTapUp: (_) => setState(() => _down = false),
-        onTapCancel: () => setState(() => _down = false),
-        onTap: widget.onTap,
-        onLongPress: widget.onLongPress,
-        child: AnimatedScale(
-          scale: _down ? 0.92 : 1,
-          duration: const Duration(milliseconds: 90),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 90),
-            height: 54,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: _down
-                  ? (dark ? const Color(0xFF334155) : const Color(0xFFE2E8F0))
-                  : (dark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9)),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: widget.child,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Đọc số tiền VND bằng chữ: `1250000` → `Một triệu hai trăm năm mươi nghìn đồng`.
-String readVndAmount(int amount) {
-  if (amount == 0) return 'Không đồng';
-  const units = ['', 'nghìn', 'triệu', 'tỷ', 'nghìn tỷ', 'triệu tỷ'];
-  final groups = <int>[];
-  for (var n = amount; n > 0; n ~/= 1000) {
-    groups.add(n % 1000);
-  }
-  final parts = <String>[];
-  for (var i = groups.length - 1; i >= 0; i--) {
-    if (groups[i] == 0) continue;
-    // Non-leading groups read their hundreds even when zero: "không trăm lẻ năm".
-    parts.add(_readTriple(groups[i], full: i != groups.length - 1));
-    if (units[i].isNotEmpty) parts.add(units[i]);
-  }
-  final s = '${parts.join(' ')} đồng';
-  return s[0].toUpperCase() + s.substring(1);
-}
-
-const _digitWords = [
-  'không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', //
-];
-
-String _readTriple(int n, {required bool full}) {
-  final h = n ~/ 100, t = n ~/ 10 % 10, u = n % 10;
-  final w = <String>[];
-  if (h > 0 || full) w.add('${_digitWords[h]} trăm');
-  if (t == 0) {
-    if (u > 0 && w.isNotEmpty) w.add('lẻ');
-  } else if (t == 1) {
-    w.add('mười');
-  } else {
-    w.add('${_digitWords[t]} mươi');
-  }
-  if (u > 0) {
-    if (u == 1 && t > 1) {
-      w.add('mốt');
-    } else if (u == 5 && t > 0) {
-      w.add('lăm');
-    } else {
-      w.add(_digitWords[u]);
-    }
-  }
-  return w.join(' ');
 }

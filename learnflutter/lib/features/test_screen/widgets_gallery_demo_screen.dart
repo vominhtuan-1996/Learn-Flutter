@@ -20,6 +20,13 @@ import 'package:learnflutter/shared/widgets/ripple_override.dart';
 import 'package:learnflutter/shared/widgets/step_indicator.dart';
 import 'package:learnflutter/shared/widgets/tap.dart';
 import 'package:learnflutter/shared/widgets/zoom_tap_effect.dart';
+import 'package:learnflutter/shared/widgets/app_animated_amount.dart';
+import 'package:learnflutter/shared/widgets/app_copyable_text.dart';
+import 'package:learnflutter/shared/widgets/app_masked_value.dart';
+import 'package:learnflutter/shared/widgets/app_segmented_tabs.dart';
+import 'package:learnflutter/shared/widgets/app_skeleton.dart';
+import 'package:learnflutter/shared/widgets/app_swipe_button.dart';
+import 'package:learnflutter/shared/widgets/hold_to_confirm_button.dart';
 
 /// Galley tổng hợp các widget trong [lib/shared/widgets/] để xem trực quan
 /// và test nhanh hành vi mỗi widget mà không phải lục từng file.
@@ -38,6 +45,9 @@ class _WidgetsGalleryDemoScreenState extends State<WidgetsGalleryDemoScreen> {
   String _otpValue = '';
   bool _chipFilterSelected = false;
   int _currentStep = 0;
+  int _balance = 12500000;
+  int _tab = 0;
+  int _badgeCount = 3;
 
   @override
   Widget build(BuildContext context) {
@@ -529,6 +539,110 @@ class _WidgetsGalleryDemoScreenState extends State<WidgetsGalleryDemoScreen> {
                   );
                 }),
               ],
+            ),
+          ),
+
+          _Section(
+            title: '🎰 AppAnimatedAmount',
+            description: 'Số tiền lăn từng chữ số như odometer',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppAnimatedAmount(
+                  value: _balance,
+                  style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, children: [
+                  _miniBtn('+ 350.000', const Color(0xFF16A34A),
+                      () => setState(() => _balance += 350000)),
+                  _miniBtn('− 1.200.000', const Color(0xFFDC2626),
+                      () => setState(() => _balance = (_balance - 1200000).clamp(0, 1 << 40))),
+                ]),
+              ],
+            ),
+          ),
+
+          _Section(
+            title: '📋 AppCopyableText',
+            description: 'Chạm để sao chép, icon chuyển thành dấu tick',
+            child: const AppCopyableText(
+              'FT26350892341',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+          ),
+
+          _Section(
+            title: '🙈 AppMaskedValue',
+            description: 'Che mặc định, xác thực rồi hiện kiểu xáo số, tự ẩn sau 10s',
+            child: AppMaskedValue(
+              value: '1.250.000 ₫',
+              semanticLabel: 'Số dư',
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+              authenticate: () => Future.delayed(const Duration(milliseconds: 500), () => true),
+            ),
+          ),
+
+          _Section(
+            title: '💊 AppSegmentedTabs',
+            description: 'Viên nền trượt theo tab được chọn',
+            child: AppSegmentedTabs(
+              tabs: const ['Tất cả', 'Thu', 'Chi'],
+              icons: const [Icons.list_rounded, Icons.south_west_rounded, Icons.north_east_rounded],
+              selectedIndex: _tab,
+              onChanged: (i) => setState(() => _tab = i),
+            ),
+          ),
+
+          _Section(
+            title: '🦴 AppSkeleton',
+            description: 'Một shimmer chung quét liền mạch qua cả khối',
+            child: Column(children: [
+              AppSkeleton.list(count: 3),
+              const SizedBox(height: 12),
+              AppSkeleton.card(imageHeight: 100),
+            ]),
+          ),
+
+          _Section(
+            title: '👉 AppSwipeButton / HoldToConfirmButton',
+            description: 'Hành động quan trọng: trượt hoặc giữ để xác nhận',
+            child: Column(children: [
+              AppSwipeButton(
+                onConfirm: () => Future.delayed(const Duration(milliseconds: 800), () => true),
+                onCompleted: () => _toast(context, 'Đã xác nhận'),
+              ),
+              const SizedBox(height: 12),
+              HoldToConfirmButton(
+                label: 'Giữ để xoá tài khoản',
+                onConfirmed: () => _toast(context, 'Đã giữ đủ 1 giây'),
+              ),
+            ]),
+          ),
+
+          _Section(
+            title: '🔴 AppBadge (nảy + dot)',
+            description: 'Badge nảy khi số đổi, kiểu chấm',
+            child: Row(children: [
+              AppBadge(
+                count: _badgeCount,
+                child: const Icon(Icons.notifications_rounded, size: 30),
+              ),
+              const SizedBox(width: 24),
+              const AppBadge.dot(child: Icon(Icons.mail_rounded, size: 30)),
+              const Spacer(),
+              _miniBtn('+1', const Color(0xFFDC2626), () => setState(() => _badgeCount++)),
+            ]),
+          ),
+
+          _Section(
+            title: '🫙 EmptyWidget (action)',
+            description: 'Tiêu đề, mô tả, nút hành động',
+            child: EmptyWidget(
+              title: 'Chưa có giao dịch',
+              message: 'Các giao dịch của bạn sẽ hiển thị tại đây.',
+              actionLabel: 'Thử lại',
+              onAction: () => _toast(context, 'Thử lại'),
             ),
           ),
 

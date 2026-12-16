@@ -1,6 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:learnflutter/core/utils/vn_format.dart';
 
 /// Âm thanh + rung dùng chung cho các dialog giao dịch / xác thực.
 enum DialogSound {
@@ -49,11 +50,8 @@ class DialogFeedback {
   }
 }
 
-/// `1250000.4` → `1.250.000` (VN thousand separator, no decimals).
-String formatDialogAmount(num v) => v
-    .round()
-    .toString()
-    .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
+/// Alias kept for existing call sites — see [formatAmount] in `core/utils/vn_format.dart`.
+String formatDialogAmount(num v) => formatAmount(v);
 
 /// Card nền chung cho các dialog engine (OTP, swipe confirm, reward, biometric).
 class DialogSurface extends StatelessWidget {
