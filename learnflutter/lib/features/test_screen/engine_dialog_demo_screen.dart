@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:learnflutter/core/engines/engine_dialog/engine_dialog.dart';
 import 'package:learnflutter/core/engines/engine_bottom_sheet/engine_bottom_sheet.dart';
@@ -556,6 +557,63 @@ class EngineDialogDemoScreen extends StatelessWidget {
                         AppBiometricResult.success,
                   );
                   debugPrint('Card: frozen=${s?.frozen} limit=${s?.limit}');
+                },
+              ),
+            ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Tính khoản vay',
+                icon: Icons.calculate_rounded,
+                color: const Color(0xFF2563EB),
+                onTap: () async {
+                  final q = await AppDialogEngine.showLoanCalculator(context);
+                  debugPrint('Loan: ${q?.amount} / ${q?.months}m → ${q?.monthlyPayment}');
+                },
+              ),
+              _DemoCard(
+                label: 'Ngoại tệ',
+                icon: Icons.currency_exchange_rounded,
+                color: const Color(0xFF0F766E),
+                onTap: () => AppDialogEngine.showExchange(
+                  context,
+                  currencies: _demoCurrencies,
+                  rates: _demoRateStream(),
+                  history: const {
+                    'USD': [25310, 25360, 25340, 25390, 25420, 25405, 25430],
+                    'EUR': [27620, 27580, 27650, 27700, 27680, 27720, 27750],
+                    'JPY': [168, 167.5, 167.8, 166.9, 167.2, 166.8, 166.5],
+                    'SGD': [19020, 19050, 19040, 19080, 19100, 19090, 19120],
+                  },
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Thẻ cào',
+                icon: Icons.style_rounded,
+                color: const Color(0xFFF59E0B),
+                onTap: () => AppDialogEngine.showScratchCard(
+                  context,
+                  prizeText: 'Voucher 50.000 ₫',
+                ),
+              ),
+              _DemoCard(
+                label: 'Vòng quay',
+                icon: Icons.casino_rounded,
+                color: const Color(0xFFDC2626),
+                onTap: () async {
+                  final won = await AppDialogEngine.showLuckyWheel(
+                    context,
+                    segments: _demoWheel,
+                    // Demo: giả lập server trả kết quả sau 600ms.
+                    pickWinner: () => Future.delayed(
+                      const Duration(milliseconds: 600),
+                      () => math.Random().nextInt(_demoWheel.length),
+                    ),
+                  );
+                  debugPrint('Wheel: ${won == null ? null : _demoWheel[won].label}');
                 },
               ),
             ]),
@@ -1667,4 +1725,32 @@ const _demoRecipients = [
   AppRecipient(name: 'Võ Thu Hà', accountNumber: '8801234567', bankName: 'ACB'),
   AppRecipient(name: 'Đặng Quốc Khánh', accountNumber: '5550001112', bankName: 'BIDV'),
   AppRecipient(name: 'Bùi Ngọc Lan', accountNumber: '3216549870', bankName: 'VPB'),
+];
+
+const _demoCurrencies = [
+  AppCurrency(code: 'USD', name: 'Đô la Mỹ', flag: '🇺🇸', rateToVnd: 25430),
+  AppCurrency(code: 'VND', name: 'Việt Nam Đồng', flag: '🇻🇳', rateToVnd: 1),
+  AppCurrency(code: 'EUR', name: 'Euro', flag: '🇪🇺', rateToVnd: 27750),
+  AppCurrency(code: 'JPY', name: 'Yên Nhật', flag: '🇯🇵', rateToVnd: 166.5),
+  AppCurrency(code: 'SGD', name: 'Đô la Singapore', flag: '🇸🇬', rateToVnd: 19120),
+];
+
+/// Demo: tỷ giá nhảy nhẹ mỗi 3 giây.
+Stream<Map<String, double>> _demoRateStream() {
+  final rnd = math.Random();
+  return Stream.periodic(const Duration(seconds: 3), (_) => {
+        for (final c in _demoCurrencies)
+          if (c.code != 'VND') c.code: c.rateToVnd * (1 + (rnd.nextDouble() - 0.5) * 0.004),
+      });
+}
+
+const _demoWheel = [
+  AppWheelSegment('10K', color: Color(0xFFEF4444), icon: Icons.paid_rounded),
+  AppWheelSegment('Chúc may mắn', color: Color(0xFFF59E0B)),
+  AppWheelSegment('50K', color: Color(0xFF10B981), icon: Icons.paid_rounded),
+  AppWheelSegment('Free ship', color: Color(0xFF3B82F6), icon: Icons.local_shipping_rounded),
+  AppWheelSegment('20K', color: Color(0xFF8B5CF6), icon: Icons.paid_rounded),
+  AppWheelSegment('Thêm lượt', color: Color(0xFFEC4899), icon: Icons.replay_rounded),
+  AppWheelSegment('100K', color: Color(0xFF14B8A6), icon: Icons.paid_rounded),
+  AppWheelSegment('Voucher', color: Color(0xFFF97316), icon: Icons.local_offer_rounded),
 ];
