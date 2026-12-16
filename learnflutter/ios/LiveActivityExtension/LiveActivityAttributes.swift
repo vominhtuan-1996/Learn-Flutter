@@ -14,4 +14,10 @@ struct LiveActivityAttributes: ActivityAttributes {
 
     var title: String
     var subtitle: String
+    // Style — set by Flutter at start. Must match Runner's copy in AppDelegate.swift.
+    var icon: String
+    var accentColor: Int      // ARGB
+    var backgroundColor: Int  // ARGB
+    var textColor: Int        // ARGB
+    var etaLabel: String
 }

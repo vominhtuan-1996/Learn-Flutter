@@ -4,6 +4,29 @@ import 'package:flutter/material.dart';
 import 'package:learnflutter/core/services/live_activity/live_activity_data.dart';
 import 'package:learnflutter/core/services/live_activity/live_activity_service.dart';
 
+/// Banner style presets — name → style applied on top of title/subtitle.
+const _stylePresets = <String, LiveActivityData>{
+  'Default': LiveActivityData(title: '', subtitle: ''),
+  'Food': LiveActivityData(
+    title: '',
+    subtitle: '',
+    icon: 'takeoutbag.and.cup.and.straw.fill',
+    accentColor: Color(0xFFFF6B00),
+    backgroundColor: Color(0xFFFFF4EC),
+    textColor: Color(0xFF3D1F00),
+    etaLabel: 'nữa tới',
+  ),
+  'Dark': LiveActivityData(
+    title: '',
+    subtitle: '',
+    icon: 'shippingbox.fill',
+    accentColor: Color(0xFF34D399),
+    backgroundColor: Color(0xFF111827),
+    textColor: Color(0xFFFFFFFF),
+    etaLabel: 'remaining',
+  ),
+};
+
 class LiveActivityDemoScreen extends StatefulWidget {
   const LiveActivityDemoScreen({super.key});
 
@@ -20,6 +43,7 @@ class _LiveActivityDemoScreenState extends State<LiveActivityDemoScreen> {
   final _etaCtrl      = TextEditingController(text: '10 phút');
 
   String? _activityId;
+  String _preset = _stylePresets.keys.first;
   double _progress = 0.3;
   bool _supported = false;
   final List<String> _logs = [];
@@ -42,9 +66,15 @@ class _LiveActivityDemoScreenState extends State<LiveActivityDemoScreen> {
   void _log(String msg) => setState(() => _logs.insert(0, msg));
 
   Future<void> _start() async {
+    final style = _stylePresets[_preset]!;
     final id = await _service.start(LiveActivityData(
       title: _titleCtrl.text.trim(),
       subtitle: _subtitleCtrl.text.trim(),
+      icon: style.icon,
+      accentColor: style.accentColor,
+      backgroundColor: style.backgroundColor,
+      textColor: style.textColor,
+      etaLabel: style.etaLabel,
     ));
     if (id == null) {
       _log('❌ Không khởi động được (device không hỗ trợ hoặc chưa cấp quyền)');
@@ -118,6 +148,17 @@ class _LiveActivityDemoScreenState extends State<LiveActivityDemoScreen> {
             _Field(controller: _titleCtrl, label: 'Title'),
             const SizedBox(height: 8),
             _Field(controller: _subtitleCtrl, label: 'Subtitle'),
+            const SizedBox(height: 8),
+            SegmentedButton<String>(
+              segments: [
+                for (final name in _stylePresets.keys)
+                  ButtonSegment(value: name, label: Text(name)),
+              ],
+              selected: {_preset},
+              onSelectionChanged: _activityId == null
+                  ? (v) => setState(() => _preset = v.first)
+                  : null,
+            ),
             const SizedBox(height: 16),
 
             // Dynamic section

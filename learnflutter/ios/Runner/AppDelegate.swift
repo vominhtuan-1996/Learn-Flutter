@@ -15,6 +15,11 @@ struct LiveActivityAttributes: ActivityAttributes {
     }
     var title: String
     var subtitle: String
+    var icon: String
+    var accentColor: Int      // ARGB
+    var backgroundColor: Int  // ARGB
+    var textColor: Int        // ARGB
+    var etaLabel: String
 }
 
 // MARK: - AppDelegate
@@ -88,7 +93,12 @@ struct LiveActivityAttributes: ActivityAttributes {
 
         let attrs = LiveActivityAttributes(
             title: args?["title"] as? String ?? "",
-            subtitle: args?["subtitle"] as? String ?? ""
+            subtitle: args?["subtitle"] as? String ?? "",
+            icon: args?["icon"] as? String ?? "bicycle.circle.fill",
+            accentColor: args?["accentColor"] as? Int ?? 0xFF007AFF,
+            backgroundColor: args?["backgroundColor"] as? Int ?? 0xFFFFFFFF,
+            textColor: args?["textColor"] as? Int ?? 0xFF000000,
+            etaLabel: args?["etaLabel"] as? String ?? "còn lại"
         )
         let initialState = LiveActivityAttributes.ContentState(
             status: "Đang chuẩn bị",
