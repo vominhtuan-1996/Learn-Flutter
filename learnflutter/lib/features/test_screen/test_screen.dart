@@ -403,6 +403,8 @@ class _TestScreenState extends State<TestScreen> {
               const _FeatureCard(title: 'Custom Scroll', description: 'CustomScrollView với Sliver — flexible header, sticky.', routeName: Routes.customScrollScreen, accent: Color(0xFF6366F1)),
               const _FeatureCard(title: 'Nested Scroll', description: 'NestedScrollView với SliverAppBar + TabBar content.', routeName: Routes.nesredScroll, accent: Color(0xFF6366F1)),
               const _FeatureCard(title: 'Drag Target', description: 'DragTarget + Draggable — kéo thả widget giữa các vùng.', routeName: Routes.dragTargetScreen, accent: Color(0xFFEAB308)),
+              const _FeatureCard(title: '🧩 Ghép tranh', description: 'Game kéo thả các ô vuông để ghép lại bức tranh hoàn chỉnh.', routeName: Routes.tilePuzzleScreen, accent: Color(0xFF8B5CF6)),
+              const _FeatureCard(title: '🎬 Đặt vé xem phim', description: 'Chọn ghế trên sơ đồ rạp, xem phối cảnh và góc nhìn tới màn chiếu.', routeName: Routes.cinemaBookingScreen, accent: Color(0xFFDB2777)),
               const _FeatureCard(title: 'Draggable Scroll', description: 'DraggableScrollableSheet — bottom sheet kéo lên xuống.', routeName: Routes.draggelScrollScreen, accent: Color(0xFF6366F1)),
               const _FeatureCard(title: 'Carousel', description: 'Slider ảnh tự động chuyển, indicator + zoom hover.', routeName: Routes.courasel, accent: Color(0xFFEAB308)),
               const _FeatureCard(title: 'Slider Vertical', description: 'Slider chiều dọc tuỳ chỉnh, hữu ích cho volume/brightness.', routeName: Routes.silderVerticalScreen, accent: Color(0xFF6366F1)),
