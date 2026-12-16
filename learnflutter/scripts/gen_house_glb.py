@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Procedural house -> assets/3d/house.glb (glTF 2.0, meters, Y-up).
+"""Procedural house -> assets/3d/house/house.glb (glTF 2.0, meters, Y-up).
 
 Not photogrammetry: no drone imagery involved. Origin = center of the bottom
 face of the ground slab. Front of the house faces +Z.
@@ -83,7 +83,7 @@ def build():
 
 
 def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "assets/3d/house.glb"
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "assets/3d/house/house.glb"
     out.parent.mkdir(parents=True, exist_ok=True)
     scene, parts = build()
     out.write_bytes(scene.export(file_type="glb"))

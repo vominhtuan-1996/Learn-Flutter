@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Procedural house + surroundings -> assets/3d/house_scene.glb (glTF 2.0, meters, Y-up).
+"""Procedural house + surroundings -> assets/3d/house/house_scene.glb (glTF 2.0, meters, Y-up).
 
 Reuses the house from gen_house_glb.py and adds ground, river + bridge, path,
 mountains, trees, rocks, sun and clouds. Not photogrammetry. Front of the
@@ -54,7 +54,7 @@ def river_z(x):
 
 
 def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "assets/3d/house_scene.glb"
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "assets/3d/house/house_scene.glb"
     rng = np.random.default_rng(7)
 
     grass = mat("grass", (0.35, 0.58, 0.30, 1))

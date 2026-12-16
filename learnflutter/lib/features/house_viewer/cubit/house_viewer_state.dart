@@ -22,19 +22,19 @@ enum HouseType {
 
 /// Which glb a part is shown in.
 enum HouseModel {
-  detailed('assets/3d/house_detailed.glb'),
-  interior('assets/3d/house_interior.glb'),
-  tube('assets/3d/house_tube.glb'),
-  tubeInterior('assets/3d/house_tube_interior.glb'),
-  tubeLiving('assets/3d/modules/tube_living.glb'),
-  tubeKitchen('assets/3d/modules/tube_kitchen.glb'),
-  tubeBed1('assets/3d/modules/tube_bed1.glb'),
-  tubeBed2('assets/3d/modules/tube_bed2.glb'),
-  tubeWc('assets/3d/modules/tube_wc.glb'),
-  tubeCorridor('assets/3d/modules/tube_corridor.glb'),
-  tubeYardStair('assets/3d/modules/tube_yard_stair.glb'),
-  tubePergola('assets/3d/modules/tube_pergola.glb'),
-  tubeRoofGarden('assets/3d/modules/tube_roof_garden.glb');
+  detailed('assets/3d/house/house_detailed.glb'),
+  interior('assets/3d/house/house_interior.glb'),
+  tube('assets/3d/house/house_tube.glb'),
+  tubeInterior('assets/3d/house/house_tube_interior.glb'),
+  tubeLiving('assets/3d/house/modules/tube_living.glb'),
+  tubeKitchen('assets/3d/house/modules/tube_kitchen.glb'),
+  tubeBed1('assets/3d/house/modules/tube_bed1.glb'),
+  tubeBed2('assets/3d/house/modules/tube_bed2.glb'),
+  tubeWc('assets/3d/house/modules/tube_wc.glb'),
+  tubeCorridor('assets/3d/house/modules/tube_corridor.glb'),
+  tubeYardStair('assets/3d/house/modules/tube_yard_stair.glb'),
+  tubePergola('assets/3d/house/modules/tube_pergola.glb'),
+  tubeRoofGarden('assets/3d/house/modules/tube_roof_garden.glb');
 
   const HouseModel(this.asset);
   final String asset;
