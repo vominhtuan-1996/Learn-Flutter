@@ -487,6 +487,78 @@ class EngineDialogDemoScreen extends StatelessWidget {
                 ),
               ),
             ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Tiết kiệm',
+                icon: Icons.savings_rounded,
+                color: const Color(0xFF0EA5E9),
+                onTap: () async {
+                  final added = await AppDialogEngine.showSavingsGoal(
+                    context,
+                    goalName: 'Du lịch Nhật Bản',
+                    target: 2000000,
+                    saved: 1350000,
+                    icon: Icons.flight_takeoff_rounded,
+                  );
+                  debugPrint('Deposited: $added');
+                },
+              ),
+              _DemoCard(
+                label: 'Chi tiêu',
+                icon: Icons.insights_rounded,
+                color: const Color(0xFF6366F1),
+                onTap: () => AppDialogEngine.showSpendingInsight(
+                  context,
+                  periodLabel: 'Tháng 12/2026',
+                  categories: const [
+                    AppSpendingCategory(name: 'Ăn uống', amount: 4200000, previous: 3600000, icon: Icons.restaurant_rounded, color: Color(0xFFF97316)),
+                    AppSpendingCategory(name: 'Mua sắm', amount: 2800000, previous: 3500000, icon: Icons.shopping_bag_rounded, color: Color(0xFFEC4899)),
+                    AppSpendingCategory(name: 'Di chuyển', amount: 1150000, previous: 1200000, icon: Icons.directions_car_rounded, color: Color(0xFF0EA5E9)),
+                    AppSpendingCategory(name: 'Hoá đơn', amount: 1900000, previous: 1850000, icon: Icons.receipt_rounded, color: Color(0xFF10B981)),
+                    AppSpendingCategory(name: 'Giải trí', amount: 650000, previous: 300000, icon: Icons.movie_rounded, color: Color(0xFF8B5CF6)),
+                  ],
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Khoảng ngày',
+                icon: Icons.date_range_rounded,
+                color: const Color(0xFF14B8A6),
+                onTap: () async {
+                  final r = await AppDialogEngine.showDateRange(context);
+                  debugPrint('Range: ${r?.start} → ${r?.end}');
+                },
+              ),
+              _DemoCard(
+                label: 'Quản lý thẻ',
+                icon: Icons.credit_card_rounded,
+                color: const Color(0xFF7C3AED),
+                onTap: () async {
+                  final s = await AppDialogEngine.showCardControls(
+                    context,
+                    card: const AppCardInfo(
+                      holder: 'Nguyen Van A',
+                      number: '4111 2222 3333 4444',
+                      expiry: '08/29',
+                      cvv: '123',
+                    ),
+                    limit: 15000000,
+                    spentThisMonth: 9800000,
+                    authenticate: () async =>
+                        await AppDialogEngine.showBiometric(
+                          context,
+                          authenticate: () => Future.delayed(
+                              const Duration(milliseconds: 1200), () => true),
+                        ) ==
+                        AppBiometricResult.success,
+                  );
+                  debugPrint('Card: frozen=${s?.frozen} limit=${s?.limit}');
+                },
+              ),
+            ]),
 
             const SizedBox(height: 28),
 
