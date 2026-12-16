@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/dialog_feedback.dart';
+import 'package:learnflutter/core/utils/vn_format.dart';
 
 class AppCardInfo {
   const AppCardInfo({
@@ -33,22 +34,6 @@ class AppCardSettings {
 
   final bool frozen;
   final int limit;
-}
-
-/// `4111111111111111` → `•••• •••• •••• 1111`.
-String maskCardNumber(String number) {
-  final d = number.replaceAll(RegExp(r'\D'), '');
-  if (d.length < 4) return d;
-  return '•••• •••• •••• ${d.substring(d.length - 4)}';
-}
-
-/// `4111111111111111` → `4111 1111 1111 1111`.
-String groupCardNumber(String number) {
-  final d = number.replaceAll(RegExp(r'\D'), '');
-  return [
-    for (var i = 0; i < d.length; i += 4)
-      d.substring(i, math.min(i + 4, d.length))
-  ].join(' ');
 }
 
 /// Dialog quản lý thẻ:
