@@ -122,6 +122,40 @@ class EngineDialogDemoScreen extends StatelessWidget {
                 ),
               ),
             ]),
+            const SizedBox(height: 12),
+            _DemoRow(children: [
+              _DemoCard(
+                label: 'Thất bại',
+                icon: Icons.cancel_rounded,
+                color: const Color(0xFFDC2626),
+                onTap: () => AppDialogEngine.showTransactionFailed(
+                  context,
+                  amount: 1250000,
+                  reason: 'Số dư tài khoản không đủ để thực hiện giao dịch. Vui lòng nạp thêm tiền và thử lại.',
+                  details: const [
+                    ('Người nhận', 'NGUYEN VAN A'),
+                    ('Thời gian', '16/12/2026 10:42'),
+                  ],
+                  transactionId: 'FT26350892342',
+                  onRetry: () => debugPrint('🔁 Retry transaction'),
+                ),
+              ),
+              _DemoCard(
+                label: 'Đang xử lý',
+                icon: Icons.hourglass_top_rounded,
+                color: const Color(0xFFF59E0B),
+                onTap: () => AppDialogEngine.showTransactionPending(
+                  context,
+                  amount: 5000000,
+                  details: const [
+                    ('Người nhận', 'TRAN THI B'),
+                    ('Ngân hàng', 'Techcombank • 1903 2211 xx'),
+                    ('Thời gian', '16/12/2026 10:45'),
+                  ],
+                  transactionId: 'FT26350892343',
+                ),
+              ),
+            ]),
 
             const SizedBox(height: 28),
 

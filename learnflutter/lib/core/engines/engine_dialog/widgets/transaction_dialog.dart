@@ -6,34 +6,67 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
-/// Dialog "Giao dịch thành công" kiểu fintech hiện đại:
+/// Trạng thái giao dịch — quyết định màu, icon, hiệu ứng và nút mặc định.
+enum AppTransactionStatus { success, failed, pending }
+
+extension AppTransactionStatusX on AppTransactionStatus {
+  Color get accent => switch (this) {
+        AppTransactionStatus.success => const Color(0xFF16A34A),
+        AppTransactionStatus.failed => const Color(0xFFDC2626),
+        AppTransactionStatus.pending => const Color(0xFFF59E0B),
+      };
+
+  String get defaultTitle => switch (this) {
+        AppTransactionStatus.success => 'Giao dịch thành công',
+        AppTransactionStatus.failed => 'Giao dịch thất bại',
+        AppTransactionStatus.pending => 'Giao dịch đang xử lý',
+      };
+
+  String get defaultDoneText => switch (this) {
+        AppTransactionStatus.success => 'Hoàn tất',
+        AppTransactionStatus.failed => 'Đóng',
+        AppTransactionStatus.pending => 'Đã hiểu',
+      };
+}
+
+/// Dialog kết quả giao dịch kiểu fintech hiện đại (thành công / thất bại / đang xử lý):
 /// - Card 3D lật vào (perspective rotateX), nghiêng theo cảm biến + kéo tay, có vệt sáng gloss.
-/// - Check mark tự vẽ + vòng sóng lan toả, sparkle burst (sao lấp lánh, glow, tia sáng) theo màu accent.
+/// - Icon theo trạng thái: check tự vẽ + sparkle burst / X tự vẽ + rung lắc / đồng hồ + vòng xoay.
 /// - Số tiền đếm tăng dần, biên lai dạng vé (notch + đường gạch đứt).
 ///
-/// Tôn trọng "Reduce Motion" của hệ thống: tắt confetti, tilt và rút ngắn animation.
-class AppTransactionSuccessDialog extends StatefulWidget {
-  const AppTransactionSuccessDialog({
+/// Tôn trọng "Reduce Motion" của hệ thống: tắt sparkle, tilt và rút ngắn animation.
+class AppTransactionDialog extends StatefulWidget {
+  const AppTransactionDialog({
     super.key,
     required this.amount,
+    this.status = AppTransactionStatus.success,
     this.currency = '₫',
-    this.title = 'Giao dịch thành công',
+    this.title,
     this.subtitle,
+    this.message,
     this.details = const [],
     this.transactionId,
-    this.accentColor = const Color(0xFF16A34A),
-    this.doneText = 'Hoàn tất',
+    this.accentColor,
+    this.doneText,
     this.shareText = 'Chia sẻ',
+    this.retryText = 'Thử lại',
     this.onDone,
     this.onShare,
+    this.onRetry,
     this.showConfetti = true,
     this.enableTilt = true,
   });
 
   final num amount;
+  final AppTransactionStatus status;
   final String currency;
-  final String title;
+
+  /// Null → tiêu đề mặc định theo [status].
+  final String? title;
   final String? subtitle;
+
+  /// Ghi chú nổi bật trong khung màu — lý do thất bại, thông báo chờ xử lý...
+  final String? message;
 
   /// Các dòng chi tiết: (nhãn, giá trị), vd `('Người nhận', 'NGUYEN VAN A')`.
   final List<(String, String)> details;
@@ -41,26 +74,31 @@ class AppTransactionSuccessDialog extends StatefulWidget {
   /// Mã giao dịch — tap để copy.
   final String? transactionId;
 
-  final Color accentColor;
-  final String doneText;
+  /// Null → màu mặc định theo [status].
+  final Color? accentColor;
+  final String? doneText;
   final String shareText;
+  final String retryText;
   final VoidCallback? onDone;
 
-  /// Null → ẩn nút chia sẻ.
+  /// Nút phụ khi success — null → ẩn.
   final VoidCallback? onShare;
 
+  /// Nút phụ khi failed — null → ẩn.
+  final VoidCallback? onRetry;
+
+  /// Sparkle burst (chỉ khi success).
   final bool showConfetti;
 
   /// Nghiêng card theo cảm biến / kéo tay.
   final bool enableTilt;
 
   @override
-  State<AppTransactionSuccessDialog> createState() =>
-      _AppTransactionSuccessDialogState();
+  State<AppTransactionDialog> createState() => _AppTransactionDialogState();
 }
 
-class _AppTransactionSuccessDialogState
-    extends State<AppTransactionSuccessDialog> with TickerProviderStateMixin {
+class _AppTransactionDialogState extends State<AppTransactionDialog>
+    with TickerProviderStateMixin {
   // ponytail: one controller + Intervals orchestrates the whole entrance.
   late final AnimationController _intro = AnimationController(
     vsync: this,
@@ -91,6 +129,21 @@ class _AppTransactionSuccessDialogState
     parent: _intro,
     curve: const Interval(0.45, 0.9, curve: Curves.easeOutCubic),
   );
+
+  /// Loops forever while pending (clock hand + spinner).
+  late final AnimationController _loop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
+  late final Animation<double> _shake = CurvedAnimation(
+    parent: _intro,
+    curve: const Interval(0.55, 0.85),
+  );
+
+  AppTransactionStatus get _status => widget.status;
+  Color get _accent => widget.accentColor ?? _status.accent;
+  bool get _sparkle =>
+      widget.showConfetti && _status == AppTransactionStatus.success;
 
   StreamSubscription<AccelerometerEvent>? _sensorSub;
   Offset _sensorTilt = Offset.zero; // radians (x = rotateY, y = rotateX)
@@ -123,13 +176,21 @@ class _AppTransactionSuccessDialogState
   }
 
   void _start() {
-    HapticFeedback.mediumImpact();
+    switch (_status) {
+      case AppTransactionStatus.success:
+        HapticFeedback.mediumImpact();
+      case AppTransactionStatus.failed:
+        HapticFeedback.heavyImpact();
+      case AppTransactionStatus.pending:
+        HapticFeedback.lightImpact();
+    }
     if (_reduceMotion) {
       _intro.value = 1;
       return;
     }
     _intro.forward();
-    if (widget.showConfetti) {
+    if (_status == AppTransactionStatus.pending) _loop.repeat();
+    if (_sparkle) {
       Future.delayed(const Duration(milliseconds: 720), () {
         if (mounted) _confetti.forward();
       });
@@ -157,6 +218,7 @@ class _AppTransactionSuccessDialogState
     _sensorSub?.cancel();
     _intro.dispose();
     _confetti.dispose();
+    _loop.dispose();
     super.dispose();
   }
 
@@ -216,7 +278,7 @@ class _AppTransactionSuccessDialogState
                   },
                 ),
               ),
-              if (widget.showConfetti && !_reduceMotion)
+              if (_sparkle && !_reduceMotion)
                 Positioned(
                   top: 80, // check mark centre
                   child: IgnorePointer(
@@ -226,7 +288,7 @@ class _AppTransactionSuccessDialogState
                         size: Size.zero,
                         painter: _SparkleBurstPainter(
                           _confetti.value,
-                          widget.accentColor,
+                          _accent,
                         ),
                       ),
                     ),
@@ -256,7 +318,7 @@ class _AppTransactionSuccessDialogState
           color: cardColor,
           boxShadow: [
             BoxShadow(
-              color: widget.accentColor.withValues(alpha: 0.25),
+              color: _accent.withValues(alpha: 0.25),
               blurRadius: 40,
               offset: Offset(-tilt.dx * 60, 20 - tilt.dy * 60),
             ),
@@ -272,8 +334,7 @@ class _AppTransactionSuccessDialogState
                     begin: Alignment.topCenter,
                     end: const Alignment(0, -0.2),
                     colors: [
-                      widget.accentColor
-                          .withValues(alpha: isDark ? 0.25 : 0.12),
+                      _accent.withValues(alpha: isDark ? 0.25 : 0.12),
                       cardColor.withValues(alpha: 0),
                     ],
                   ),
@@ -288,7 +349,7 @@ class _AppTransactionSuccessDialogState
                   _buildCheck(),
                   const SizedBox(height: 18),
                   Text(
-                    widget.title,
+                    widget.title ?? _status.defaultTitle,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 18,
@@ -305,7 +366,13 @@ class _AppTransactionSuccessDialogState
                         fontSize: 32,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.5,
-                        color: textColor,
+                        // Failed: money did not move — muted + struck through.
+                        color: _status == AppTransactionStatus.failed
+                            ? mutedColor
+                            : textColor,
+                        decoration: _status == AppTransactionStatus.failed
+                            ? TextDecoration.lineThrough
+                            : null,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -317,6 +384,10 @@ class _AppTransactionSuccessDialogState
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: mutedColor),
                     ),
+                  ],
+                  if (widget.message != null) ...[
+                    const SizedBox(height: 16),
+                    _buildMessage(isDark),
                   ],
                   const SizedBox(height: 22),
                   CustomPaint(
@@ -361,15 +432,61 @@ class _AppTransactionSuccessDialogState
       width: 96,
       height: 96,
       child: AnimatedBuilder(
-        animation: _intro,
-        builder: (_, __) => CustomPaint(
-          painter: _CheckPainter(
-            color: widget.accentColor,
-            circle: _checkCircle.value,
-            mark: _checkMark.value,
-            rings: _rings.value,
+        animation: Listenable.merge([_intro, _loop]),
+        builder: (_, __) {
+          // Failed: decaying horizontal shake — the "nope" head-shake.
+          final p = _shake.value;
+          final dx = _status == AppTransactionStatus.failed && p > 0 && p < 1
+              ? math.sin(p * math.pi * 6) * 8 * (1 - p)
+              : 0.0;
+          return Transform.translate(
+            offset: Offset(dx, 0),
+            child: CustomPaint(
+              painter: _StatusIconPainter(
+                status: _status,
+                color: _accent,
+                circle: _checkCircle.value,
+                mark: _checkMark.value,
+                rings: _rings.value,
+                loop: _loop.value,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildMessage(bool isDark) {
+    final icon = switch (_status) {
+      AppTransactionStatus.success => Icons.check_circle_outline_rounded,
+      AppTransactionStatus.failed => Icons.error_outline_rounded,
+      AppTransactionStatus.pending => Icons.schedule_rounded,
+    };
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _accent.withValues(alpha: isDark ? 0.15 : 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _accent.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: _accent),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              widget.message!,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: isDark ? Colors.white : const Color(0xFF334155),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -409,25 +526,37 @@ class _AppTransactionSuccessDialogState
     final done = FilledButton(
       onPressed: () => _close(widget.onDone),
       style: FilledButton.styleFrom(
-        backgroundColor: widget.accentColor,
+        backgroundColor: _accent,
         minimumSize: const Size.fromHeight(48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
-      child: Text(widget.doneText,
+      child: Text(widget.doneText ?? _status.defaultDoneText,
           style: const TextStyle(fontWeight: FontWeight.w700)),
     );
-    if (widget.onShare == null) return done;
+    final (VoidCallback?, IconData, String) secondary = switch (_status) {
+      AppTransactionStatus.success => (
+          widget.onShare,
+          Icons.ios_share_rounded,
+          widget.shareText
+        ),
+      AppTransactionStatus.failed => (
+          widget.onRetry == null ? null : () => _close(widget.onRetry),
+          Icons.refresh_rounded,
+          widget.retryText,
+        ),
+      AppTransactionStatus.pending => (null, Icons.close, ''),
+    };
+    if (secondary.$1 == null) return done;
     return Row(
       children: [
         Expanded(
           child: OutlinedButton.icon(
-            onPressed: widget.onShare,
-            icon: const Icon(Icons.ios_share_rounded, size: 18),
-            label: Text(widget.shareText),
+            onPressed: secondary.$1,
+            icon: Icon(secondary.$2, size: 18),
+            label: Text(secondary.$3),
             style: OutlinedButton.styleFrom(
-              foregroundColor: widget.accentColor,
-              side:
-                  BorderSide(color: widget.accentColor.withValues(alpha: 0.5)),
+              foregroundColor: _accent,
+              side: BorderSide(color: _accent.withValues(alpha: 0.5)),
               minimumSize: const Size.fromHeight(48),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14)),
@@ -498,34 +627,29 @@ class _DetailRow extends StatelessWidget {
 
 // ── Painters ───────────────────────────────────────────────────────────────
 
-class _CheckPainter extends CustomPainter {
-  _CheckPainter({
+class _StatusIconPainter extends CustomPainter {
+  _StatusIconPainter({
+    required this.status,
     required this.color,
     required this.circle,
     required this.mark,
     required this.rings,
+    required this.loop,
   });
 
+  final AppTransactionStatus status;
   final Color color;
-  final double circle, mark, rings;
+  final double circle, mark, rings, loop;
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.width / 2 * 0.62;
 
-    // Ripple rings
-    for (var i = 0; i < 2; i++) {
-      final p = (rings - i * 0.25).clamp(0.0, 1.0);
-      if (p <= 0 || p >= 1) continue;
-      canvas.drawCircle(
-        c,
-        r * (1 + p * 0.65),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = color.withValues(alpha: (1 - p) * 0.5),
-      );
+    if (status == AppTransactionStatus.pending) {
+      _paintSpinner(canvas, c, r);
+    } else {
+      _paintRipples(canvas, c, r);
     }
 
     // Filled disc pops in with overshoot
@@ -540,28 +664,117 @@ class _CheckPainter extends CustomPainter {
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
 
-    // Check stroke draws itself
-    if (mark > 0) {
-      final path = Path()
-        ..moveTo(c.dx - r * 0.42, c.dy + r * 0.02)
-        ..lineTo(c.dx - r * 0.1, c.dy + r * 0.34)
-        ..lineTo(c.dx + r * 0.46, c.dy - r * 0.3);
-      final metric = path.computeMetrics().first;
-      canvas.drawPath(
-        metric.extractPath(0, metric.length * mark),
+    if (mark <= 0) return;
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = r * 0.16
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = Colors.white;
+
+    switch (status) {
+      case AppTransactionStatus.success:
+        _drawProgress(
+          canvas,
+          Path()
+            ..moveTo(c.dx - r * 0.42, c.dy + r * 0.02)
+            ..lineTo(c.dx - r * 0.1, c.dy + r * 0.34)
+            ..lineTo(c.dx + r * 0.46, c.dy - r * 0.3),
+          mark,
+          stroke,
+        );
+      case AppTransactionStatus.failed:
+        // Two strokes drawn one after the other.
+        final d = r * 0.34;
+        _drawProgress(
+          canvas,
+          Path()
+            ..moveTo(c.dx - d, c.dy - d)
+            ..lineTo(c.dx + d, c.dy + d),
+          (mark * 2).clamp(0.0, 1.0),
+          stroke,
+        );
+        _drawProgress(
+          canvas,
+          Path()
+            ..moveTo(c.dx + d, c.dy - d)
+            ..lineTo(c.dx - d, c.dy + d),
+          (mark * 2 - 1).clamp(0.0, 1.0),
+          stroke,
+        );
+      case AppTransactionStatus.pending:
+        // Clock: face fades in, minute hand sweeps with the loop.
+        final face = r * 0.5;
+        stroke.strokeWidth = r * 0.11;
+        stroke.color = Colors.white.withValues(alpha: mark);
+        canvas.drawCircle(c, face, stroke);
+        final minute = loop * math.pi * 2 - math.pi / 2;
+        canvas.drawLine(
+          c,
+          c + Offset(math.cos(minute), math.sin(minute)) * face * 0.72,
+          stroke,
+        );
+        canvas.drawLine(c, c + Offset(face * 0.45, 0), stroke);
+    }
+  }
+
+  void _drawProgress(Canvas canvas, Path path, double t, Paint paint) {
+    if (t <= 0) return;
+    final metric = path.computeMetrics().first;
+    canvas.drawPath(metric.extractPath(0, metric.length * t), paint);
+  }
+
+  void _paintRipples(Canvas canvas, Offset c, double r) {
+    for (var i = 0; i < 2; i++) {
+      final p = (rings - i * 0.25).clamp(0.0, 1.0);
+      if (p <= 0 || p >= 1) continue;
+      canvas.drawCircle(
+        c,
+        r * (1 + p * 0.65),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = r * 0.16
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..color = Colors.white,
+          ..strokeWidth = 2
+          ..color = color.withValues(alpha: (1 - p) * 0.5),
       );
     }
   }
 
+  /// Rotating gradient arc + soft breathing halo around the disc.
+  void _paintSpinner(Canvas canvas, Offset c, double r) {
+    final appear = circle.clamp(0.0, 1.0);
+    if (appear <= 0) return;
+    final breathe = 0.5 + 0.5 * math.sin(loop * math.pi * 2);
+    canvas.drawCircle(
+      c,
+      r * (1.18 + 0.08 * breathe),
+      Paint()..color = color.withValues(alpha: 0.12 * appear),
+    );
+    final rect = Rect.fromCircle(center: c, radius: r * 1.32);
+    canvas.drawArc(
+      rect,
+      loop * math.pi * 2,
+      math.pi * 1.2,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round
+        ..shader = SweepGradient(
+          colors: [color.withValues(alpha: 0), color.withValues(alpha: appear)],
+          stops: const [0.0, 0.6],
+          transform: GradientRotation(loop * math.pi * 2),
+        ).createShader(rect),
+    );
+  }
+
   @override
-  bool shouldRepaint(_CheckPainter old) =>
-      old.circle != circle || old.mark != mark || old.rings != rings;
+  bool shouldRepaint(_StatusIconPainter old) =>
+      old.circle != circle ||
+      old.mark != mark ||
+      old.rings != rings ||
+      old.loop != loop ||
+      old.status != status ||
+      old.color != color;
 }
 
 enum _SparkKind { star, glow, streak }
