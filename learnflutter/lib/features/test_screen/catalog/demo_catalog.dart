@@ -196,8 +196,8 @@ final List<DemoGroup> demoCatalog = [
         DemoItem('Custom Paint',
             'Vẽ custom shape bằng CustomPainter — path, gradient, blob.',
             route: Routes.customPaintScreen),
-        DemoItem('Graphics Screen', 'GPU graphics test — vẽ frame mật độ cao.',
-            route: Routes.graphicsScreen),
+        DemoItem('Graphics Screen', 'Bảng vẽ 15 cọ: neon, lửa, tia sét, dây leo, vạn hoa, tua lại nét vẽ.',
+            route: Routes.graphicsScreen, keywords: 'draw vẽ brush cọ bút'),
       ]),
   DemoGroup(
       'Dialog & Popup', Icons.chat_bubble_outline, const Color(0xFF9333EA),
