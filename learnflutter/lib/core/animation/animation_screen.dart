@@ -156,11 +156,11 @@ class _TransitionsHomePageState extends State<TransitionsHomePage> {
           _Section(
             title: 'Hero Animation',
             description:
-                'Hero transition với `CustomRectTween` (cung arc) — tap để mở demo.',
+                'Card bay sang màn chi tiết theo cung, bo góc đổi dần — tap để mở demo.',
             child: GestureDetector(
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const Page1()),
+                  MaterialPageRoute(builder: (_) => const HeroGalleryScreen()),
                 );
               },
               child: Container(
@@ -174,7 +174,7 @@ class _TransitionsHomePageState extends State<TransitionsHomePage> {
                   children: [
                     Icon(Icons.flight_takeoff),
                     SizedBox(width: 12),
-                    Flexible(child: Text('Open Hero demo (Page1 → Page2)')),
+                    Flexible(child: Text('Open Hero demo')),
                   ],
                 ),
               ),

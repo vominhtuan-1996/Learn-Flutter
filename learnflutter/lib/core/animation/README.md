@@ -9,9 +9,7 @@ Module này cung cấp các Widget và Helper hỗ trợ tạo hiệu ứng chuy
 - `lib/core/animation/core_anim/`: Các animation primitive dùng chung.
 - `lib/core/animation/sliver_animation/`: Animation cho sliver / scroll-driven effects.
 - `lib/core/animation/performance/`: Tiện ích đo và tối ưu hiệu năng animation.
-- `lib/core/animation/hero_animation/`: Hero transition demo + helper.
-  - `hero_animation_screen.dart`: Màn hình demo Hero transition (Page1 → Page2 với `CustomRectTween`).
-  - `hero_utils/hero_animation_utils.dart`: `CustomRectTween` cong (arc) cho hiệu ứng Hero mềm mại hơn `RectTween` mặc định.
+- `lib/core/animation/hero_animation/hero_animation_screen.dart`: Demo Hero transition (`HeroGalleryScreen`), mỗi card giải thích một kỹ thuật.
 
 ## Các Widget Animation tiêu biểu
 
@@ -31,12 +29,13 @@ Hiệu ứng vòng tròn lan tỏa thường dùng cho các nút bấm quan tr�
 Hỗ trợ hiển thị danh sách với hiệu ứng trượt vào từng phần tử (Slide-in) cực kỳ chuyên nghiệp.
 
 ### 4. Hero Animation (`hero_animation/`)
-Demo Hero transition giữa 2 màn hình với `CustomRectTween` — Tween đi theo cung tròn (arc) thay vì đường thẳng, tạo cảm giác "bay" mượt hơn `RectTween` mặc định của Flutter.
+Card bay sang màn chi tiết. Bốn điểm chính: cùng `tag`, đường bay cung tròn, bo góc đổi dần trong lúc bay, nội dung chữ vào sau.
 
 ```dart
 Hero(
-  tag: 'avatar',
-  createRectTween: (begin, end) => CustomRectTween(begin: begin, end: end),
+  tag: 'photo-42',
+  createRectTween: (begin, end) => MaterialRectCenterArcTween(begin: begin, end: end),
+  flightShuttleBuilder: ..., // nội suy bo góc theo animation
   child: ...,
 )
 ```

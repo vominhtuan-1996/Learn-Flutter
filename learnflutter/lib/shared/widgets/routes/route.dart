@@ -849,7 +849,7 @@ class Routes {
       case heroAnimationScreen:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: heroAnimationScreen),
-          builder: (_) => Page1(),
+          builder: (_) => const HeroGalleryScreen(),
         );
       case infoScreen:
         return SlideRightRoute(
