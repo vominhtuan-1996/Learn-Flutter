@@ -686,7 +686,7 @@ class Routes {
       case nesredScroll:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: nesredScroll),
-          builder: (_) => NestedScrollViewExample(),
+          builder: (_) => const NestedScrollScreen(),
         );
       case basic:
         return SlideRightRoute(
