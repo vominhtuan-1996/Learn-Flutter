@@ -13,6 +13,10 @@ String formatAmount(num v) => v
 /// Đọc số tiền VND bằng chữ: `1250000` → `Một triệu hai trăm năm mươi nghìn đồng`.
 String readVndAmount(int amount) {
   if (amount == 0) return 'Không đồng';
+  if (amount < 0) {
+    final words = readVndAmount(-amount);
+    return 'Âm ${words[0].toLowerCase()}${words.substring(1)}';
+  }
   const units = ['', 'nghìn', 'triệu', 'tỷ', 'nghìn tỷ', 'triệu tỷ'];
   final groups = <int>[];
   for (var n = amount; n > 0; n ~/= 1000) {
