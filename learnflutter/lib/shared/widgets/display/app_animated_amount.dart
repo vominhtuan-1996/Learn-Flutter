@@ -28,7 +28,8 @@ class AppAnimatedAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = (style ?? DefaultTextStyle.of(context).style).copyWith(
+    // Merged like Text does: the digits must be measured in the font they are drawn with.
+    final textStyle = DefaultTextStyle.of(context).style.merge(style).copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final formatted = formatAmount(value);

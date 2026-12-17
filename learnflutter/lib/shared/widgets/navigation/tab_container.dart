@@ -1023,7 +1023,7 @@ class RenderTabFrame extends RenderBox
 
     for (var child = firstChild; child != null; child = childAfter(child)) {
       final TabFrameParentData childParentData = child.parentData as TabFrameParentData;
-      isHit = result.addWithPaintOffset(
+      isHit |= result.addWithPaintOffset(
         offset: childParentData.offset,
         position: position,
         hitTest: (BoxHitTestResult result, Offset? transformed) {
@@ -1097,8 +1097,10 @@ class RenderTabFrame extends RenderBox
         pos = dy;
       }
 
+      // A tap on the very last pixel would otherwise land one past the last tab.
+      final int index = (pos - _tabViewport.start + scrollOffset) ~/ _tabMetrics.length;
       controller.animateTo(
-        (pos - _tabViewport.start + scrollOffset) ~/ _tabMetrics.length,
+        index.clamp(0, controller.length - 1),
         curve: curve,
       );
       if (enableFeedback) {
@@ -1387,9 +1389,28 @@ class RenderTabFrame extends RenderBox
     return (start, end);
   }
 
+  /// The path is drawn for tabs at the bottom or left, then mirrored for the opposite edge.
+  /// The corners are swapped beforehand so each radius ends up where its name says.
+  BorderRadius get _pathBorderRadius => switch (tabEdge) {
+        TabEdge.top => BorderRadius.only(
+            topLeft: borderRadius.bottomLeft,
+            topRight: borderRadius.bottomRight,
+            bottomLeft: borderRadius.topLeft,
+            bottomRight: borderRadius.topRight,
+          ),
+        TabEdge.right => BorderRadius.only(
+            topLeft: borderRadius.topRight,
+            topRight: borderRadius.topLeft,
+            bottomLeft: borderRadius.bottomRight,
+            bottomRight: borderRadius.bottomLeft,
+          ),
+        TabEdge.left || TabEdge.bottom => borderRadius,
+      };
+
   Path _getPath() {
+    final BorderRadius borderRadius = _pathBorderRadius;
     final double width = size.width;
-    final double height = size.height + 10;
+    final double height = size.height;
 
     final (indicatorStart, indicatorEnd) = _getIndicatorBounds(progress);
 
@@ -1499,24 +1520,7 @@ class RenderTabFrame extends RenderBox
 
   void _paint(PaintingContext context, Offset offset) {
     final Canvas canvas = context.canvas;
-    final Paint paint = Paint()..color = color;
-    paint.style = PaintingStyle.stroke;
-    paint.strokeWidth = 3;
-    // final double width = size.width;
-    // final double height = size.height;
-    // final rect = Rect.fromLTWH(0, 0, width, height);
-    // final Shader shader = const LinearGradient(
-    //   begin: Alignment.topCenter,
-    //   end: Alignment.bottomCenter,
-    //   colors: [
-    //     Colors.red,
-    //     Colors.pink,
-    //     // Color(0xFFFAFAFA),
-    //     // Color(0xFFF4F4F4),
-    //   ], // Colors of the gradient
-    // ).createShader(rect);
-    // paint.shader = shader;
-    canvas.drawPath(_getPath(), paint);
+    canvas.drawPath(_getPath(), Paint()..color = color);
 
     for (var child = firstChild; child != null; child = childAfter(child)) {
       context.paintChild(

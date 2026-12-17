@@ -191,8 +191,8 @@ final List<DemoGroup> demoCatalog = [
         DemoItem('Chart Screen', 'Biểu đồ dạng line / bar / pie với data động.',
             route: Routes.chart, keywords: 'biểu đồ'),
         DemoItem(
-            'Balance Bar', 'Thanh hiển thị tỉ lệ cân đối (positive/negative).',
-            route: Routes.balanceBar),
+            'Balance Bar', 'Thanh số dư và quỹ: số tiền lăn, ẩn hiện, chạm để mở rộng từng bên.',
+            route: Routes.balanceBar, keywords: 'số dư ví tiền wallet'),
         DemoItem('Custom Paint',
             'Vẽ custom shape bằng CustomPainter — path, gradient, blob.',
             route: Routes.customPaintScreen),

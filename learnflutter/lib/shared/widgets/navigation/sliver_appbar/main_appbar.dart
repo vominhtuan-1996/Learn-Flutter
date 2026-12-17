@@ -16,6 +16,8 @@ import 'package:learnflutter/shared/widgets/navigation/sliver_appbar/notificatio
 import 'package:learnflutter/shared/widgets/navigation/sliver_appbar/search_area.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
+const _demoBalance = BalanceInfo(balance: 12450000, funds: 8000000);
+
 class SliverAppMenu extends StatefulWidget {
   const SliverAppMenu({super.key});
 
@@ -230,6 +232,7 @@ class SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
                   bottom: 0,
                   height: deltaExtent,
                   child: ActionAndOverviewInfoCard(
+                    info: _demoBalance,
                     contentPadding: const EdgeInsets.all(cardPadding),
                     borderRadius: BorderRadius.circular(transform(12, 0, t, 2)),
                   ),
@@ -433,6 +436,8 @@ class FloatingBalanceBar extends StatelessWidget {
       duration: const Duration(milliseconds: 300),
       child: isShowWhen
           ? BalanceBar(
+              info: _demoBalance,
+              foregroundColor: Colors.black87,
               contentPadding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 color: Colors.white,
