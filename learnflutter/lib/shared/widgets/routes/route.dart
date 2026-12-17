@@ -33,6 +33,9 @@ import 'package:learnflutter/features/tile_puzzle/tile_puzzle_screen.dart';
 import 'package:learnflutter/features/cinema_booking/cinema_booking_screen.dart';
 import 'package:learnflutter/features/drop_refresh_control/drop_refresh_screen.dart';
 import 'package:learnflutter/features/excel/excel_screen.dart';
+import 'package:learnflutter/features/files/file_browser_screen.dart';
+import 'package:learnflutter/features/files/path_provider_screen.dart';
+import 'package:learnflutter/features/files/pick_file_screen.dart';
 import 'package:learnflutter/features/graphics/graphics_screen.dart';
 import 'package:learnflutter/features/indicator/indicator_demo_page.dart';
 import 'package:learnflutter/features/indicator/indicator_example_screen.dart';
@@ -114,9 +117,6 @@ import 'package:learnflutter/features/interractive_view/intertiveview_screen.dar
 import 'package:learnflutter/features/matix/matix_screen.dart';
 import 'package:learnflutter/features/noti_scroll/notification_scroll_screen.dart';
 import 'package:learnflutter/features/number_formart/number_format_screen.dart';
-import 'package:learnflutter/features/open_file/open_file_screen.dart';
-import 'package:learnflutter/features/path_provider/path_provider_screen.dart';
-import 'package:learnflutter/features/pick_file/pick_file_screen.dart';
 import 'package:learnflutter/features/popover/popover_scren.dart';
 import 'package:learnflutter/core/services/qr_code/qr_code_screen.dart';
 import 'package:learnflutter/core/services/qr_code/qr_overlays_demo_screen.dart';
@@ -842,7 +842,7 @@ class Routes {
       case infoScreen:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: infoScreen),
-          builder: (_) => InfoScreen(),
+          builder: (_) => const InfoScreen(),
         );
       case snackBarScreen:
         return SlideRightRoute(
@@ -878,12 +878,12 @@ class Routes {
       case openFileScreen:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: openFileScreen),
-          builder: (_) => OpenFileScreen(),
+          builder: (_) => const FileBrowserScreen(),
         );
       case pathProviderScreen:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: pathProviderScreen),
-          builder: (_) => PathProviderScreen(title: 'PathProviderScreen'),
+          builder: (_) => const PathProviderScreen(),
         );
 
       // case webBrowserScreen:
@@ -1178,7 +1178,7 @@ class Routes {
       case log:
         return SlideRightRoute(routeSettings: RouteSettings(name: log), builder: (_) => LogScreen());
       case pickFile:
-        return SlideRightRoute(routeSettings: RouteSettings(name: pickFile), builder: (_) => PickFileScreen());
+        return SlideRightRoute(routeSettings: RouteSettings(name: pickFile), builder: (_) => const PickFileScreen());
       case matchEntry:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: matchEntry),
@@ -1313,7 +1313,7 @@ class Routes {
       case excellScreen:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: excellScreen),
-          builder: (_) => AutoFormulaExcelViewer(),
+          builder: (_) => const ExcelScreen(),
         );
 
       // Sliver Appbar
