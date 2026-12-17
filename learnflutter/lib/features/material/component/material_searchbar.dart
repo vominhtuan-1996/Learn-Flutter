@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:learnflutter/core/utils/device_dimension.dart';
-import 'package:learnflutter/shared/widgets/inputs/search_bar/cubit/search_bar_cubit.dart';
 import 'package:learnflutter/shared/widgets/inputs/search_bar/page/search_bar_builder.dart';
-import 'package:learnflutter/shared/widgets/inputs/search_bar/state/search_bar_state.dart';
 import 'package:learnflutter/core/utils/extension/extension_context.dart';
 import 'package:learnflutter/features/material/component/component_material_mixi.dart';
 import 'package:learnflutter/features/material/material_screen.dart';
@@ -22,7 +20,13 @@ class MaterialSearchbar extends StatefulWidget {
 class _MaterialSearchbarState extends State<MaterialSearchbar>
     with ComponentMaterialDetail {
   String? value;
-  SearchController searchControler = SearchController();
+  final searchControler = SearchController();
+
+  @override
+  void dispose() {
+    searchControler.dispose();
+    super.dispose();
+  }
 
   /// Hàm mô phỏng việc tải dữ liệu gợi ý từ API dựa trên từ khóa tìm kiếm.
   Future<List<dynamic>> fetchSuggestions(String query) async {
@@ -71,9 +75,6 @@ class _MaterialSearchbarState extends State<MaterialSearchbar>
               onSubmitted: (value) {
                 // Điều hướng khi người dùng nhấn nút tìm kiếm trên bàn phím.
                 _navigateToResults(value);
-              },
-              onChanged: (value) {
-                print('Từ khóa thay đổi: $value');
               },
             ),
           )

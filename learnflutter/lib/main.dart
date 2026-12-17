@@ -10,7 +10,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:learnflutter/app/theme/extension_theme.dart';
 import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/cubit/base_loading_cubit.dart';
 import 'package:learnflutter/core/utils/device_dimension.dart';
-import 'package:learnflutter/shared/widgets/inputs/search_bar/cubit/search_bar_cubit.dart';
 import 'package:learnflutter/core/services/keyboard/global_nokeyboard_rebuild.dart';
 import 'package:learnflutter/core/services/keyboard/keyboard_service.dart';
 import 'package:learnflutter/core/storage/hive_demo/model/person.dart';
@@ -307,7 +306,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       },
 
       /// MultiBlocProvider đóng vai trò là một container trung gian chứa tất cả các Cubit cần thiết để cung cấp trạng thái cho toàn bộ cây widget phía dưới.
-      /// Các Cubit như SettingThemeCubit, BaseLoadingCubit và SearchCubit được khởi tạo tại đây để đảm bảo tính sẵn sàng của dữ liệu ở mọi cấp độ của ứng dụng.
+      /// Các Cubit như SettingThemeCubit và BaseLoadingCubit được khởi tạo tại đây để đảm bảo tính sẵn sàng của dữ liệu ở mọi cấp độ của ứng dụng.
       /// Việc tập trung quản lý các state provider giúp lập trình viên dễ dàng theo dõi dòng chảy của dữ liệu và duy trì sự nhất quán giữa các thành phần.
       /// Đây là một phần quan trọng của kiến trúc BLoC, giúp tách biệt hoàn toàn giữa logic nghiệp vụ và các thành phần hiển thị giao diện người dùng.
       child: MultiBlocProvider(
@@ -317,9 +316,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           ),
           BlocProvider(
             create: (context) => BaseLoadingCubit(),
-          ),
-          BlocProvider(
-            create: (context) => SearchCubit(),
           ),
           BlocProvider(
             create: (context) => ShareExtensionCubit(),

@@ -164,7 +164,6 @@ class LoginCubit extends Cubit<String> {
 ### Global Cubits (AppRoot level)
 - **SettingCubit:** Theme, language preferences
 - **BaseLoadingCubit:** App-wide loading overlay (e.g., during API calls)
-- **SearchBarCubit:** Global search state
 - **KeyboardService:** Keyboard visibility (listener pattern, not Cubit)
 
 ## Dependency Injection
