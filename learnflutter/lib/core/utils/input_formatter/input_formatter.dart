@@ -115,12 +115,9 @@ class InputFormattersHelper {
   }
 
   /// Tạo formatter cho ngày tháng theo định dạng dd/MM/yyyy.
-  /// Tự động thêm dấu "/" khi người dùng nhập đủ số ký tự cho ngày và tháng.
+  /// Tự động thêm dấu "/" và số 0 còn thiếu, không nhận ngày không có thật.
   static List<TextInputFormatter> inputFormatteDate() {
-    return [
-      DateTextFormatter(),
-      LengthLimitingTextInputFormatter(10),
-    ];
+    return const [DateTextFormatter()];
   }
 
   /// Tạo formatter cho text thông thường với giới hạn độ dài.
