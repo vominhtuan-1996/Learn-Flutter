@@ -343,7 +343,7 @@ final List<DemoGroup> demoCatalog = [
             'List với loading thông minh: pull-to-refresh + load more khi cuộn cuối.',
             route: Routes.smartLoadmoreScreen),
         DemoItem(
-            'Refresh Control', 'Pull-to-refresh custom với indicator riêng.',
+            'Refresh Control', 'Kéo làm mới và tải thêm: 4 kiểu đầu trang, thành công, lỗi, hết dữ liệu.',
             route: Routes.refreshControl),
         DemoItem(AppLocaleTranslate.dropRefreshControl,
             'Pull-to-refresh hiệu ứng giọt nước.',
