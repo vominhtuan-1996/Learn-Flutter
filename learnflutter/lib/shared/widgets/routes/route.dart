@@ -31,13 +31,9 @@ import 'package:learnflutter/features/cinema_booking/cinema_booking_screen.dart'
 import 'package:learnflutter/features/drop_refresh_control/drop_refresh_screen.dart';
 import 'package:learnflutter/features/excel/excel_screen.dart';
 import 'package:learnflutter/features/graphics/graphics_screen.dart';
+import 'package:learnflutter/features/indicator/indicator_demo_page.dart';
 import 'package:learnflutter/features/indicator/indicator_example_screen.dart';
-import 'package:learnflutter/features/indicator/pages/arrow_down_indicator_page.dart';
-import 'package:learnflutter/features/indicator/pages/drop_water_indicator.dart';
-import 'package:learnflutter/features/indicator/pages/drop_water_lottie_refresh_indicator_page.dart';
-import 'package:learnflutter/features/indicator/pages/fetch_more_indicator_page.dart';
-import 'package:learnflutter/features/indicator/pages/home_refresh_indicator_page.dart';
-import 'package:learnflutter/features/indicator/pages/ice_cream_indicator.dart';
+import 'package:learnflutter/features/indicator/indicator_kind.dart';
 import 'package:learnflutter/features/log/log_screen.dart';
 import 'package:learnflutter/features/log/talker_example_screen.dart';
 import 'package:learnflutter/core/services/talker/app_talker.dart';
@@ -1458,41 +1454,32 @@ class Routes {
       case dropWaterIndicator:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: dropWaterIndicator),
-          builder: (_) => DropWaterIndicatorScreen(),
+          builder: (_) => const IndicatorDemoPage(kind: IndicatorKind.dropWater),
         );
       case iceCreamIndicator:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: iceCreamIndicator),
-          builder: (_) => IceCreamIndicatorScreen(
-            child: ListView(
-              children: List.generate(
-                20,
-                (index) => ListTile(
-                  title: Text('Item $index'),
-                ),
-              ),
-            ),
-          ),
+          builder: (_) => const IndicatorDemoPage(kind: IndicatorKind.iceCream),
         );
       case fetchMoreIndicator:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: fetchMoreIndicator),
-          builder: (_) => FetchMoreIndicatorPage(),
+          builder: (_) => const IndicatorDemoPage(kind: IndicatorKind.fetchMore),
         );
       case dropWaterLottieRefreshIndicator:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: dropWaterLottieRefreshIndicator),
-          builder: (_) => DropWaterLottieRefreshIndicatorPage(),
+          builder: (_) => const IndicatorDemoPage(kind: IndicatorKind.lottie),
         );
       case arrowDownIndicator:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: arrowDownIndicator),
-          builder: (_) => ArrowDownIndicatorPage(),
+          builder: (_) => const IndicatorDemoPage(kind: IndicatorKind.arrowDown),
         );
       case homeRefreshIndicator:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: homeRefreshIndicator),
-          builder: (_) => HomeRefreshIndicatorPage(),
+          builder: (_) => const IndicatorDemoPage(kind: IndicatorKind.home),
         );
       case scrollPhysicScreen:
         return SlideRightRoute(
