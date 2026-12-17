@@ -6,7 +6,6 @@ Hệ thống phân trang cao cấp được thiết kế để xử lý các dan
 - `pagination_controller.dart`: Quản lý trạng thái, dữ liệu và logic tự động load thêm.
 - `pagination_scaffold.dart`: Widget khung chia layout thành Header, Content (PageView) và Footer.
 - `pagination_layout.dart`: Thư viện các hiệu ứng hoạt họa cao cấp (3D Cube, Depth, Stack, ZoomRotate, v.v.).
-- `pagination_page.dart`: Widget bao bọc hỗ trợ phát hiện hiển thị (Visibility Detection).
 
 ## 🚀 Cách sử dụng cơ bản
 
