@@ -7,10 +7,12 @@ const double _kRadius = 12;
 class ActionAndOverviewInfoCard extends StatelessWidget {
   const ActionAndOverviewInfoCard({
     super.key,
+    required this.info,
     required this.contentPadding,
     required this.borderRadius,
   });
 
+  final BalanceInfo info;
   final EdgeInsetsGeometry contentPadding;
   final BorderRadiusGeometry borderRadius;
 
@@ -20,10 +22,10 @@ class ActionAndOverviewInfoCard extends StatelessWidget {
       painter: _CardPainter(),
       child: Padding(
         padding: contentPadding,
-        child: const Column(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            DefaultTextStyle(
+            const DefaultTextStyle(
               style: TextStyle(
                 color: Colors.black,
                 fontWeight: FontWeight.w600,
@@ -59,8 +61,9 @@ class ActionAndOverviewInfoCard extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(height: 4),
-            BalanceBar(contentAlignment: Alignment.bottomCenter),
+            const SizedBox(height: 4),
+            // The card is painted light in every theme.
+            BalanceBar(info: info, foregroundColor: Colors.black87),
           ],
         ),
       ),
