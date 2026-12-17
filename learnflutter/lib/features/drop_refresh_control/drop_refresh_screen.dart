@@ -1,40 +1,80 @@
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 import 'package:learnflutter/shared/widgets/lists/refresh_drop_control.dart';
 
-class DropRefreshScreen extends StatelessWidget {
-  Future<void> _handleRefresh() async {
-    await Future.delayed(Duration(seconds: 2)); // mô phỏng load data
+class DropRefreshScreen extends StatefulWidget {
+  const DropRefreshScreen({super.key});
+
+  @override
+  State<DropRefreshScreen> createState() => _DropRefreshScreenState();
+}
+
+class _DropRefreshScreenState extends State<DropRefreshScreen> {
+  static const double _showButtonAfter = 400;
+
+  final _scroll = ScrollController();
+  int _latest = 20;
+  bool _simulatesError = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
-  late ScrollController _scrollController = ScrollController();
+  /// Stands in for a request that brings three new items.
+  Future<void> _refresh() async {
+    final fails = _simulatesError;
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    if (fails) throw Exception('Simulated error');
+    if (mounted) setState(() => _latest += 3);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BaseLoading(
-      child: Stack(
-        children: [
-          DropWaterRefresh(
-            onRefresh: _handleRefresh,
-            child: ListView.builder(
-              controller: _scrollController,
-              physics: BouncingScrollPhysics(),
-              itemCount: 300,
-              itemBuilder: (context, index) => ListTile(title: Text('Item $index')),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Drop Refresh')),
+      floatingActionButton: ListenableBuilder(
+        listenable: _scroll,
+        builder: (_, child) => AnimatedScale(
+          scale: _scroll.hasClients && _scroll.offset > _showButtonAfter ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: child,
+        ),
+        child: FloatingActionButton(
+          tooltip: 'Lên đầu danh sách',
+          onPressed: () => _scroll.animateTo(
+            0,
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeOutCubic,
+          ),
+          child: const Icon(Icons.arrow_upward_rounded),
+        ),
+      ),
+      body: DropWaterRefresh(
+        controller: _scroll,
+        onRefresh: _refresh,
+        slivers: [
+          SliverToBoxAdapter(
+            child: SwitchListTile(
+              title: const Text('Giả lập lỗi mạng'),
+              subtitle: const Text('Kéo xuống để làm mới'),
+              value: _simulatesError,
+              onChanged: (value) => setState(() => _simulatesError = value),
             ),
           ),
-          Positioned(
-            bottom: 16,
-            right: 16,
-            child: FloatingActionButton(
-              shape: CircleBorder(),
-              onPressed: () {
-                _scrollController.animateTo(0.0,
-                    duration: Duration(milliseconds: 600),
-                    curve: Curves.decelerate); // Cuộn lên đầu danh sách
-              },
-              child: Icon(Icons.arrow_upward_outlined, size: 30, color: Colors.white),
-            ),
+          SliverList.builder(
+            itemCount: _latest,
+            itemBuilder: (_, index) {
+              final number = _latest - index;
+              return ListTile(
+                key: ValueKey(number),
+                leading: CircleAvatar(child: Text('$number')),
+                title: Text('Tin số $number'),
+              );
+            },
           ),
+          SliverPadding(
+              padding: EdgeInsets.only(bottom: 88 + MediaQuery.paddingOf(context).bottom)),
         ],
       ),
     );

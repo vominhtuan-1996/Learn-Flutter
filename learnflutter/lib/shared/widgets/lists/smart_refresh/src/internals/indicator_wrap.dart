@@ -126,7 +126,7 @@ abstract class LoadIndicator extends StatefulWidget {
 /// }
 /// ```
 abstract class RefreshIndicatorState<T extends RefreshIndicator> extends State<T>
-    with IndicatorStateMixin<T, RefreshStatus> {
+    with IndicatorStateMixin<T, RefreshStatus>, RefreshProcessor {
   bool _inVisual() {
     return _position!.pixels < 0.0;
   }
@@ -148,7 +148,7 @@ abstract class RefreshIndicatorState<T extends RefreshIndicator> extends State<T
     // TODO: implement _handleOffsetChange
     super._handleOffsetChange();
     final double overscrollPast = _calculateScrollOffset();
-    // onOffsetChange(overscrollPast);
+    onOffsetChange(overscrollPast);
   }
 
   // handle the  state change between canRefresh and idle canRefresh  before refreshing
@@ -297,7 +297,7 @@ abstract class RefreshIndicatorState<T extends RefreshIndicator> extends State<T
     } else if (mode == RefreshStatus.twoLeveling) {
       refresherState!.setCanDrag(configuration!.enableScrollWhenTwoLevel);
     }
-    // onModeChange(mode);
+    onModeChange(mode);
   }
 
   // the method can provide a callback to implements some animation
@@ -336,7 +336,7 @@ abstract class RefreshIndicatorState<T extends RefreshIndicator> extends State<T
 }
 
 abstract class LoadIndicatorState<T extends LoadIndicator> extends State<T>
-    with IndicatorStateMixin<T, LoadStatus> {
+    with IndicatorStateMixin<T, LoadStatus>, LoadingProcessor {
   // use to update between one page and above one page
   bool _isHide = false;
   bool _enableLoading = false;
@@ -353,12 +353,12 @@ abstract class LoadIndicatorState<T extends LoadIndicator> extends State<T>
       floating = true;
     });
     _enableLoading = false;
-    // readyToLoad().then((_) {
-    //   if (!mounted) {
-    //     return;
-    //   }
-    //   mode = LoadStatus.loading;
-    // });
+    readyToLoad().then((_) {
+      if (!mounted) {
+        return;
+      }
+      mode = LoadStatus.loading;
+    });
   }
 
   @override
@@ -444,7 +444,7 @@ abstract class LoadIndicatorState<T extends LoadIndicator> extends State<T>
       if (activity is! DragScrollActivity) _enableLoading = false;
     }
     _lastMode = mode;
-    // onModeChange(mode);
+    onModeChange(mode);
   }
 
   @override
@@ -475,7 +475,7 @@ abstract class LoadIndicatorState<T extends LoadIndicator> extends State<T>
     }
     super._handleOffsetChange();
     final double overscrollPast = _calculateScrollOffset();
-    // onOffsetChange(overscrollPast);
+    onOffsetChange(overscrollPast);
   }
 
   void _listenScrollEnd() {
@@ -670,7 +670,7 @@ mixin IndicatorStateMixin<T extends StatefulWidget, V> on State<T> {
 }
 
 /// head Indicator exposure interface
-abstract class RefreshProcessor {
+abstract mixin class RefreshProcessor {
   /// out of edge offset callback
   void onOffsetChange(double offset) {}
 
@@ -692,7 +692,7 @@ abstract class RefreshProcessor {
 }
 
 /// footer Indicator exposure interface
-abstract class LoadingProcessor {
+abstract mixin class LoadingProcessor {
   void onOffsetChange(double offset) {}
 
   void onModeChange(LoadStatus? mode) {}
