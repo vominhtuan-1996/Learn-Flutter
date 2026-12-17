@@ -6,6 +6,9 @@ import 'package:learnflutter/features/flutter_3d/pages/flutter_3d_screen.dart';
 import 'package:learnflutter/features/scene_3d_test/screens/scene_3d_test_screen.dart';
 import 'package:learnflutter/features/house_viewer/screens/house_viewer_screen.dart';
 import 'package:learnflutter/features/match_entry/screens/match_entry_screen.dart';
+import 'package:learnflutter/features/loading/hud_screen.dart';
+import 'package:learnflutter/features/loading/loading_effects_screen.dart';
+import 'package:learnflutter/features/loading/shimmer_demo_screen.dart';
 import 'package:learnflutter/features/login/screens/login_page.dart';
 import 'package:learnflutter/features/component_demos/transformer_page_test_screen.dart';
 import 'package:learnflutter/features/component_demos/draggable_example_screen.dart';
@@ -93,7 +96,6 @@ import 'package:learnflutter/features/material/component/material_segmented/segm
 import 'package:learnflutter/features/menu/menu_controller.dart';
 import 'package:learnflutter/features/nested/nested_scroll_screen.dart';
 import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/page_loading_screen.dart';
-import 'package:learnflutter/features/bmprogresshud/bmprogresshud_screen.dart';
 import 'package:learnflutter/core/services/camera/camera_screen.dart';
 import 'package:learnflutter/core/services/camera/model/camera_mode.dart';
 import 'package:learnflutter/features/ar_kit/arkit_screen.dart';
@@ -116,7 +118,6 @@ import 'package:learnflutter/features/open_file/open_file_screen.dart';
 import 'package:learnflutter/features/path_provider/path_provider_screen.dart';
 import 'package:learnflutter/features/pick_file/pick_file_screen.dart';
 import 'package:learnflutter/features/popover/popover_scren.dart';
-import 'package:learnflutter/features/progress_hub/progress_hud_screen.dart';
 import 'package:learnflutter/core/services/qr_code/qr_code_screen.dart';
 import 'package:learnflutter/core/services/qr_code/qr_overlays_demo_screen.dart';
 import 'package:learnflutter/features/component_demos/tap_builder_test_screen.dart';
@@ -131,8 +132,6 @@ import 'package:learnflutter/features/scroll_physic/scroll_effect.dart';
 import 'package:learnflutter/features/scroll_physic/scroll_effect_page.dart';
 import 'package:learnflutter/features/scroll_physic/scroll_physic_screen.dart';
 import 'package:learnflutter/features/setting/setting_screen.dart';
-import 'package:learnflutter/features/shimmer/shimmer_widget.dart';
-import 'package:learnflutter/features/shimmer/shimmer_base_test_screen.dart';
 import 'package:learnflutter/features/component_demos/snack_bar_screen.dart';
 import 'package:learnflutter/features/slider_vertical/slider_vertical_screen.dart';
 import 'package:learnflutter/features/smart_loadmore_screen/smart_loadmore_screen.dart';
@@ -182,7 +181,6 @@ import 'package:learnflutter/features/test_screen/live_activity_demo_screen.dart
 import 'package:learnflutter/features/share_extension/screens/share_extension_screen.dart';
 import 'package:learnflutter/features/test_screen/local_notification_demo_screen.dart';
 import 'package:learnflutter/features/test_screen/widgets_gallery_demo_screen.dart';
-import 'package:learnflutter/features/test_screen/shimmer_demo_screen.dart';
 import 'package:learnflutter/features/camera_opencv/camera_depth_screen.dart';
 import 'package:learnflutter/features/camera_opencv/depth_gallery_screen.dart';
 import 'package:learnflutter/features/camera_opencv/photo_measure_screen.dart';
@@ -777,7 +775,7 @@ class Routes {
       case bmprogresshudScreen:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: bmprogresshudScreen),
-          builder: (_) => MBProgressHUD(),
+          builder: (_) => const HudScreen(),
         );
       case intertiveviewScreen:
         return SlideRightRoute(
@@ -819,17 +817,17 @@ class Routes {
       case progressHudScreen:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: progressHudScreen),
-          builder: (_) => ProgressHubScreenTest(),
+          builder: (_) => const HudScreen(),
         );
       case shimmerWidget:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: shimmerWidget),
-          builder: (_) => ExampleUiLoadingAnimation(),
+          builder: (_) => const LoadingEffectsScreen(),
         );
       case shimmerBaseTest:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: shimmerBaseTest),
-          builder: (_) => const ShimmerBaseTestScreen(),
+          builder: (_) => const ShimmerDemoScreen(),
         );
       case matixScreen:
         return SlideRightRoute(

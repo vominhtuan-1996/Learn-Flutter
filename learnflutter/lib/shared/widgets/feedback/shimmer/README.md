@@ -54,7 +54,7 @@ BaseShimmerBuilder(
 - `isLoading` *(required)* — bật/tắt skeleton.
 - `shimmerContent` *(required)* — widget placeholder khi loading.
 - `child` *(required)* — UI thật.
-- `gradient` *(optional)* — `LinearGradient` tuỳ chỉnh, mặc định `ShimmerUtils.shimmerGradient`.
+- `gradient` *(optional)* — `LinearGradient` tuỳ chỉnh, mặc định `ShimmerUtils.gradientOf(context)` (theo theme sáng/tối).
 
 ---
 
@@ -76,12 +76,11 @@ BaseShimmerList(
 );
 ```
 
-Mọi pixel có màu của `child` sẽ được override bằng `baseColor` (mặc định `#E0E0E0`) và gradient shimmer chạy qua. Khi `isLoading == false` thì hiển thị child y nguyên.
+Mọi pixel có màu của `child` sẽ được thay bằng gradient shimmer. Khi `isLoading == false` thì hiển thị child y nguyên.
 
 **Props:**
 - `isLoading`, `child` *(required)*
 - `gradient` *(optional)* — gradient custom.
-- `baseColor` *(default `0xFFE0E0E0`)* — màu nền của placeholder.
 
 ---
 
@@ -143,7 +142,7 @@ ShimmerCard(lineCount: 3, imageBorderRadius: 16)
 
 ## 6. Tuỳ chỉnh gradient
 
-Mặc định module dùng gradient sáng (3 stop xám/trắng) ở `ShimmerUtils.shimmerGradient`. Truyền gradient riêng nếu muốn đổi tông:
+Mặc định module dùng `ShimmerUtils.gradientOf(context)`, tự đổi theo theme sáng/tối. Truyền gradient riêng nếu muốn đổi tông:
 
 ```dart
 BaseShimmerList(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:learnflutter/shared/widgets/feedback/shimmer/shimmer_utils/shimmer_utils.dart';
 import 'package:learnflutter/shared/widgets/feedback/shimmer/widget/shimmer_loading_widget.dart';
 import 'package:learnflutter/shared/widgets/feedback/shimmer/widget/shimmer_widget.dart';
+import 'package:learnflutter/shared/widgets/feedback/shimmer/widget/text_bones.dart';
 
 /// Widget dùng chung cho shimmer loading.
 ///
@@ -43,7 +44,7 @@ class BaseShimmerBuilder extends StatelessWidget {
   /// Widget thật hiển thị khi [isLoading] = false.
   final Widget child;
 
-  /// Custom gradient. Mặc định dùng [ShimmerUtils.shimmerGradient].
+  /// Custom gradient. Mặc định dùng [ShimmerUtils.gradientOf] theo theme.
   final LinearGradient? gradient;
 
   @override
@@ -51,7 +52,7 @@ class BaseShimmerBuilder extends StatelessWidget {
     if (!isLoading) return child;
 
     return Shimmer(
-      linearGradient: gradient ?? ShimmerUtils.shimmerGradient,
+      linearGradient: gradient,
       child: ShimmerLoading(
         isLoading: true,
         child: shimmerContent,
@@ -64,7 +65,7 @@ class BaseShimmerBuilder extends StatelessWidget {
 ///
 /// Cách hoạt động:
 /// - Khi [isLoading] = true: render child bình thường nhưng phủ shimmer lên,
-///   tất cả pixel có màu sẽ thành placeholder shimmer.
+///   tất cả pixel có màu sẽ thành placeholder shimmer, mỗi dòng chữ thành một thanh.
 /// - Khi [isLoading] = false: hiển thị child bình thường.
 ///
 /// Ví dụ:
@@ -87,29 +88,22 @@ class BaseShimmerList extends StatelessWidget {
     required this.isLoading,
     required this.child,
     this.gradient,
-    this.baseColor = const Color(0xFFE0E0E0),
   });
 
   final bool isLoading;
   final Widget child;
   final LinearGradient? gradient;
 
-  /// Màu nền placeholder trước khi shimmer chạy qua.
-  final Color baseColor;
-
   @override
   Widget build(BuildContext context) {
     if (!isLoading) return child;
 
     return Shimmer(
-      linearGradient: gradient ?? ShimmerUtils.shimmerGradient,
+      linearGradient: gradient,
       child: ShimmerLoading(
         isLoading: true,
         child: IgnorePointer(
-          child: ColorFiltered(
-            colorFilter: ColorFilter.mode(baseColor, BlendMode.srcATop),
-            child: child,
-          ),
+          child: ExcludeSemantics(child: TextBones(child: child)),
         ),
       ),
     );
