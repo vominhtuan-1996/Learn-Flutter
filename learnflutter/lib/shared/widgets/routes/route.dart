@@ -988,7 +988,7 @@ class Routes {
       case customScrollScreen:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: customScrollScreen),
-          builder: (_) => CustomScrollScreen(),
+          builder: (_) => const CustomScrollScreen(),
         );
       case materialScreen:
         return SlideRightRoute(
