@@ -1,43 +1,40 @@
-import 'dart:collection';
-
 import 'package:flutter/scheduler.dart';
 
 /// Singleton Ticker toàn cục - 1 ticker duy nhất cho toàn app.
-/// Mọi animation đều lắng nghe thông qua listener này.
+/// Tự chạy khi có listener đầu tiên và tự dừng khi không còn listener nào.
 class CoreTicker {
   static final CoreTicker _instance = CoreTicker._();
   factory CoreTicker() => _instance;
   CoreTicker._();
 
-  final _listeners = LinkedHashMap<Object, void Function(double dt)>();
+  final _listeners = <Object, void Function(double dt)>{};
   Duration _last = Duration.zero;
-  bool _started = false;
+
+  // Không gắn với TickerProvider của màn hình nào: màn hình đó đóng thì ticker chết theo.
+  late final Ticker _ticker = Ticker(_onTick, debugLabel: 'CoreTicker');
 
   /// Đăng ký listener với một key định danh (để có thể remove sau này).
   void add(Object key, void Function(double dt) listener) {
     _listeners[key] = listener;
+    if (!_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
+    }
   }
 
   /// Gỡ listener theo key - gọi trong dispose() để tránh memory leak.
   void remove(Object key) {
     _listeners.remove(key);
+    if (_listeners.isEmpty) _ticker.stop();
   }
 
-  /// Khởi động ticker - chỉ gọi 1 lần duy nhất trong app lifecycle.
-  void start(TickerProvider vsync) {
-    if (_started) return;
-    _started = true;
+  void _onTick(Duration elapsed) {
+    final dt = (elapsed - _last).inMicroseconds / Duration.microsecondsPerSecond;
+    _last = elapsed;
 
-    vsync.createTicker((elapsed) {
-      final dt = (_last == Duration.zero)
-          ? 0.0
-          : (elapsed - _last).inMicroseconds / 1e6;
-      _last = elapsed;
-
-      // Tạo bản sao để tránh concurrent modification
-      for (final listener in List.of(_listeners.values)) {
-        listener(dt);
-      }
-    }).start();
+    // Tạo bản sao để tránh concurrent modification
+    for (final listener in List.of(_listeners.values)) {
+      listener(dt);
+    }
   }
 }

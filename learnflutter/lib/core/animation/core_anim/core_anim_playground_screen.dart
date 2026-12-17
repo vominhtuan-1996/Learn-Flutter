@@ -6,21 +6,8 @@ import 'package:learnflutter/core/animation/core_anim/src/list/list_item_anim.da
 /// - **Effects**: spring scale, composite, ripple (low-level effect builder).
 /// - **Timeline**: preset `pressBounce`, `fadeInSlide`, `scaleOpacity`.
 /// - **Full List**: list có swipe-to-delete + pin, collapse animation khi xoá.
-class CoreAnimPlaygroundScreen extends StatefulWidget {
+class CoreAnimPlaygroundScreen extends StatelessWidget {
   const CoreAnimPlaygroundScreen({super.key});
-
-  @override
-  State<CoreAnimPlaygroundScreen> createState() => _CoreAnimPlaygroundScreenState();
-}
-
-class _CoreAnimPlaygroundScreenState extends State<CoreAnimPlaygroundScreen>
-    with SingleTickerProviderStateMixin {
-  @override
-  void initState() {
-    super.initState();
-    // Bật global ticker một lần duy nhất — dùng chung cho 3 tab.
-    CoreTicker().start(this);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +245,7 @@ class _FadeInSlideDemo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ctrl = CoreAnimController(value: 0.0, target: 0.0);
+    final ctrl = CoreAnimController(value: 1.0, target: 1.0);
     return Center(
       child: GestureDetector(
         onTap: () {
@@ -285,7 +272,7 @@ class _MultiTrackDemo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ctrl = CoreAnimController(value: 0.0, target: 0.0);
+    final ctrl = CoreAnimController(value: 1.0, target: 1.0);
     return Center(
       child: GestureDetector(
         onTap: () {
@@ -347,7 +334,8 @@ class _FullListTabState extends State<_FullListTab> {
     if (item.anim.removing) return;
     item.anim.remove();
     Future.delayed(const Duration(milliseconds: 350), () {
-      if (mounted) setState(() => _items.removeAt(index));
+      // Remove by item: the index may have shifted while the animation ran.
+      if (mounted) setState(() => _items.remove(item));
     });
     setState(() {});
   }
@@ -525,6 +513,7 @@ class _ItemCardState extends State<_ItemCard> {
           children: [
             if (_dragX >= 0)
               Positioned.fill(
+                bottom: 10, // Same gap as the card's bottom margin.
                 child: Container(
                   decoration: BoxDecoration(
                     color: Color.lerp(
@@ -563,6 +552,7 @@ class _ItemCardState extends State<_ItemCard> {
               ),
             if (_dragX <= 0)
               Positioned.fill(
+                bottom: 10, // Same gap as the card's bottom margin.
                 child: Container(
                   decoration: BoxDecoration(
                     color: Color.lerp(
