@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:learnflutter/core/utils/input_formatter/input_date_formatter.dart';
 import 'package:learnflutter/core/utils/input_formatter/input_numerical_range_formatter.dart';
 import 'package:learnflutter/core/utils/input_formatter/number_input_formatter.dart';
 import 'package:learnflutter/core/utils/vn_format.dart';
@@ -102,6 +105,70 @@ void main() {
     test('edits in the middle and erases across fillers', () {
       expect(type(phone, '<', from: '0901 |234'), '090|2 34');
       expect(type(phone, '<<<<<', from: '0901 2|'), '|');
+    });
+  });
+
+  group('DateTextFormatter', () {
+    const date = DateTextFormatter();
+    String paste(String text) =>
+        date.formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: text)).text;
+
+    test('adds the slashes at every length', () {
+      expect(type(date, '12'), '12|');
+      expect(type(date, '121'), '12/1|'); // Used to throw a RangeError.
+      expect(type(date, '31122026'), '31/12/2026|');
+      expect(type(date, '3112202699'), '31/12/2026|');
+    });
+
+    test('completes single digits', () {
+      expect(type(date, '4'), '04|');
+      expect(type(date, '452026'), '04/05/2026|');
+      expect(type(date, '1/2/2026'), '01/02/2026|');
+      expect(type(date, '12/11/2026'), '12/11/2026|');
+    });
+
+    test('refuses days and months that do not exist', () {
+      expect(type(date, '32'), '3|');
+      expect(type(date, '00'), '0|');
+      expect(type(date, '1213'), '12/1|');
+      expect(type(date, '3104'), '31/0|');
+      expect(type(date, '3002'), '30/0|');
+      expect(type(date, '12123'), '12/12|');
+    });
+
+    test('knows leap years', () {
+      expect(type(date, '29022024'), '29/02/2024|');
+      expect(type(date, '29022025'), '29/02/202|');
+      expect(type(date, '29022100'), '29/02/210|');
+    });
+
+    test('can always be erased, also from the middle', () {
+      expect(type(date, '<<<<<<<<<<', from: '31/12/2026|'), '|');
+      // 3|1/12/2026 without the 3 leaves 11/22/026: impossible, but still editable.
+      final shifted = type(date, '<', from: '3|1/12/2026');
+      expect(shifted, '|11/22/026');
+      expect(type(date, '2', from: shifted), '2|1/12/2026');
+    });
+
+    test('accepts pasted dates and rejects nonsense', () {
+      expect(paste('1-2-2026'), '01/02/2026');
+      expect(paste(' 31.12.2026 '), '31/12/2026');
+      expect(paste('31/02/2026'), '');
+      expect(paste('abc'), '');
+    });
+
+    test('parses only complete, real dates', () {
+      expect(DateTextFormatter.parse('29/02/2024'), DateTime(2024, 2, 29));
+      expect(DateTextFormatter.parse('29/02/2025'), isNull);
+      expect(DateTextFormatter.parse('12/1'), isNull);
+    });
+
+    test('no sequence of keys can crash it', () {
+      final random = math.Random(1);
+      for (var run = 0; run < 500; run++) {
+        final keys = [for (var i = 0; i < 25; i++) '0123456789/<-a'[random.nextInt(14)]].join();
+        expect(type(date, keys).length, lessThanOrEqualTo(11), reason: keys);
+      }
     });
   });
 

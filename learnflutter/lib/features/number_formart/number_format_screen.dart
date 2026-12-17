@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:learnflutter/core/utils/input_formatter/input_date_formatter.dart';
 import 'package:learnflutter/core/utils/input_formatter/number_input_formatter.dart';
 import 'package:learnflutter/core/utils/vn_format.dart';
 
@@ -198,6 +199,11 @@ class _NumberFormatterScreenState extends State<NumberFormatterScreen> {
               formatter: GroupedNumberFormatter(decimalDigits: 1, allowNegative: true, max: 273),
             ),
             const _NumberField(
+              label: 'Ngày',
+              hint: '31/12/2026',
+              formatter: DateTextFormatter(),
+            ),
+            const _NumberField(
               label: 'Số điện thoại',
               hint: '0901 234 567',
               formatter: DigitMaskFormatter('#### ### ###'),
@@ -235,6 +241,8 @@ class _NumberField extends StatelessWidget {
   TextInputType get _keyboard => switch (formatter) {
         GroupedNumberFormatter(allowNegative: true) =>
           const TextInputType.numberWithOptions(signed: true, decimal: true),
+        // Has a slash key, to finish a day or month of one digit.
+        DateTextFormatter() => TextInputType.datetime,
         GroupedNumberFormatter(:final decimalDigits) =>
           TextInputType.numberWithOptions(decimal: decimalDigits > 0),
         _ => TextInputType.number,
