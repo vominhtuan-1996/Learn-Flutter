@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 import 'package:learnflutter/shared/widgets/routes/route.dart';
 import 'package:learnflutter/features/material/component/material_lists/model/router_model.dart';
-import 'package:learnflutter/shared/widgets/lib/src/utils/utils.dart';
+import 'package:learnflutter/shared/utils/ui_extensions.dart';
 
 class IndicatorExampleScreen extends StatefulWidget {
   const IndicatorExampleScreen({super.key});

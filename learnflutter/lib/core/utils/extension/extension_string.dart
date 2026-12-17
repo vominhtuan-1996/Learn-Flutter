@@ -1,6 +1,6 @@
 import 'package:diacritic/diacritic.dart';
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/widgets/lib/src/utils/utils.dart';
+import 'package:learnflutter/shared/utils/ui_extensions.dart';
 import 'package:learnflutter/core/utils/extension/recase.dart';
 
 /// Extension cho BuildContext cung cấp các shortcut để truy cập TextStyle theo quy ước đặt tên ngắn gọn.

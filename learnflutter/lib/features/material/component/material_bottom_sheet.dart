@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:learnflutter/core/utils/device_dimension.dart';
-import 'package:learnflutter/shared/widgets/bottom_sheet/overlay_bottom_sheet.dart';
-import 'package:learnflutter/shared/widgets/advanced_bottom_sheet.dart';
+import 'package:learnflutter/shared/widgets/feedback/bottom_sheet/overlay_bottom_sheet.dart';
+import 'package:learnflutter/shared/widgets/feedback/bottom_sheet/advanced_bottom_sheet.dart';
 import 'package:learnflutter/features/scroll_physic/extension/scroll_physics/nobounce_scroll_physics.dart';
 import 'package:learnflutter/core/animation/widget/scale_translate.dart';
 import 'package:learnflutter/features/material/component/metarial_radio_button/metarial_radio_button.dart';

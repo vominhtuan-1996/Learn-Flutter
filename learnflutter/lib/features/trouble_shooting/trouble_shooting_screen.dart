@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:learnflutter/app/theme/app_colors.dart';
 import 'package:learnflutter/core/utils/device_dimension.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
-import 'package:learnflutter/shared/widgets/bottom_sheet/page/bottom_sheet.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/feedback/bottom_sheet/page/bottom_sheet.dart';
 import 'package:learnflutter/features/scroll_physic/extension/scroll_physics/nobounce_scroll_physics.dart';
-import 'package:learnflutter/shared/widgets/search_bar/page/search_bar_builder.dart';
+import 'package:learnflutter/shared/widgets/inputs/search_bar/page/search_bar_builder.dart';
 import 'package:learnflutter/core/animation/widget/scale_translate.dart';
 import 'package:learnflutter/features/material/component/metarial_radio_button/metarial_radio_button.dart';
 import 'package:learnflutter/features/material/component/metarial_radio_button/radio_item_model.dart';

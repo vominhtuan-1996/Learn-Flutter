@@ -5,7 +5,7 @@ import 'package:camerawesome/camerawesome_plugin.dart';
 import 'package:camerawesome/pigeon.dart';
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 

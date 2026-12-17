@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:learnflutter/core/constants/regex.dart';
-import 'package:learnflutter/shared/widgets/custom_snackbar.dart';
+import 'package:learnflutter/shared/widgets/feedback/custom_snackbar.dart';
 
 /// NumericalRangeFormatter kiểm tra và giới hạn giá trị số (double) trong phạm vi min-max.
 /// Khi giá trị nhỏ hơn min, formatter tự động set về min. Khi lớn hơn max, giữ nguyên giá trị cũ và có thể hiển thị snackbar cảnh báo nếu được cấu hình.

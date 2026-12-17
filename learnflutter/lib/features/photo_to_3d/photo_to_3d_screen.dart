@@ -5,7 +5,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:learnflutter/shared/widgets/depth_3d_viewer.dart';
+import 'package:learnflutter/shared/widgets/media/depth_3d_viewer.dart';
 
 /// [ConverterMode] định nghĩa hai phương thức chuyển đổi ảnh 2D sang 3D.
 enum ConverterMode {

@@ -1,7 +1,7 @@
 // ignore_for_file: prefer_const_constructors
 
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/widgets/custom_shape/custom_shape.dart';
+import 'package:learnflutter/shared/widgets/display/custom_shape.dart';
 import 'package:learnflutter/core/animation/hero_animation/hero_utils/hero_animation_utils.dart';
 
 class Page1 extends StatelessWidget {

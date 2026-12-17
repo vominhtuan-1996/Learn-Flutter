@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:learnflutter/app/theme/app_colors.dart';
-import 'package:learnflutter/shared/widgets/custom_textfield.dart';
-import 'package:learnflutter/shared/widgets/otp_input.dart';
-import 'package:learnflutter/shared/widgets/step_indicator.dart';
+import 'package:learnflutter/shared/widgets/inputs/custom_textfield.dart';
+import 'package:learnflutter/shared/widgets/inputs/otp_input.dart';
+import 'package:learnflutter/shared/widgets/navigation/step_indicator.dart';
 
 Widget _app(Widget child) => MaterialApp(home: Scaffold(body: Center(child: child)));
 

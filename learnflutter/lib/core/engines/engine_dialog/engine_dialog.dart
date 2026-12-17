@@ -59,8 +59,8 @@ library;
 
 export 'app_dialog_engine.dart';
 export 'package:learnflutter/core/utils/vn_format.dart';
-export 'package:learnflutter/shared/widgets/hold_to_confirm_button.dart';
-export 'package:learnflutter/shared/widgets/app_swipe_button.dart';
+export 'package:learnflutter/shared/widgets/buttons/hold_to_confirm_button.dart';
+export 'package:learnflutter/shared/widgets/buttons/app_swipe_button.dart';
 export 'app_snackbar_engine.dart';
 export 'models/dialog_config.dart';
 export 'widgets/dialog_base_widget.dart';

@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:animated_segmented_tab_control/animated_segmented_tab_control.dart';
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 import 'package:learnflutter/core/animation/widget/list_view_animation.dart';
 import 'package:learnflutter/core/utils/extension/extension_context.dart';
 

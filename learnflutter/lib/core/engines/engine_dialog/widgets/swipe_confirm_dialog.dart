@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/dialog_feedback.dart';
-import 'package:learnflutter/shared/widgets/app_swipe_button.dart';
+import 'package:learnflutter/shared/widgets/buttons/app_swipe_button.dart';
 
 /// Dialog xác nhận thanh toán bằng thao tác **trượt** (chống bấm nhầm):
 /// - Tóm tắt số tiền + chi tiết, thanh trượt có chữ shimmer.

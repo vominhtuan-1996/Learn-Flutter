@@ -6,7 +6,7 @@ import 'package:mbtiles/mbtiles.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_tile_renderer/vector_tile_renderer.dart' as renderer;
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 import 'package:learnflutter/features/map/offline/mbtiles_vector_tile_provider.dart';
 
 /// [OfflineMbtilesMapScreen] displays an offline map using a .mbtiles file.

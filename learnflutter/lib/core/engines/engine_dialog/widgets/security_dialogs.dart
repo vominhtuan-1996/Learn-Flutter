@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/dialog_feedback.dart';
-import 'package:learnflutter/shared/widgets/hold_to_confirm_button.dart';
+import 'package:learnflutter/shared/widgets/buttons/hold_to_confirm_button.dart';
 
 enum AppSessionAction { stay, logout, expired }
 

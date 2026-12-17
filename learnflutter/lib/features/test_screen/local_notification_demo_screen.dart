@@ -7,7 +7,7 @@ import 'package:learnflutter/core/services/live_activity/live_activity_data.dart
 import 'package:learnflutter/core/services/live_activity/live_activity_service.dart';
 import 'package:learnflutter/core/services/local_notification/local_notification_service.dart';
 import 'package:learnflutter/core/services/local_notification/local_notification_widget.dart';
-import 'package:learnflutter/shared/widgets/keyboard_textfield/keyboard_textfield.dart';
+import 'package:learnflutter/shared/widgets/inputs/keyboard_textfield/keyboard_textfield.dart';
 import 'package:learnflutter/core/services/local_notification/custom_notification_service.dart';
 
 /// Demo màn hình test [LocalNotificationService].

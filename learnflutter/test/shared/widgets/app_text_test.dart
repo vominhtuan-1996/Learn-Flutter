@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:learnflutter/features/setting/cubit/setting_cubit.dart';
-import 'package:learnflutter/shared/widgets/app_text.dart';
+import 'package:learnflutter/shared/widgets/display/app_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

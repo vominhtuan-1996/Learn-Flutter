@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 
 /// [MapTileStyle] định nghĩa các loại tile style có thể dùng với CARTO Basemaps.
 /// CARTO cung cấp tile miễn phí, không cần API key, giao diện đẹp tương tự Mapbox.

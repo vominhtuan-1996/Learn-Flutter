@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/components/shimmer/widget/base_shimmer_builder.dart';
-import 'package:learnflutter/shared/components/shimmer/widget/shimmer_box.dart';
+import 'package:learnflutter/shared/widgets/feedback/shimmer/widget/base_shimmer_builder.dart';
+import 'package:learnflutter/shared/widgets/feedback/shimmer/widget/shimmer_box.dart';
 
 /// Demo trực quan shimmer: bật/tắt loading, hiển thị nhiều preset placeholder
 /// (Box / Circle / ListTile / Card) và một list dữ liệu giả lập gọi API.

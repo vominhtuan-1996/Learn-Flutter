@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 import 'package:learnflutter/core/services/isolate/api_service.dart';
 import 'package:learnflutter/core/services/isolate/json_parse.dart';
 import 'package:learnflutter/core/animation/widget/list_view_animation.dart';

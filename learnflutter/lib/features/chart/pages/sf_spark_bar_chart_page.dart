@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:learnflutter/core/utils/device_dimension.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 import 'package:learnflutter/features/chart/model/sales_data_model.dart';
-import 'package:learnflutter/shared/widgets/lib/src/utils/utils.dart';
+import 'package:learnflutter/shared/utils/ui_extensions.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:syncfusion_flutter_charts/sparkcharts.dart';
 

@@ -80,6 +80,11 @@ lib/features/[feature_name]/
 - **If two features need shared logic, move it to `lib/core/`**
 - **Use routing for navigation between features** (via `lib/shared/widgets/routes/`)
 
+### Shared Widgets
+- **Every shared widget goes in one group** of `lib/shared/widgets/`: `buttons`, `inputs`, `display`, `feedback`, `navigation`, `lists`, `gestures`, `media`. No files at the root of `widgets/`, no second `components/` folder
+- **Single file → directly in the group; several files → a subfolder**
+- **Demo/example screens for shared widgets** go in `lib/features/component_demos/`, never in `lib/shared/`
+
 ## State Management Pattern
 
 ### Cubit Lifecycle
