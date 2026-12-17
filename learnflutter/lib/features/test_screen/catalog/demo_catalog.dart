@@ -360,7 +360,7 @@ final List<DemoGroup> demoCatalog = [
         DemoItem('Nested Scroll',
             'NestedScrollView với SliverAppBar + TabBar content.',
             route: Routes.nesredScroll),
-        DemoItem('Slider AppBar Menu', 'AppBar trượt + menu drawer tuỳ biến.',
+        DemoItem('Slider AppBar Menu', 'Header co giãn, nút tắt bay vào thanh công cụ, nhóm menu bám theo vị trí cuộn.',
             route: Routes.menu, keywords: 'sliver'),
         DemoItem(
             'Carousel', 'Slider ảnh tự động chuyển, indicator + zoom hover.',

@@ -147,7 +147,7 @@ import 'package:learnflutter/features/component_demos/snack_bar_screen.dart';
 import 'package:learnflutter/features/slider_vertical/slider_vertical_screen.dart';
 import 'package:learnflutter/features/smart_loadmore_screen/smart_loadmore_screen.dart';
 import 'package:learnflutter/features/smart_refresh/smart_refresh_screen.dart';
-import 'package:learnflutter/shared/widgets/navigation/sliver_appbar/main_appbar.dart';
+import 'package:learnflutter/features/component_demos/sliver_app_menu_screen.dart';
 import 'package:learnflutter/features/test_screen/test_screen.dart';
 import 'package:learnflutter/features/theme/page_theme_screen.dart';
 import 'package:learnflutter/features/theme/setting_texttheme_screen.dart';
@@ -1184,11 +1184,11 @@ class Routes {
       case reducerScreen:
         return SlideRightRoute(routeSettings: RouteSettings(name: reducerScreen), builder: (_) => ReducerScreen());
       case notificationScrollScreen:
-        return SlideRightRoute(routeSettings: RouteSettings(name: reducerScreen), builder: (_) => NotificationScrollScreen());
+        return SlideRightRoute(routeSettings: RouteSettings(name: notificationScrollScreen), builder: (_) => NotificationScrollScreen());
       case menu:
-        return SlideRightRoute(routeSettings: RouteSettings(name: reducerScreen), builder: (_) => SliverAppMenu());
+        return SlideRightRoute(routeSettings: RouteSettings(name: menu), builder: (_) => const SliverAppMenuScreen());
       case log:
-        return SlideRightRoute(routeSettings: RouteSettings(name: reducerScreen), builder: (_) => LogScreen());
+        return SlideRightRoute(routeSettings: RouteSettings(name: log), builder: (_) => LogScreen());
       case pickFile:
         return SlideRightRoute(routeSettings: RouteSettings(name: pickFile), builder: (_) => PickFileScreen());
       case matchEntry:
