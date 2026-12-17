@@ -1,52 +1,35 @@
 import 'package:flutter/material.dart';
-import 'package:learnflutter/core/utils/extension/extension_widget.dart';
+import 'package:learnflutter/features/nested/nested_scroll_kind.dart';
 
-/// Flutter code sample for [NestedScrollView].
-
-class NestedScrollViewExample extends StatelessWidget {
-  const NestedScrollViewExample({super.key});
+class NestedScrollScreen extends StatelessWidget {
+  const NestedScrollScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final titleStyle =
+        Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700);
     return Scaffold(
-      body: NestedScrollView(
-        // Setting floatHeaderSlivers to true is required in order to float
-        // the outer slivers over the inner scrollable.
-        floatHeaderSlivers: true,
-        headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
-          return <Widget>[
-            SliverAppBar(
-              title: Container(
-                color: Colors.red,
-                height: 100,
-                child: const Text('title'),
-              ),
-              floating: true,
-              expandedHeight: 120.0,
-              forceElevated: innerBoxIsScrolled,
-              leading: const BackButton(color: Colors.transparent),
+      appBar: AppBar(title: const Text('Nested Scroll')),
+      body: ListView(
+        padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(context).bottom),
+        children: [
+          for (final group in NestedScrollGroup.values) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+              child: Text(group.title, style: titleStyle),
             ),
-          ];
-        },
-        body: ListView.builder(
-          padding: const EdgeInsets.all(8),
-          itemCount: 30,
-          itemBuilder: (BuildContext context, int index) {
-            return SizedBox(
-              height: 50,
-              child: Center(child: Text('Item $index')),
-            )
-                .padding(
-                  EdgeInsets.all(3),
-                )
-                .annotateRegion(
-                  context,
-                )
-                .background(
-                  Colors.red,
-                );
-          },
-        ),
+            for (final kind in NestedScrollKind.values.where((kind) => kind.group == group))
+              ListTile(
+                leading: CircleAvatar(child: Icon(kind.icon, size: 22)),
+                title: Text(kind.title),
+                subtitle: Text(kind.hint),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => kind.page),
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }

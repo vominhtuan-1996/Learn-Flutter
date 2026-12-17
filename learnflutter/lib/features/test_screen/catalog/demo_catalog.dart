@@ -358,8 +358,9 @@ final List<DemoGroup> demoCatalog = [
             'CustomScrollView với Sliver — flexible header, sticky.',
             route: Routes.customScrollScreen),
         DemoItem('Nested Scroll',
-            'NestedScrollView với SliverAppBar + TabBar content.',
-            route: Routes.nesredScroll),
+            '12 kiểu cuộn lồng nhau: đầu trang biến hình, chuyền tay, bảng ghim, tấm trượt...',
+            route: Routes.nesredScroll,
+            keywords: 'sliver tab header sheet table'),
         DemoItem('Slider AppBar Menu', 'Header co giãn, nút tắt bay vào thanh công cụ, nhóm menu bám theo vị trí cuộn.',
             route: Routes.menu, keywords: 'sliver'),
         DemoItem(
