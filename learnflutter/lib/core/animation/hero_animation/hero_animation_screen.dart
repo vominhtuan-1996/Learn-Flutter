@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-
-const double _cardRadius = 24;
-const double _detailRadius = 40;
+import 'package:learnflutter/core/animation/hero_animation/hero_advanced_screen.dart';
+import 'package:learnflutter/core/animation/hero_animation/hero_shared.dart';
 
 class _Lesson {
   const _Lesson(this.title, this.summary, this.detail, this.code, this.icon, this.colors);
@@ -64,27 +63,14 @@ class HeroGalleryScreen extends StatefulWidget {
 }
 
 class _HeroGalleryScreenState extends State<HeroGalleryScreen> {
-  static const _normal = Duration(milliseconds: 500);
-  static const _slow = Duration(milliseconds: 2500);
-
   bool _slowMotion = false;
 
   void _open(_Lesson lesson) {
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : _slowMotion
-            ? _slow
-            : _normal;
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        transitionDuration: duration,
-        reverseTransitionDuration: duration,
-        pageBuilder: (_, __, ___) => _HeroDetailScreen(lesson: lesson),
-        // Fade only: a sliding page would move the Hero's destination during the flight.
-        transitionsBuilder: (_, animation, __, child) =>
-            FadeTransition(opacity: animation, child: child),
-      ),
-    );
+    Navigator.of(context).push(heroRoute(
+      context,
+      slowMotion: _slowMotion,
+      builder: (_) => _HeroDetailScreen(lesson: lesson),
+    ));
   }
 
   @override
@@ -94,15 +80,13 @@ class _HeroGalleryScreenState extends State<HeroGalleryScreen> {
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: SwitchListTile(
-              title: const Text('Chuyển động chậm'),
-              subtitle: const Text('Làm chậm 5 lần để nhìn rõ đường bay'),
+            child: HeroSlowMotionTile(
               value: _slowMotion,
               onChanged: (value) => setState(() => _slowMotion = value),
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             sliver: SliverGrid.builder(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 240,
@@ -113,6 +97,18 @@ class _HeroGalleryScreenState extends State<HeroGalleryScreen> {
               itemCount: _lessons.length,
               itemBuilder: (_, index) =>
                   _LessonCard(lesson: _lessons[index], onTap: () => _open(_lessons[index])),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              child: FilledButton.icon(
+                icon: const Icon(Icons.auto_awesome_rounded),
+                label: const Text('Xem kỹ thuật nâng cao'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const HeroAdvancedScreen()),
+                ),
+              ),
             ),
           ),
         ],
@@ -138,7 +134,7 @@ class _LessonCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _LessonHero(lesson: lesson, radius: _cardRadius)),
+            Expanded(child: _LessonHero(lesson: lesson, radius: heroCardRadius)),
             const SizedBox(height: 10),
             Text(
               lesson.title,
@@ -175,9 +171,9 @@ class _HeroDetailScreen extends StatelessWidget {
             children: [
               SizedBox(
                 height: MediaQuery.sizeOf(context).height * 0.45,
-                child: _LessonHero(lesson: lesson, radius: _detailRadius),
+                child: _LessonHero(lesson: lesson, radius: heroDetailRadius),
               ),
-              _LateEntrance(
+              HeroLateEntrance(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 28, 24, 40),
                   child: Column(
@@ -215,20 +211,7 @@ class _HeroDetailScreen extends StatelessWidget {
               ),
             ],
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: IconButton.filled(
-                tooltip: 'Đóng',
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.black38,
-                  foregroundColor: Colors.white,
-                ),
-                icon: const Icon(Icons.close_rounded),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-          ),
+          const HeroCloseButton(),
         ],
       ),
     );
@@ -248,81 +231,16 @@ class _LessonHero extends StatelessWidget {
       tag: lesson.tag,
       createRectTween: (begin, end) => MaterialRectCenterArcTween(begin: begin, end: end),
       // `animation` runs 0 -> 1 on push and 1 -> 0 on pop, so one lerp serves both directions.
+      // It already carries the flight's curve; easing it again would outrun the rect.
       flightShuttleBuilder: (_, animation, __, ___, ____) => AnimatedBuilder(
         animation: animation,
-        builder: (_, __) => _Artwork(
-          lesson: lesson,
-          radius: Tween(begin: _cardRadius, end: _detailRadius)
-              .transform(Curves.fastOutSlowIn.transform(animation.value)),
+        builder: (_, __) => HeroArtwork(
+          icon: lesson.icon,
+          colors: lesson.colors,
+          radius: Tween(begin: heroCardRadius, end: heroDetailRadius).transform(animation.value),
         ),
       ),
-      child: _Artwork(lesson: lesson, radius: radius),
-    );
-  }
-}
-
-/// Every part scales with the box, so nothing jumps while the Hero changes size.
-class _Artwork extends StatelessWidget {
-  const _Artwork({required this.lesson, required this.radius});
-
-  final _Lesson lesson;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: lesson.colors,
-          ),
-        ),
-        child: LayoutBuilder(
-          builder: (_, constraints) {
-            final side = constraints.biggest.shortestSide;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                _bubble(const Alignment(1.4, -1.4), side * 0.9),
-                _bubble(const Alignment(-1.5, 1.6), side * 0.7),
-                Icon(lesson.icon, size: side * 0.4, color: Colors.white),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _bubble(Alignment alignment, double size) => Align(
-        alignment: alignment,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white12),
-        ),
-      );
-}
-
-/// Fades and slides [child] in during the second half of the route transition.
-class _LateEntrance extends StatelessWidget {
-  const _LateEntrance({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final animation = (ModalRoute.of(context)?.animation ?? kAlwaysCompleteAnimation)
-        .drive(CurveTween(curve: const Interval(0.45, 1, curve: Curves.easeOutCubic)));
-    return FadeTransition(
-      opacity: animation,
-      child: SlideTransition(
-        position: animation.drive(Tween(begin: const Offset(0, 0.08), end: Offset.zero)),
-        child: child,
-      ),
+      child: HeroArtwork(icon: lesson.icon, colors: lesson.colors, radius: radius),
     );
   }
 }

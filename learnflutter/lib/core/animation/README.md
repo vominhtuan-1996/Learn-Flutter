@@ -39,6 +39,8 @@ Hero(
   child: ...,
 )
 ```
+Nâng cao (`hero_advanced_screen.dart`): chữ cùng bay (`TextStyle.lerp`), kéo để đóng (`opaque: false`), vuốt ảnh rồi bay về đúng thumbnail (`HeroMode`), mở card thành trang (container transform).
+
 Xem demo tại `Routes.heroAnimationScreen`.
 
 ## Các quy tắc quan trọng (Maintenance Rules)
