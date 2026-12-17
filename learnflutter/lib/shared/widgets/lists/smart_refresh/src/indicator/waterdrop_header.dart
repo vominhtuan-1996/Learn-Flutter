@@ -103,27 +103,26 @@ class _WaterDropHeaderState extends RefreshIndicatorState<WaterDropHeader>
                 : const CircularProgressIndicator(strokeWidth: 2.0),
           );
     } else if (mode == RefreshStatus.completed) {
-      child = Container();
-      // widget.complete ??
-      //     Row(
-      //       mainAxisAlignment: MainAxisAlignment.center,
-      //       children: <Widget>[
-      //         const Icon(
-      //           Icons.done,
-      //           color: Colors.grey,
-      //         ),
-      //         Container(
-      //           width: 15.0,
-      //         ),
-      //         Text(
-      //           (RefreshLocalizations.of(context)?.currentLocalization ?? EnRefreshString()).refreshCompleteText!,
-      //           style: TextStyle(color: Colors.grey),
-      //         )
-      //       ],
-      //     );
+      child = widget.complete ??
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              const Icon(
+                Icons.done,
+                color: Colors.grey,
+              ),
+              Container(
+                width: 15.0,
+              ),
+              Text(
+                (RefreshLocalizations.of(context)?.currentLocalization ?? EnRefreshString())
+                    .refreshCompleteText!,
+                style: const TextStyle(color: Colors.grey),
+              )
+            ],
+          );
     } else if (mode == RefreshStatus.failed) {
-      child = Container();
-      widget.failed ??
+      child = widget.failed ??
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[

@@ -23,7 +23,8 @@ class SmartLoadmoreScreen extends StatelessWidget {
         controller: _refreshController,
         header: WaterDropHeader(),
         onRefresh: () async {
-          fetchItems(0, 0);
+          await fetchItems(0, 0);
+          _refreshController.refreshCompleted();
         },
         child: SmartLoadMoreList<String>(
           fetchItems: fetchItems,

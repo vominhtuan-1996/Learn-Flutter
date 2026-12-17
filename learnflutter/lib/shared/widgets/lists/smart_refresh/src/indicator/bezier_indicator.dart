@@ -312,7 +312,7 @@ class BezierCircleHeader extends StatefulWidget {
 class _BezierCircleHeaderState extends State<BezierCircleHeader> with TickerProviderStateMixin {
   RefreshStatus mode = RefreshStatus.idle;
   late AnimationController _childMoveCtl;
-  late Tween<AlignmentGeometry?> _childMoveTween;
+  late AlignmentTween _childMoveTween;
   late AnimationController _dismissCtrl;
   late Tween<Offset> _disMissTween;
   late AnimationController _radialCtrl;
@@ -323,7 +323,7 @@ class _BezierCircleHeaderState extends State<BezierCircleHeader> with TickerProv
     _dismissCtrl = AnimationController(vsync: this);
     _childMoveCtl = AnimationController(vsync: this);
     _radialCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
-    _childMoveTween = AlignmentGeometryTween(begin: Alignment.bottomCenter, end: Alignment.center);
+    _childMoveTween = AlignmentTween(begin: Alignment.bottomCenter, end: Alignment.center);
     _disMissTween = Tween<Offset>(begin: const Offset(0.0, 0.0), end: const Offset(0.0, 1.5));
     super.initState();
   }
@@ -365,7 +365,7 @@ class _BezierCircleHeaderState extends State<BezierCircleHeader> with TickerProv
       child: SlideTransition(
         position: _disMissTween.animate(_dismissCtrl),
         child: AlignTransition(
-          alignment: _childMoveCtl.drive(_childMoveTween as Animatable<AlignmentGeometry>),
+          alignment: _childMoveCtl.drive(_childMoveTween),
           child: widget.circleType == BezierCircleType.Progress
               ? SizedBox(
                   height: widget.circleRadius * 2 + 5,

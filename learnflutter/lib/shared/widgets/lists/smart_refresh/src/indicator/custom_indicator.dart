@@ -179,14 +179,14 @@ class _CustomFooterState extends LoadIndicatorState<CustomFooter> {
     // super.onModeChange(mode);
   }
 
-  // @override
-  // Future readyToLoad() {
-  //   // TODO: implement readyToLoad
-  //   if (widget.readyLoading != null) {
-  //     return widget.readyLoading!();
-  //   }
-  //   // return super.readyToLoad();
-  // }
+  @override
+  Future readyToLoad() {
+    // TODO: implement readyToLoad
+    if (widget.readyLoading != null) {
+      return widget.readyLoading!();
+    }
+    return super.readyToLoad();
+  }
 
   @override
   Future endLoading() {
