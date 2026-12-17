@@ -328,7 +328,7 @@ final List<DemoGroup> demoCatalog = [
         DemoItem('Material Segmented', 'Segmented control kiểu Material 3.',
             route: Routes.materialSegmentedScreen),
         DemoItem(
-            'Number Format', 'Format số: tiền tệ, %, separator, masking input.',
+            'Number Format', 'Một số, nhiều cách viết: tiền tệ theo nước, rút gọn, phần trăm, đọc bằng chữ và định dạng khi gõ.',
             route: Routes.numberFormatScreen),
         DemoItem('Regex Example', 'Playground test regex patterns realtime.',
             route: Routes.regexExampleScreen),

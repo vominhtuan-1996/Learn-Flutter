@@ -2,6 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:learnflutter/core/constants/regex.dart';
 import 'package:learnflutter/shared/widgets/feedback/custom_snackbar.dart';
 
+TextEditingValue _withCursorAtEnd(String text) => TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+
 /// NumericalRangeFormatter kiểm tra và giới hạn giá trị số (double) trong phạm vi min-max.
 /// Khi giá trị nhỏ hơn min, formatter tự động set về min. Khi lớn hơn max, giữ nguyên giá trị cũ và có thể hiển thị snackbar cảnh báo nếu được cấu hình.
 class NumericalRangeFormatter extends TextInputFormatter {
@@ -21,13 +26,16 @@ class NumericalRangeFormatter extends TextInputFormatter {
     final newString = newValue.text.replaceAll(',', '.');
     if (newValue.text == '' || newValue.text == '-') {
       return newValue;
-    } else if (double.parse(newString) < min) {
-      return const TextEditingValue().copyWith(text: min.toStringAsFixed(1));
+    }
+    final value = double.tryParse(newString);
+    if (value == null) return oldValue; // Such as "1.2.3".
+    if (value < min) {
+      return _withCursorAtEnd(min.toStringAsFixed(1));
     } else {
-      if (isShowSnackbar && double.parse(newString) > max) {
+      if (isShowSnackbar && value > max) {
         CustomSnackBar.topWarning.show(message: message ?? "");
       }
-      return double.parse(newString) > max ? oldValue : newValue;
+      return value > max ? oldValue : newValue;
     }
   }
 }
@@ -51,13 +59,16 @@ class NumericalRangeFormatterNegative extends TextInputFormatter {
     final newString = newValue.text.replaceAll(',', '.');
     if (newValue.text == '' || newValue.text == '-') {
       return newValue;
-    } else if (double.parse(newString) < min) {
-      return const TextEditingValue().copyWith(text: oldValue.text.toString());
+    }
+    final value = double.tryParse(newString);
+    if (value == null) return oldValue; // Such as "1.2.3".
+    if (value < min) {
+      return oldValue;
     } else {
-      if (isShowSnackbar && double.parse(newString) > max) {
+      if (isShowSnackbar && value > max) {
         CustomSnackBar.topWarning.show(message: message ?? "");
       }
-      return double.parse(newString) > max ? oldValue : newValue;
+      return value > max ? oldValue : newValue;
     }
   }
 }
@@ -81,13 +92,16 @@ class NumericalIntegerRangeFormatter extends TextInputFormatter {
     final newString = newValue.text;
     if (newValue.text == '' || newValue.text == '-') {
       return newValue;
-    } else if (int.parse(newString) < min) {
-      return const TextEditingValue().copyWith(text: min.toString());
+    }
+    final value = int.tryParse(newString);
+    if (value == null) return oldValue; // Such as "1.2.3".
+    if (value < min) {
+      return _withCursorAtEnd(min.toString());
     } else {
-      if (isShowSnackbar && int.parse(newString) > max) {
+      if (isShowSnackbar && value > max) {
         CustomSnackBar.topWarning.show(message: message ?? "");
       }
-      return int.parse(newString) > max ? oldValue : newValue;
+      return value > max ? oldValue : newValue;
     }
   }
 }
@@ -101,9 +115,9 @@ class PhoneNumbberFormatter extends TextInputFormatter {
   TextEditingValue formatEditUpdate(
       TextEditingValue oldValue, TextEditingValue newValue) {
     if (ConstantsRegex.regexPhoneNumbber.hasMatch(newValue.text)) {
-      return const TextEditingValue().copyWith(text: newValue.text.toString());
+      return newValue;
     } else {
-      return const TextEditingValue().copyWith(text: oldValue.text.toString());
+      return oldValue;
     }
   }
 }
