@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:learnflutter/core/animation/hero_animation/hero_shared.dart';
+import 'package:learnflutter/core/animation/hero_animation/hero_surreal_screen.dart';
 
 /// Experimental Hero flights where the shuttle does far more than resize a widget.
 class HeroBoldScreen extends StatefulWidget {
@@ -81,6 +82,16 @@ class _HeroBoldScreenState extends State<HeroBoldScreen> {
                 child: GestureDetector(
                   onTap: () => _open(const _JellyDetail()),
                   child: const SizedBox.square(dimension: 150, child: _JellyHero(isOpen: false)),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: FilledButton.icon(
+                icon: const Icon(Icons.local_fire_department_rounded),
+                label: const Text('Xem hiệu ứng siêu thực'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const HeroSurrealScreen()),
                 ),
               ),
             ),

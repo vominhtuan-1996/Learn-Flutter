@@ -43,6 +43,8 @@ Nâng cao (`hero_advanced_screen.dart`): chữ cùng bay (`TextStyle.lerp`), ké
 
 Táo bạo (`hero_bold_screen.dart`): vỡ mảnh rồi ghép lại (`CustomPainter`), lật thẻ 3D (`Matrix4`), xòe bộ bài lệch nhịp (`RectTween` + `Interval`), giọt thạch biến hình (`CustomClipper`).
 
+Siêu thực (`hero_surreal_screen.dart`, `warp_route.dart`): màn cũ bị hố đen hút, cháy, gợn sóng (fragment shader trong `shaders/`) và trang chui ra kiểu thần đèn (`SnapshotWidget` + `drawVertices`).
+
 Xem demo tại `Routes.heroAnimationScreen`.
 
 ## Các quy tắc quan trọng (Maintenance Rules)

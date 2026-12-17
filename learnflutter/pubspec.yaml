@@ -204,6 +204,11 @@ flutter:
   uses-material-design: true
   generate: true # Add this line
   # To add assets to your application, add an assets section, like this:
+  shaders:
+    - shaders/black_hole.frag
+    - shaders/burn.frag
+    - shaders/water_ripple.frag
+
   assets:
     - assets/images/
     - assets/images/test.svg
