@@ -35,7 +35,13 @@ class _TroubleShootingScreenState extends State<TroubleShootingScreen> {
   final PageController _pageController = PageController();
   int indexPage = 0;
   final TextEditingController colorController = TextEditingController();
-  SearchController searchControler = SearchController();
+  final searchControler = SearchController();
+
+  @override
+  void dispose() {
+    searchControler.dispose();
+    super.dispose();
+  }
 
   bool visibleSearch = true;
   bool visibleInfrasType = false;

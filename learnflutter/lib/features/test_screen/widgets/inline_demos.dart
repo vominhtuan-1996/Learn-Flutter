@@ -27,9 +27,6 @@ class SearchBarDemo extends StatefulWidget {
 }
 
 class _SearchBarDemoState extends State<SearchBarDemo> {
-  // Disposed by SearchBarBuilder.
-  final _controller = SearchController();
-
   Future<List<dynamic>> _fetchSuggestions(String query) async {
     await Future.delayed(const Duration(seconds: 1));
     return List<String>.generate(10, (index) => 'Suggestion $index for $query');
@@ -37,7 +34,6 @@ class _SearchBarDemoState extends State<SearchBarDemo> {
 
   @override
   Widget build(BuildContext context) => SearchBarBuilder(
-        searchController: _controller,
         childBuilder: (context, data) => ListTile(title: Text(data)),
         getSuggestions: _fetchSuggestions,
       );

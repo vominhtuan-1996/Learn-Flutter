@@ -1,23 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learnflutter/core/utils/device_dimension.dart';
 import 'package:learnflutter/features/test_screen/catalog/demo_catalog.dart';
 import 'package:learnflutter/features/test_screen/catalog/demo_item.dart';
 import 'package:learnflutter/features/test_screen/widgets/demo_catalog_view.dart';
-import 'package:learnflutter/shared/widgets/inputs/search_bar/cubit/search_bar_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  List<String> titles(String query) => [
-        for (final g in searchDemos(demoCatalog, query))
-          ...g.items.map((i) => i.title)
-      ];
+  List<String> titles(String query) =>
+      [for (final g in searchDemos(demoCatalog, query)) ...g.items.map((i) => i.title)];
 
   test('lists each route once and keeps groups in A-Z order', () {
     final routes = [
-      for (final g in demoCatalog)
-        ...g.items.map((i) => i.route).whereType<String>(),
+      for (final g in demoCatalog) ...g.items.map((i) => i.route).whereType<String>(),
     ];
     expect(routes.toSet().length, routes.length);
     final names = demoCatalog.map((g) => g.title).toList();
@@ -74,13 +69,10 @@ void main() {
   for (final group in demoCatalog) {
     testWidgets('renders every item of ${group.title}', (tester) async {
       SharedPreferences.setMockInitialValues({});
-      await tester.pumpWidget(BlocProvider(
-        create: (_) => SearchCubit(),
-        child: MaterialApp(home: Builder(builder: (context) {
-          DeviceDimension().initValue(context);
-          return Scaffold(body: DemoCatalogView(groups: [group]));
-        })),
-      ));
+      await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) {
+        DeviceDimension().initValue(context);
+        return Scaffold(body: DemoCatalogView(groups: [group]));
+      })));
       await tester.tap(find.widgetWithText(FilterChip, group.title));
       // Not pumpAndSettle: some inline demos animate forever.
       await tester.pump();

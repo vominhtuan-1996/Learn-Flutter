@@ -163,7 +163,6 @@ lib/
 ### Global Cubits
 - **SettingCubit** → Theme, language switching (`features/setting/`)
 - **BaseLoadingCubit** → App-wide loading overlay (`shared/widgets/feedback/base_loading_screen/`)
-- **SearchBarCubit** → Global search state (`shared/widgets/inputs/search_bar/`)
 
 ### Feature Cubits
 - **LoginCubit** → Authentication flow (`features/auth/`)

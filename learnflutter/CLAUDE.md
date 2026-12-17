@@ -56,7 +56,7 @@ lib/
 ```
 
 **State management split:**
-- `flutter_bloc` Cubits — global state (`SettingCubit`, `BaseLoadingCubit`, `SearchBarCubit`) and per-feature state
+- `flutter_bloc` Cubits — global state (`SettingCubit`, `BaseLoadingCubit`) and per-feature state
 - `hooks_riverpod` — functional/hook patterns, locale provider
 
 **Key singletons (do not recreate):**
