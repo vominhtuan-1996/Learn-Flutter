@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 
+/// Divides the speed by [factor], both while dragging and after letting go.
 class SlowDownScrollPhysics extends ScrollPhysics {
+  const SlowDownScrollPhysics({this.factor = 3, super.parent}) : assert(factor > 0);
+
   final double factor;
 
-  /// Làm cho scroll chậm hơn (giảm tốc độ khi cuộn)
-  const SlowDownScrollPhysics({this.factor = 3.0, ScrollPhysics? parent}) : super(parent: parent);
+  @override
+  SlowDownScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      SlowDownScrollPhysics(factor: factor, parent: buildParent(ancestor));
 
   @override
-  SlowDownScrollPhysics applyTo(ScrollPhysics? ancestor) {
-    return SlowDownScrollPhysics(factor: factor, parent: buildParent(ancestor));
-  }
+  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) =>
+      super.applyPhysicsToUserOffset(position, offset / factor);
 
   @override
-  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) {
-    return super.applyPhysicsToUserOffset(position, offset / factor);
-  }
+  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) =>
+      super.createBallisticSimulation(position, velocity / factor);
 }

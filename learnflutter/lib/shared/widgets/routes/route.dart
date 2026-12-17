@@ -127,14 +127,8 @@ import 'package:learnflutter/features/component_demos/luxury_card_stack_test_scr
 import 'package:learnflutter/features/reducer/reducer_screen.dart';
 import 'package:learnflutter/features/regex/regex_example_screen.dart';
 import 'package:learnflutter/features/scan/scan_screen.dart';
-import 'package:learnflutter/features/scroll_physic/pages/always_bounce_scroll_physics_example.dart';
-import 'package:learnflutter/features/scroll_physic/pages/no_scroll_physic_example.dart';
-import 'package:learnflutter/features/scroll_physic/pages/nobounce_scroll_physics_example.dart';
-import 'package:learnflutter/features/scroll_physic/pages/reversed_scroll_physics_example.dart';
-import 'package:learnflutter/features/scroll_physic/pages/rubber_band_scroll_physics_example.dart';
-import 'package:learnflutter/features/scroll_physic/pages/rubber_spring_back_physics_example.dart';
-import 'package:learnflutter/features/scroll_physic/pages/slow_down_scroll_physics_example.dart';
-import 'package:learnflutter/features/scroll_physic/pages/snapping_scroll_physics_example.dart';
+import 'package:learnflutter/features/scroll_physic/scroll_effect.dart';
+import 'package:learnflutter/features/scroll_physic/scroll_effect_page.dart';
 import 'package:learnflutter/features/scroll_physic/scroll_physic_screen.dart';
 import 'package:learnflutter/features/setting/setting_screen.dart';
 import 'package:learnflutter/features/shimmer/shimmer_widget.dart';
@@ -1489,42 +1483,42 @@ class Routes {
       case alwaysBounceScrollPhysicsExample:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: alwaysBounceScrollPhysicsExample),
-          builder: (_) => AlwaysBounceScrollPhysicsExample(),
+          builder: (_) => const ScrollEffectPage(effect: ScrollEffect.alwaysBounce),
         );
       case noScrollPhysicExample:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: noScrollPhysicExample),
-          builder: (_) => NoScrollPhysicExample(),
+          builder: (_) => const ScrollEffectPage(effect: ScrollEffect.locked),
         );
       case noBounceScrollPhysicsExample:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: noBounceScrollPhysicsExample),
-          builder: (_) => NoBounceScrollPhysicsExample(),
+          builder: (_) => const ScrollEffectPage(effect: ScrollEffect.noBounce),
         );
       case reversedScrollPhysicsExample:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: reversedScrollPhysicsExample),
-          builder: (_) => ReversedScrollPhysicsExample(),
+          builder: (_) => const ScrollEffectPage(effect: ScrollEffect.reversed),
         );
       case rubberBandScrollPhysicsExample:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: rubberBandScrollPhysicsExample),
-          builder: (_) => RubberBandScrollPhysicsExample(),
+          builder: (_) => const ScrollEffectPage(effect: ScrollEffect.rubberBand),
         );
       case slowDownScrollPhysicsExample:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: slowDownScrollPhysicsExample),
-          builder: (_) => SlowDownScrollPhysicsExample(),
+          builder: (_) => const ScrollEffectPage(effect: ScrollEffect.slow),
         );
       case snappingScrollPhysicsExample:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: snappingScrollPhysicsExample),
-          builder: (_) => SnappingScrollPhysicsExample(),
+          builder: (_) => const ScrollEffectPage(effect: ScrollEffect.snap),
         );
       case rubberSpringBackPhysicsExample:
         return SlideRightRoute(
           routeSettings: RouteSettings(name: rubberSpringBackPhysicsExample),
-          builder: (_) => RubberSpringBackPhysicsExample(),
+          builder: (_) => const ScrollEffectPage(effect: ScrollEffect.springBack),
         );
       case camerawesome:
         return SlideRightRoute(

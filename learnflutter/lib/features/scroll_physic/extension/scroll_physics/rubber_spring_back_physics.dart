@@ -1,75 +1,30 @@
-import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
-import 'package:flutter/physics.dart';
 
-/// Một ScrollPhysics mô phỏng hiệu ứng bật lại khi vượt quá giới hạn cuộn
-class RubberSpringBackPhysics extends ScrollPhysics {
-  final double overscrollResistance; // Càng nhỏ càng "nặng", khó kéo quá
+/// Springs back past the edges with a few visible swings.
+class RubberSpringBackPhysics extends BouncingScrollPhysics {
+  const RubberSpringBackPhysics({super.parent});
 
-  const RubberSpringBackPhysics({
-    ScrollPhysics? parent,
-    this.overscrollResistance = 0.3,
-  }) : super(parent: parent);
+  static const _loose = SpringDescription(mass: 0.5, stiffness: 120, damping: 5);
 
   @override
-  RubberSpringBackPhysics applyTo(ScrollPhysics? ancestor) {
-    return RubberSpringBackPhysics(
-      parent: buildParent(ancestor),
-      overscrollResistance: overscrollResistance,
-    );
-  }
+  RubberSpringBackPhysics applyTo(ScrollPhysics? ancestor) =>
+      RubberSpringBackPhysics(parent: buildParent(ancestor));
 
   @override
-  double applyBoundaryConditions(ScrollMetrics position, double value) {
-    final overscroll = value - position.pixels;
-
-    // Kéo xuống quá min (trên cùng)
-    if (value < position.minScrollExtent) {
-      return overscroll * overscrollResistance;
-    }
-
-    // Kéo lên quá max (dưới cùng)
-    if (value > position.maxScrollExtent) {
-      return overscroll * overscrollResistance;
-    }
-
-    return 0.0;
-  }
+  SpringDescription get spring => _loose;
 
   @override
   Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
-    final outOfRangeTop = position.pixels < position.minScrollExtent * overscrollResistance;
-    final outOfRangeBottom = position.pixels > position.maxScrollExtent * overscrollResistance;
-
-    if (outOfRangeTop || outOfRangeBottom) {
-      final spring = SpringDescription(
-        mass: 0.5,
-        stiffness: 200.0,
-        damping: 15.0,
-      );
-
-      final double end = outOfRangeTop ? position.minScrollExtent : position.maxScrollExtent;
-
-      return ScrollSpringSimulation(
-        spring,
-        position.pixels,
-        end,
-        velocity,
-        tolerance: tolerance,
-      );
-    }
-
-    if (velocity.abs() >= tolerance.velocity) {
-      return ClampingScrollSimulation(
-        position: position.pixels,
-        velocity: velocity,
-        tolerance: tolerance,
-      );
-    }
-
-    return null;
+    if (!position.outOfRange) return super.createBallisticSimulation(position, velocity);
+    final edge = position.pixels < position.minScrollExtent
+        ? position.minScrollExtent
+        : position.maxScrollExtent;
+    return ScrollSpringSimulation(
+      _loose,
+      position.pixels,
+      edge,
+      velocity,
+      tolerance: toleranceFor(position),
+    );
   }
-
-  @override
-  bool get allowImplicitScrolling => true;
 }
