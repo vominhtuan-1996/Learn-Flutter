@@ -36,9 +36,9 @@ void showLoading({BuildContext? context, String? message}) {
   getLoadingCubit(context ?? UtilsHelper.navigatorKey.currentContext!)
       .showLoading(
     message: message,
-    func: () {
-      debugPrint('Loading showing...');
-    },
+    func: () {},
+    // There is no work to wait for here, so this is how long it shows unless it is dismissed.
+    minimum: const Duration(seconds: 4),
   );
 }
 

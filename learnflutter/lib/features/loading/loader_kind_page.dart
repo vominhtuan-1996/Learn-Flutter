@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:learnflutter/features/loading/loading_kind.dart';
+import 'package:learnflutter/features/loading/widgets/loader_paints.dart';
+import 'package:learnflutter/features/loading/widgets/loop_builder.dart';
+
+/// One loader at full size, with a slider if it shows progress.
+class LoaderKindPage extends StatefulWidget {
+  const LoaderKindPage({super.key, required this.kind});
+
+  final LoaderKind kind;
+
+  @override
+  State<LoaderKindPage> createState() => _LoaderKindPageState();
+}
+
+class _LoaderKindPageState extends State<LoaderKindPage> with SingleTickerProviderStateMixin {
+  late final AnimationController _value;
+
+  @override
+  void initState() {
+    super.initState();
+    _value = AnimationController(vsync: this, duration: const Duration(seconds: 5));
+    if (widget.kind.hasProgress) _value.forward();
+  }
+
+  @override
+  void dispose() {
+    _value.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(widget.kind.title)),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360, maxHeight: 360),
+                      child: LoopBuilder(
+                        builder: (_, loop) => Semantics(
+                          label: 'Đang tải',
+                          child: LoaderView(paint: widget.kind.paint, loop: loop, value: _value),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (widget.kind.hasProgress)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: AnimatedBuilder(
+                          animation: _value,
+                          builder: (_, __) => Slider(
+                            value: _value.value,
+                            onChanged: (value) => _value.value = value,
+                          ),
+                        ),
+                      ),
+                      IconButton.filledTonal(
+                        tooltip: 'Chạy lại',
+                        onPressed: () => _value.forward(from: 0),
+                        icon: const Icon(Icons.replay_rounded),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+}

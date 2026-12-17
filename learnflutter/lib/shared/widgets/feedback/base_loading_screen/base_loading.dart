@@ -3,11 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/cubit/base_loading_cubit.dart';
 import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/state/base_loading_state.dart';
-import 'package:learnflutter/core/utils/device_dimension.dart';
 import 'package:learnflutter/core/utils/dialog_utils.dart';
 import 'package:learnflutter/core/utils/extension/extension_context.dart';
-import 'package:learnflutter/app/theme/app_box_decoration.dart';
-import 'package:learnflutter/core/utils/utils_helper.dart';
 import 'package:learnflutter/app/localization/app_local_translate.dart';
 
 /// BaseLoading là một widget bao bọc (wrapper) cung cấp khả năng hiển thị trạng thái đang tải (loading) toàn màn hình.
@@ -65,22 +62,6 @@ class BaseLoadingScreenState extends State<BaseLoading> {
         final String displayMessage =
             state.message ?? AppLocaleTranslate.loadingData.getString(context);
 
-        double widthText = UtilsHelper.getTextWidth(
-            text: displayMessage,
-            textStyle:
-                context.textTheme.bodyLarge!.copyWith(color: Colors.white));
-
-        double heightText = UtilsHelper.getTextHeight(
-          text: state.message ?? "",
-          textStyle:
-              context.textTheme.bodyMedium!.copyWith(color: Colors.white),
-          maxWidthOfWidget: context.mediaQuery.size.width - 60,
-        );
-
-        widthText = widthText > context.mediaQuery.size.width
-            ? context.mediaQuery.size.width - DeviceDimension.padding
-            : widthText;
-
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -95,8 +76,7 @@ class BaseLoadingScreenState extends State<BaseLoading> {
                           onPressed: () {
                             DialogUtils.dismissPopup(context);
                           },
-                          tooltip: MaterialLocalizations.of(context)
-                              .backButtonTooltip,
+                          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                         );
                       },
                     ),
@@ -112,54 +92,12 @@ class BaseLoadingScreenState extends State<BaseLoading> {
               bottomNavigationBar: widget.bottomNavigationBar,
               floatingActionButtonLocation: widget.floatingActionButtonLocation,
             ),
-            Visibility(
-              visible: state.isLoading ?? false,
-              child: Container(
-                color: Colors.grey.withOpacity(0.6),
-                padding: EdgeInsets.symmetric(
-                    horizontal: (context.mediaQuery.size.width -
-                            widthText -
-                            DeviceDimension.padding) /
-                        2),
-                child: Center(
-                    child: Container(
-                  decoration: AppBoxDecoration.boxDecorationBorderRadius(
-                    borderRadiusValue: 8.0,
-                    colorBackground: Colors.white,
-                  ),
-                  height: widthText > context.mediaQuery.size.width
-                      ? heightText + 100
-                      : heightText + 90,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Container(
-                        decoration: AppBoxDecoration.boxDecorationBorderRadius(
-                          borderRadiusValue: 8.0,
-                          colorBackground: Colors.white.withOpacity(0.8),
-                        ),
-                        child: Center(
-                          child: Image.asset(
-                            width: context.mediaQuery.size.width / 2,
-                            height: heightText + 90,
-                            'assets/images/loading_mobimap_rii.gif',
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Center(
-                          child: Text(
-                            state.message ?? "",
-                            style: context.textTheme.bodyLarge!
-                                .copyWith(color: Colors.black54),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                )),
+            Positioned.fill(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: state.isLoading ?? false
+                    ? _LoadingOverlay(message: displayMessage)
+                    : const SizedBox(),
               ),
             ),
           ],
@@ -167,4 +105,45 @@ class BaseLoadingScreenState extends State<BaseLoading> {
       },
     );
   }
+}
+
+/// Blocks the screen and says what is going on.
+class _LoadingOverlay extends StatelessWidget {
+  const _LoadingOverlay({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        children: [
+          const ModalBarrier(dismissible: false, color: Colors.black45),
+          Center(
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 280),
+              margin: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+              decoration: BoxDecoration(
+                // White in both themes: so is the background of the animation.
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24)],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset('assets/images/loading_mobimap_rii.gif', height: 84),
+                  if (message.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    DefaultTextStyle(
+                      style: context.textTheme.bodyLarge!.copyWith(color: Colors.black87),
+                      textAlign: TextAlign.center,
+                      child: Text(message),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
 }
