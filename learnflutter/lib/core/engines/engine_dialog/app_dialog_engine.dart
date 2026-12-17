@@ -26,7 +26,7 @@ import 'package:learnflutter/core/engines/engine_dialog/widgets/exchange_dialog.
 import 'package:learnflutter/core/engines/engine_dialog/widgets/scratch_card_dialog.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/lucky_wheel_dialog.dart';
 import 'package:learnflutter/core/utils/utils_helper.dart';
-import 'package:learnflutter/shared/widgets/highlighted_text.dart';
+import 'package:learnflutter/shared/widgets/display/highlighted_text.dart';
 
 /// AppDialogEngine – Engine trung tâm để hiển thị tất cả loại dialog.
 ///

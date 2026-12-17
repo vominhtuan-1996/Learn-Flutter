@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/components/pagination/pagination_controller.dart';
-import 'package:learnflutter/shared/components/pagination/pagination_layout.dart';
-import 'package:learnflutter/shared/components/pagination/pagination_scaffold.dart';
+import 'package:learnflutter/shared/widgets/lists/pagination/pagination_controller.dart';
+import 'package:learnflutter/shared/widgets/lists/pagination/pagination_layout.dart';
+import 'package:learnflutter/shared/widgets/lists/pagination/pagination_scaffold.dart';
 
 enum PaginationAnimationType {
   animated,

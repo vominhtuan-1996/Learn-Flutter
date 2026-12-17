@@ -7,7 +7,7 @@ import 'package:learnflutter/features/material/component/material_banner/banner_
 import 'package:learnflutter/features/material/component/material_banner/material_banner_overlay.dart';
 import 'package:learnflutter/features/material/material_screen.dart';
 import 'package:learnflutter/features/material/material_screen_detail.dart';
-import 'package:learnflutter/shared/widgets/lib/src/utils/utils.dart';
+import 'package:learnflutter/shared/utils/ui_extensions.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 class MaterialSnackbarScreen extends StatefulWidget {

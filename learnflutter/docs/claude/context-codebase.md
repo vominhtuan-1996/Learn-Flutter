@@ -128,11 +128,17 @@ lib/
 │
 ├── shared/                            [SHARED ACROSS FEATURES]
 │   ├── widgets/
-│   │   ├── base_loading_screen/       [LOADING OVERLAY - BaseLoadingCubit]
-│   │   ├── search_bar/                [SEARCH WIDGET - SearchBarCubit]
-│   │   ├── routes/                    [ROUTING CONFIG]
-│   │   └── [OTHER SHARED WIDGETS]
-│   └── ...
+│   │   ├── buttons/                   [AppButton, swipe, hold-to-confirm]
+│   │   ├── inputs/                    [TEXT FIELDS, OTP, search_bar/, calendar/, multi_select/]
+│   │   ├── display/                   [TEXT, AVATAR, BADGE, CHIP, CARD STACK, TREE]
+│   │   ├── feedback/                  [DIALOG, SNACKBAR, bottom_sheet/, shimmer/, base_loading_screen/]
+│   │   ├── navigation/                [TABS, sliver_appbar/, story_router/, transformer_page/]
+│   │   ├── lists/                     [PAGINATION, LOAD MORE, smart_refresh/]
+│   │   ├── gestures/                  [TAP, ZOOM, DRAG, tap_builder/]
+│   │   ├── media/                     [IMAGE VIEWER, 3D VIEWERS, GOOGLE MAP]
+│   │   └── routes/                    [ROUTING CONFIG]
+│   ├── models/
+│   └── utils/
 │
 └── l10n/                              [LOCALIZATION]
     ├── app_localizations.dart         [BASE CLASS]
@@ -156,8 +162,8 @@ lib/
 
 ### Global Cubits
 - **SettingCubit** → Theme, language switching (`features/setting/`)
-- **BaseLoadingCubit** → App-wide loading overlay (`shared/widgets/base_loading_screen/`)
-- **SearchBarCubit** → Global search state (`shared/widgets/search_bar/`)
+- **BaseLoadingCubit** → App-wide loading overlay (`shared/widgets/feedback/base_loading_screen/`)
+- **SearchBarCubit** → Global search state (`shared/widgets/inputs/search_bar/`)
 
 ### Feature Cubits
 - **LoginCubit** → Authentication flow (`features/auth/`)

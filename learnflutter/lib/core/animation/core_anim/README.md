@@ -67,7 +67,7 @@ builder: (t, child) => CompositeEffect([
 
 ### 2. Quản lý Ticker
 - **BẮT BUỘC**: Luôn sử dụng `AnimatedRepaint` để bọc animation. Widget này đã xử lý việc `remove()` listener trong `dispose()` để tránh rò rỉ bộ nhớ.
-- Chỉ gọi `CoreTicker().start(vsync)` một lần duy nhất tại root widget hoặc màn hình chính.
+- `CoreTicker` tự chạy khi có listener đầu tiên và tự dừng khi hết listener, không cần gọi `start`.
 
 ### 3. Tối ưu hóa hiệu năng
 - Luôn đặt `RepaintBoundary` (đã có sẵn trong `AnimatedRepaint`) ở vị trí chiến lược để tách lớp vẽ.

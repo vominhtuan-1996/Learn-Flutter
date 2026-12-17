@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
-import 'package:learnflutter/shared/widgets/refresh_control.dart/refresh_drop_control.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/lists/refresh_drop_control.dart';
 
 class DropRefreshScreen extends StatelessWidget {
   Future<void> _handleRefresh() async {

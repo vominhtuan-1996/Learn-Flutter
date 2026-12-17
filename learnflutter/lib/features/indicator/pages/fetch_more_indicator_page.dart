@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 import 'package:learnflutter/features/indicator/widgets/fetch_more_indicator.dart';
 import 'package:learnflutter/features/indicator/widgets/example_list.dart';
 

@@ -29,103 +29,42 @@ import 'package:flutter/material.dart';
 
 class IconAnimationWidget extends StatefulWidget {
   const IconAnimationWidget({super.key, this.isRotate = false, this.icon = Icons.favorite_sharp});
+
+  /// true: swings left and right. false: heartbeat.
   final bool isRotate;
   final IconData icon;
+
   @override
   State<IconAnimationWidget> createState() => IconAnimationWidgetState();
 }
 
 class IconAnimationWidgetState extends State<IconAnimationWidget>
     with SingleTickerProviderStateMixin {
-  bool isFav = false;
-  late AnimationController _animationController;
-  late Animation<Color?> _colorAnimation;
-  late Animation<double> _sizeAnimation;
+  static const double _size = 48;
 
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(vsync: this, duration: const Duration(seconds: 1));
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  )..repeat(reverse: true);
 
-    if (widget.isRotate) {
-      _animationController.repeat(reverse: true);
-      _animationController.duration = const Duration(milliseconds: 600);
-    }
-
-    _colorAnimation =
-        ColorTween(begin: Colors.grey[400], end: Colors.red).animate(_animationController);
-
-    if (widget.isRotate) {
-      _sizeAnimation = Tween<double>(begin: -0.05, end: 0.05).animate(
-        CurvedAnimation(
-          parent: _animationController,
-          curve: Curves.decelerate,
-        ),
-      );
-    } else {
-      _sizeAnimation = TweenSequence(
-        <TweenSequenceItem<double>>[
-          TweenSequenceItem<double>(
-            tween: Tween(begin: 30, end: 50),
-            weight: 50,
-          ),
-          TweenSequenceItem<double>(
-            tween: Tween(begin: 50, end: 30),
-            weight: 50,
-          )
-        ],
-      ).animate(_animationController);
-    }
-
-    _animationController.addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        setState(() {
-          isFav = true;
-        });
-      } else if (status == AnimationStatus.dismissed) {
-        setState(() {
-          isFav = false;
-        });
-      }
-    });
-  }
+  late final Animation<double> _curve =
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
 
   @override
   void dispose() {
-    _animationController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return widget.isRotate
-        ? Container(
-            alignment: Alignment.topCenter,
-            child: RotationTransition(
-              turns: _sizeAnimation,
-              child: IconButton(
-                icon: const Icon(
-                  Icons.notifications_on_rounded,
-                  size: 60,
-                  color: Colors.red,
-                ),
-                onPressed: () {},
-              ),
-            ))
-        : AnimatedBuilder(
-            animation: _animationController,
-            builder: (context, child) {
-              return IconButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () {
-                    isFav ? _animationController.reverse() : _animationController.forward();
-                  },
-                  icon: Icon(
-                    widget.icon,
-                    color: _colorAnimation.value,
-                    size: _sizeAnimation.value,
-                  ));
-            },
-          );
+    final icon = Icon(widget.icon, size: _size, color: Colors.red);
+    return Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: widget.isRotate
+          ? RotationTransition(turns: Tween(begin: -0.05, end: 0.05).animate(_curve), child: icon)
+          : ScaleTransition(scale: Tween(begin: 0.7, end: 1.0).animate(_curve), child: icon),
+    );
   }
 }

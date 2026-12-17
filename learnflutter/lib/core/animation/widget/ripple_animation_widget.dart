@@ -25,41 +25,23 @@ import 'package:flutter/material.dart';
  */
 
 class RippleAnimationWidget extends StatefulWidget {
-  const RippleAnimationWidget({super.key});
+  const RippleAnimationWidget({super.key, this.size = 160, this.color = Colors.red});
+
+  final double size;
+  final Color color;
+
   @override
   State<RippleAnimationWidget> createState() => RippleAnimationWidgetState();
 }
 
 class RippleAnimationWidgetState extends State<RippleAnimationWidget>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Color?> _colorAnimation;
-  late Animation<double> _sizeAnimation;
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      lowerBound: 0.5,
-      duration: const Duration(milliseconds: 1500),
-    );
-    // ..repeat();
+  static const int _waveCount = 3;
 
-    _colorAnimation = ColorTween(begin: Colors.grey[400], end: Colors.red).animate(_controller);
-
-    _sizeAnimation = TweenSequence(
-      <TweenSequenceItem<double>>[
-        TweenSequenceItem<double>(
-          tween: Tween(begin: 50, end: 30),
-          weight: 50,
-        ),
-        TweenSequenceItem<double>(
-          tween: Tween(begin: 30, end: 50),
-          weight: 50,
-        )
-      ],
-    ).animate(_controller);
-  }
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  )..repeat();
 
   @override
   void dispose() {
@@ -70,34 +52,28 @@ class RippleAnimationWidgetState extends State<RippleAnimationWidget>
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: CurvedAnimation(parent: _controller, curve: const Cubic(0.4, 0.0, 0.2, 1.0)),
-        builder: (context, child) {
-          return Stack(
+      child: SizedBox.square(
+        dimension: widget.size,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) => Stack(
             alignment: Alignment.center,
-            children: <Widget>[
-              _buildContainer(50 * _controller.value),
-              _buildContainer(100 * _controller.value),
-              _buildContainer(150 * _controller.value),
-              _buildContainer(200 * _controller.value),
-              _buildContainer(250 * _controller.value),
-            ],
-          );
-        },
+            children: [for (var i = 0; i < _waveCount; i++) _buildWave(i / _waveCount)],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildContainer(double radius) {
-    return ClipOval(
-      child: Container(
-        width: radius,
-        height: radius / 2,
-        color: _colorAnimation.value?.withOpacity(1 - _controller.value),
-        // decoration: BoxDecoration(
-        //   shape: BoxShape.circle,
-        //   color: _colorAnimation.value?.withOpacity(1 - _controller.value),
-        // ),
+  /// One circle growing from the center and fading out, [phase] cycles ahead.
+  Widget _buildWave(double phase) {
+    final progress = (_controller.value + phase) % 1;
+    return Container(
+      width: widget.size * progress,
+      height: widget.size * progress,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: widget.color.withValues(alpha: 0.5 * (1 - progress)),
       ),
     );
   }

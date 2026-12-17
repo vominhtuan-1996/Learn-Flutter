@@ -11,12 +11,7 @@ class TimelineEffect extends AnimEffect {
 
   @override
   Widget build(double t, Widget child) {
-    // Lấy giá trị từ step cuối cùng có t nằm trong range
-    double value = steps.isEmpty ? t : steps.first.from;
-    for (final step in steps) {
-      value = step.transform(t);
-    }
-    return builder(value, child);
+    return builder(steps.isEmpty ? t : TimelineTrack(steps).value(t), child);
   }
 }
 

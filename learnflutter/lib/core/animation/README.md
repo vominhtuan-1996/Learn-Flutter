@@ -9,9 +9,7 @@ Module này cung cấp các Widget và Helper hỗ trợ tạo hiệu ứng chuy
 - `lib/core/animation/core_anim/`: Các animation primitive dùng chung.
 - `lib/core/animation/sliver_animation/`: Animation cho sliver / scroll-driven effects.
 - `lib/core/animation/performance/`: Tiện ích đo và tối ưu hiệu năng animation.
-- `lib/core/animation/hero_animation/`: Hero transition demo + helper.
-  - `hero_animation_screen.dart`: Màn hình demo Hero transition (Page1 → Page2 với `CustomRectTween`).
-  - `hero_utils/hero_animation_utils.dart`: `CustomRectTween` cong (arc) cho hiệu ứng Hero mềm mại hơn `RectTween` mặc định.
+- `lib/core/animation/hero_animation/hero_animation_screen.dart`: Demo Hero transition (`HeroGalleryScreen`), mỗi card giải thích một kỹ thuật.
 
 ## Các Widget Animation tiêu biểu
 
@@ -31,15 +29,22 @@ Hiệu ứng vòng tròn lan tỏa thường dùng cho các nút bấm quan tr�
 Hỗ trợ hiển thị danh sách với hiệu ứng trượt vào từng phần tử (Slide-in) cực kỳ chuyên nghiệp.
 
 ### 4. Hero Animation (`hero_animation/`)
-Demo Hero transition giữa 2 màn hình với `CustomRectTween` — Tween đi theo cung tròn (arc) thay vì đường thẳng, tạo cảm giác "bay" mượt hơn `RectTween` mặc định của Flutter.
+Card bay sang màn chi tiết. Bốn điểm chính: cùng `tag`, đường bay cung tròn, bo góc đổi dần trong lúc bay, nội dung chữ vào sau.
 
 ```dart
 Hero(
-  tag: 'avatar',
-  createRectTween: (begin, end) => CustomRectTween(begin: begin, end: end),
+  tag: 'photo-42',
+  createRectTween: (begin, end) => MaterialRectCenterArcTween(begin: begin, end: end),
+  flightShuttleBuilder: ..., // nội suy bo góc theo animation
   child: ...,
 )
 ```
+Nâng cao (`hero_advanced_screen.dart`): chữ cùng bay (`TextStyle.lerp`), kéo để đóng (`opaque: false`), vuốt ảnh rồi bay về đúng thumbnail (`HeroMode`), mở card thành trang (container transform).
+
+Táo bạo (`hero_bold_screen.dart`): vỡ mảnh rồi ghép lại (`CustomPainter`), lật thẻ 3D (`Matrix4`), xòe bộ bài lệch nhịp (`RectTween` + `Interval`), giọt thạch biến hình (`CustomClipper`).
+
+Siêu thực (`hero_surreal_screen.dart`, `warp_route.dart`, `warp_painters.dart`): màn cũ bị hố đen hút, cháy, gợn sóng, cuộn như giấy, kéo giãn thành siêu không gian (fragment shader trong `shaders/`) hoặc vỡ kính, tan thành bụi, chui ra kiểu thần đèn (lưới tam giác `drawVertices`).
+
 Xem demo tại `Routes.heroAnimationScreen`.
 
 ## Các quy tắc quan trọng (Maintenance Rules)

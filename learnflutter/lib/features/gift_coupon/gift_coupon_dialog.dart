@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:learnflutter/core/engines/engine_dialog/engine_dialog.dart';
 import 'package:learnflutter/core/utils/utils_helper.dart';
 import 'package:learnflutter/features/gift_coupon/repos/gift_coupon_repository.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/cubit/base_loading_cubit.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/cubit/base_loading_cubit.dart';
 
 /// Tập hợp các flow dialog đặc thù cho **Gift Coupon**.
 ///

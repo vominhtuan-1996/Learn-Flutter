@@ -36,7 +36,7 @@ class _TransitionsHomePageState extends State<TransitionsHomePage> {
         children: [
           _Section(
             title: 'IconAnimationWidget',
-            description: 'Heartbeat + rotate. Truyền `isRotate` và `icon` để tuỳ biến.',
+            description: 'Heartbeat + lắc. Truyền `isRotate` và `icon` để tuỳ biến.',
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -62,6 +62,7 @@ class _TransitionsHomePageState extends State<TransitionsHomePage> {
                     height: 60,
                     width: 60,
                     child: IconAnimationWidget(
+                      isRotate: true,
                       icon: Icons.notifications_active,
                     ),
                   ),
@@ -81,7 +82,7 @@ class _TransitionsHomePageState extends State<TransitionsHomePage> {
 
           _Section(
             title: 'ReloadButtonWidget',
-            description: 'Nút reload có hiệu ứng xoay khi tap.',
+            description: 'Tap để xoay, tap lần nữa để dừng.',
             child: Center(child: ReloadButtonWidget()),
           ),
 
@@ -155,11 +156,11 @@ class _TransitionsHomePageState extends State<TransitionsHomePage> {
           _Section(
             title: 'Hero Animation',
             description:
-                'Hero transition với `CustomRectTween` (cung arc) — tap để mở demo.',
+                'Card bay sang màn chi tiết theo cung, bo góc đổi dần — tap để mở demo.',
             child: GestureDetector(
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const Page1()),
+                  MaterialPageRoute(builder: (_) => const HeroGalleryScreen()),
                 );
               },
               child: Container(
@@ -173,7 +174,7 @@ class _TransitionsHomePageState extends State<TransitionsHomePage> {
                   children: [
                     Icon(Icons.flight_takeoff),
                     SizedBox(width: 12),
-                    Text('Open Hero demo (Page1 → Page2)'),
+                    Flexible(child: Text('Open Hero demo')),
                   ],
                 ),
               ),

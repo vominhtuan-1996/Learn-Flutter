@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:learnflutter/app/localization/app_local_translate.dart';
 import 'package:learnflutter/features/auth/cubit/login_cubit.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
-import 'package:learnflutter/shared/widgets/keyboard_textfield/keyboard_textfield.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/inputs/keyboard_textfield/keyboard_textfield.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

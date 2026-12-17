@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:learnflutter/app/localization/app_local_translate.dart';
 import 'package:learnflutter/app/theme/habit_builder_theme.dart';
 import 'package:learnflutter/features/auth/cubit/login_cubit.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 import 'package:learnflutter/shared/widgets/routes/route.dart';
 
 class LoginV1Screen extends StatefulWidget {

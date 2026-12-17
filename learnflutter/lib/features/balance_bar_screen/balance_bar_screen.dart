@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:learnflutter/shared/widgets/balance_bar/balance_bar.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/base_loading.dart';
+import 'package:learnflutter/shared/widgets/display/balance_bar.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 import 'package:learnflutter/main_balance.dart';
-import 'package:learnflutter/shared/widgets/lib/tab_controler/tab_container.dart';
+import 'package:learnflutter/shared/widgets/navigation/tab_container.dart';
 import 'package:learnflutter/core/utils/extension/extension_context.dart';
 import 'package:learnflutter/core/utils/extension/extension_string.dart';
 

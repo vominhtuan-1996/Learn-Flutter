@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:learnflutter/core/engines/engine_dialog/widgets/dialog_feedback.dart';
 import 'package:learnflutter/core/utils/vn_format.dart';
-import 'package:learnflutter/shared/widgets/app_avatar.dart';
+import 'package:learnflutter/shared/widgets/display/app_avatar.dart';
 
 class AppRecipient {
   const AppRecipient({

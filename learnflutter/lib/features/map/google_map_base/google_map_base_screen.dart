@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:learnflutter/shared/widgets/google_map/app_google_map.dart';
+import 'package:learnflutter/shared/widgets/media/app_google_map.dart';
 
 /// [GoogleMapBaseScreen] là màn hình mẫu sử dụng module [AppGoogleMap].
 /// Nó minh họa cách triển khai một màn hình bản đồ đầy đủ tính năng chỉ với việc gọi widget dùng chung.

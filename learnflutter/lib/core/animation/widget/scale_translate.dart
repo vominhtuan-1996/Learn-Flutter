@@ -22,37 +22,47 @@ import 'package:learnflutter/core/utils/device_dimension.dart';
  * ============================================================================
  */
 
-class ScaleTranslateBuilder extends StatefulWidget {
-  const ScaleTranslateBuilder(
-      {super.key, required this.index, required this.pageController, required this.child});
+class ScaleTranslateBuilder extends StatelessWidget {
+  const ScaleTranslateBuilder({
+    super.key,
+    required this.index,
+    required this.pageController,
+    required this.child,
+  });
+
+  static const double _minScale = 0.8;
+
   final int index;
   final PageController pageController;
   final Widget child;
-  @override
-  State<ScaleTranslateBuilder> createState() => _ScaleTranslateBuilderState();
-}
 
-class _ScaleTranslateBuilderState extends State<ScaleTranslateBuilder> {
+  /// Distance from the centered page: 0 = centered, -1/1 = one page away.
+  double get _offset {
+    final ready = pageController.hasClients && pageController.position.haveDimensions;
+    final page = ready ? pageController.page! : pageController.initialPage.toDouble();
+    return (page - index).clamp(-1.0, 1.0);
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: widget.pageController,
+      animation: pageController,
       builder: (context, child) {
-        double value = 1.0;
-        if (widget.pageController.position.haveDimensions) {
-          value = widget.pageController.page! - widget.index;
-          value = (1 - (value.abs())).clamp(0.0, 1.0);
-        }
-        return Container(
+        final offset = _offset;
+        final scale = 1 - (1 - _minScale) * offset.abs();
+        return Padding(
           padding: EdgeInsets.all(DeviceDimension.padding / 2),
           child: Transform(
+            alignment: Alignment.center,
             transform: Matrix4.identity()
-              ..scale(value)
-              ..rotateY(value * 0.2),
-            child: widget.child,
+              ..setEntry(3, 2, 0.001)
+              ..rotateY(offset * 0.2)
+              ..scale(scale),
+            child: child,
           ),
         );
       },
+      child: child,
     );
   }
 }

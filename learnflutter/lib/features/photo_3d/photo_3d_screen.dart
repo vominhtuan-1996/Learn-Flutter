@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:learnflutter/shared/widgets/photo_3d_viewer.dart';
+import 'package:learnflutter/shared/widgets/media/photo_3d_viewer.dart';
 
 /// [Photo3DScreen] là màn hình chức năng cho phép người dùng trải nghiệm hiệu ứng 3D
 /// trên chính những bức ảnh cá nhân từ album điện thoại. Màn hình sử dụng [ImagePicker]

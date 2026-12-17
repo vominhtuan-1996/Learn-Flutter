@@ -51,7 +51,7 @@ lib/
 │   ├── storage/                # Hive + SQLite demos
 │   └── engines/                # Platform engines (GoogleMaps, BottomSheet)
 ├── features/                   # 70+ feature modules, each: cubit/ state/ screens/
-├── shared/widgets/             # Reusable UI, routing
+├── shared/widgets/             # Reusable UI by group: buttons, inputs, display, feedback, navigation, lists, gestures, media + routes
 └── l10n/                       # vi + en localizations
 ```
 

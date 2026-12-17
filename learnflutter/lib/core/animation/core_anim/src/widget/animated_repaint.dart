@@ -20,13 +20,10 @@ class AnimatedRepaint extends StatefulWidget {
   State<AnimatedRepaint> createState() => _AnimatedRepaintState();
 }
 
-class _AnimatedRepaintState extends State<AnimatedRepaint>
-    with SingleTickerProviderStateMixin {
+class _AnimatedRepaintState extends State<AnimatedRepaint> {
   @override
   void initState() {
     super.initState();
-    // Đảm bảo CoreTicker đã được start
-    CoreTicker().start(this);
     // Đăng ký listener với key = hashCode của widget instance này
     CoreTicker().add(this, _onTick);
   }

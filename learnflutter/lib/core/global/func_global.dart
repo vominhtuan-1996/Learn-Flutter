@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:learnflutter/shared/widgets/base_loading_screen/cubit/base_loading_cubit.dart';
-import 'package:learnflutter/shared/widgets/bottom_sheet/cubit/bottom_sheet_cubit.dart';
+import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/cubit/base_loading_cubit.dart';
+import 'package:learnflutter/shared/widgets/feedback/bottom_sheet/cubit/bottom_sheet_cubit.dart';
 import 'package:learnflutter/features/setting/cubit/setting_cubit.dart';
 import 'package:learnflutter/core/utils/utils_helper.dart';
 import 'package:path_provider/path_provider.dart';

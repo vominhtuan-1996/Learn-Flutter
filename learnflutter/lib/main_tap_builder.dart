@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:learnflutter/core/utils/device_dimension.dart';
-import 'package:learnflutter/shared/widgets/lib/tap_builder/src/animated_tap_builder.dart';
+import 'package:learnflutter/shared/widgets/gestures/tap_builder/src/animated_tap_builder.dart';
 
-import 'package:learnflutter/shared/widgets/lib/tap_builder/src/tap_builder.dart';
+import 'package:learnflutter/shared/widgets/gestures/tap_builder/src/tap_builder.dart';
 
-import 'package:learnflutter/shared/widgets/lib/tap_builder/src/tap_state.dart';
+import 'package:learnflutter/shared/widgets/gestures/tap_builder/src/tap_state.dart';
 
 void main() {
   runApp(const MyApp());
