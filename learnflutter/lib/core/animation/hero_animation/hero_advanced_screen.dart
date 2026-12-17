@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:learnflutter/core/animation/hero_animation/hero_bold_screen.dart';
 import 'package:learnflutter/core/animation/hero_animation/hero_shared.dart';
 
 /// Advanced Hero techniques, one section each. Every demo starts from its own section.
@@ -63,6 +64,16 @@ class _HeroAdvancedScreenState extends State<HeroAdvancedScreen> {
                     ),
                   );
                 },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: FilledButton.icon(
+                icon: const Icon(Icons.rocket_launch_rounded),
+                label: const Text('Xem hiệu ứng táo bạo'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const HeroBoldScreen()),
+                ),
               ),
             ),
           ],

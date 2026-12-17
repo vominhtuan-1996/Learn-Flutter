@@ -41,6 +41,8 @@ Hero(
 ```
 Nâng cao (`hero_advanced_screen.dart`): chữ cùng bay (`TextStyle.lerp`), kéo để đóng (`opaque: false`), vuốt ảnh rồi bay về đúng thumbnail (`HeroMode`), mở card thành trang (container transform).
 
+Táo bạo (`hero_bold_screen.dart`): vỡ mảnh rồi ghép lại (`CustomPainter`), lật thẻ 3D (`Matrix4`), xòe bộ bài lệch nhịp (`RectTween` + `Interval`), giọt thạch biến hình (`CustomClipper`).
+
 Xem demo tại `Routes.heroAnimationScreen`.
 
 ## Các quy tắc quan trọng (Maintenance Rules)
