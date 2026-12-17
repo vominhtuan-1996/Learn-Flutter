@@ -3,7 +3,22 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:learnflutter/core/animation/hero_animation/hero_shared.dart';
+import 'package:learnflutter/core/animation/hero_animation/warp_painters.dart';
 import 'package:learnflutter/core/animation/hero_animation/warp_route.dart';
+
+enum _Shader {
+  blackHole('shaders/black_hole.frag'),
+  burn('shaders/burn.frag'),
+  water('shaders/water_ripple.frag'),
+  pageCurl('shaders/page_curl.frag'),
+  hyperspace('shaders/hyperspace.frag');
+
+  const _Shader(this.asset);
+
+  final String asset;
+}
+
+typedef _PainterFactory = WarpPainter Function(ui.Image screen, Offset center, double progress);
 
 /// Transitions where the whole screen takes part, while the Hero flies above the effect.
 class HeroSurrealScreen extends StatefulWidget {
@@ -17,21 +32,21 @@ class _HeroSurrealScreenState extends State<HeroSurrealScreen> {
   static const int _milliseconds = 1400;
 
   final _screenKey = GlobalKey();
-  final _programs = <WarpEffect, ui.FragmentProgram>{};
+  final _programs = <_Shader, ui.FragmentProgram>{};
   bool _slowMotion = false;
 
   @override
   void initState() {
     super.initState();
-    WarpEffect.values.forEach(_load);
+    _Shader.values.forEach(_load);
   }
 
-  Future<void> _load(WarpEffect effect) async {
+  Future<void> _load(_Shader shader) async {
     try {
-      _programs[effect] = await ui.FragmentProgram.fromAsset(effect.asset);
+      _programs[shader] = await ui.FragmentProgram.fromAsset(shader.asset);
     } catch (error) {
-      // _openWarp falls back to a plain fade.
-      debugPrint('Could not load ${effect.asset}: $error');
+      // _openShader falls back to a plain fade.
+      debugPrint('Could not load ${shader.asset}: $error');
     }
   }
 
@@ -47,22 +62,42 @@ class _HeroSurrealScreenState extends State<HeroSurrealScreen> {
     return box.localToGlobal(Offset.zero, ancestor: _screen) & box.size;
   }
 
-  void _openWarp(
+  void _openShader(
     BuildContext source,
-    WarpEffect effect,
+    _Shader shader,
     Widget page, {
     Offset Function(BuildContext context)? destination,
   }) {
-    final program = _programs[effect];
+    final program = _programs[shader];
     if (program == null) {
       Navigator.of(context).push(heroRoute(context, builder: (_) => page));
       return;
     }
+    _openWarp(
+      source,
+      page,
+      (screen, center, progress) => ShaderWarpPainter(
+        program: program,
+        screen: screen,
+        center: center,
+        progress: progress,
+      ),
+      destination: destination,
+    );
+  }
+
+  void _openWarp(
+    BuildContext source,
+    Widget page,
+    _PainterFactory painterFor, {
+    Offset Function(BuildContext context)? destination,
+  }) {
     final origin = _rectOf(source).center;
+    final screen = _screen.toImageSync(pixelRatio: MediaQuery.devicePixelRatioOf(context));
     Navigator.of(context).push(WarpRoute(
       builder: (_) => page,
-      program: program,
-      screen: _screen.toImageSync(pixelRatio: MediaQuery.devicePixelRatioOf(context)),
+      painterFor: (center, progress) => painterFor(screen, center, progress),
+      screen: screen,
       screenSize: _screen.size,
       duration: _duration,
       // With a destination the effect follows the Hero.
@@ -97,9 +132,9 @@ class _HeroSurrealScreenState extends State<HeroSurrealScreen> {
                     'đen là Hero, còn vùng xoắn là fragment shader bám theo tâm của nó.',
                 child: Center(
                   child: _Trigger(
-                    onTap: (source) => _openWarp(
+                    onTap: (source) => _openShader(
                       source,
-                      WarpEffect.blackHole,
+                      _Shader.blackHole,
                       const _BlackHoleDetail(),
                       destination: _BlackHoleDetail.centerOf,
                     ),
@@ -112,7 +147,16 @@ class _HeroSurrealScreenState extends State<HeroSurrealScreen> {
                 description: 'Lửa bén từ chỗ bạn chạm và đốt thủng màn cũ. Riêng tấm ảnh không '
                     'cháy vì nó là Hero, bay phía trên đám lửa.',
                 child: _Trigger(
-                  onTap: (source) => _openWarp(source, WarpEffect.burn, const _BurnDetail()),
+                  onTap: (source) => _openShader(
+                      source,
+                      _Shader.burn,
+                      const _PhotoDetail(
+                        look: _Photo.fire,
+                        title: 'Thứ còn lại sau lửa',
+                        description:
+                            'Noise quyết định chỗ nào cháy trước nên mép cháy lởm chởm như thật. Đóng màn '
+                            'này, thời gian chạy ngược và tờ giấy lành lại.',
+                      )),
                   child: const SizedBox(
                     height: 150,
                     width: double.infinity,
@@ -125,7 +169,16 @@ class _HeroSurrealScreenState extends State<HeroSurrealScreen> {
                 description: 'Giọt nước rơi xuống, sóng lan ra bẻ cong chữ và tách màu ánh sáng. '
                     'Sóng đi tới đâu, màn mới hiện ra tới đó.',
                 child: _Trigger(
-                  onTap: (source) => _openWarp(source, WarpEffect.water, const _WaterDetail()),
+                  onTap: (source) => _openShader(
+                      source,
+                      _Shader.water,
+                      const _PhotoDetail(
+                        look: _Photo.water,
+                        title: 'Dưới mặt nước',
+                        description:
+                            'Ba kênh đỏ, lục, lam bị bẻ lệch khác nhau nên mép sóng có viền màu, giống '
+                            'ánh sáng đi qua nước.',
+                      )),
                   child: const SizedBox(
                     height: 150,
                     width: double.infinity,
@@ -148,6 +201,96 @@ class _HeroSurrealScreenState extends State<HeroSurrealScreen> {
                         radius: heroCardRadius,
                       ),
                     ),
+                  ),
+                ),
+              ),
+              HeroSection(
+                title: '5. Kính vỡ',
+                description:
+                    'Cú chạm làm màn hình nứt như mạng nhện, rồi 112 mảnh kính xoay 3D và rơi xuống. Mỗi mảnh vẫn in đúng phần giao diện cũ.',
+                child: _Trigger(
+                  onTap: (source) => _openWarp(
+                    source,
+                    const _PhotoDetail(
+                      look: _Photo.glass,
+                      title: 'Sau lớp kính',
+                      description:
+                          'Mỗi mảnh là hai tam giác dán ảnh màn cũ, tự tính phép xoay và phối cảnh. Trọng lực là quãng rơi tăng theo bình phương thời gian.',
+                    ),
+                    (screen, center, progress) =>
+                        GlassWarpPainter(screen: screen, center: center, progress: progress),
+                  ),
+                  child: const SizedBox(
+                    height: 150,
+                    width: double.infinity,
+                    child: _Photo(_Photo.glass),
+                  ),
+                ),
+              ),
+              HeroSection(
+                title: '6. Tan thành bụi',
+                description:
+                    'Màn hình rã thành hàng nghìn hạt bụi và bị gió cuốn đi, bắt đầu từ chỗ bạn chạm.',
+                child: _Trigger(
+                  onTap: (source) => _openWarp(
+                    source,
+                    const _PhotoDetail(
+                      look: _Photo.dust,
+                      title: 'Bụi đã lắng',
+                      description:
+                          'Mọi hạt được gom vào một lần gọi drawVertices. Nhờ vậy vẽ 7000 hạt vẫn rẻ hơn nhiều so với 7000 widget.',
+                    ),
+                    (screen, center, progress) =>
+                        DustWarpPainter(screen: screen, center: center, progress: progress),
+                  ),
+                  child: const SizedBox(
+                    height: 150,
+                    width: double.infinity,
+                    child: _Photo(_Photo.dust),
+                  ),
+                ),
+              ),
+              HeroSection(
+                title: '7. Lật trang giấy',
+                description:
+                    'Màn cũ cuộn lên như một tờ giấy thật, thấy cả mặt sau in mờ và bóng đổ.',
+                child: _Trigger(
+                  onTap: (source) => _openShader(
+                    source,
+                    _Shader.pageCurl,
+                    const _PhotoDetail(
+                      look: _Photo.paper,
+                      title: 'Trang kế tiếp',
+                      description:
+                          'Shader coi nếp gấp là một hình trụ lăn qua màn hình. Mỗi điểm ảnh được duỗi ngược từ mặt trụ về tờ giấy phẳng để lấy màu.',
+                    ),
+                  ),
+                  child: const SizedBox(
+                    height: 150,
+                    width: double.infinity,
+                    child: _Photo(_Photo.paper),
+                  ),
+                ),
+              ),
+              HeroSection(
+                title: '8. Nhảy siêu không gian',
+                description:
+                    'Giao diện bị kéo giãn thành vệt sáng, bay qua đường hầm sao rồi đáp xuống màn mới.',
+                child: _Trigger(
+                  onTap: (source) => _openShader(
+                    source,
+                    _Shader.hyperspace,
+                    const _PhotoDetail(
+                      look: _Photo.space,
+                      title: 'Đã tới nơi',
+                      description:
+                          'Mỗi điểm ảnh lấy trung bình 20 mẫu dọc theo hướng bay, tạo ra vệt nhòe tốc độ. Các vì sao được sinh từ số ngẫu nhiên theo góc.',
+                    ),
+                  ),
+                  child: const SizedBox(
+                    height: 150,
+                    width: double.infinity,
+                    child: _Photo(_Photo.space),
                   ),
                 ),
               ),
@@ -230,6 +373,10 @@ class _Photo extends StatelessWidget {
     [Color(0xFFFBBF24), Color(0xFFDC2626)],
   );
   static const water = (Icons.water_drop_rounded, [Color(0xFF67E8F9), Color(0xFF2563EB)]);
+  static const glass = (Icons.broken_image_rounded, [Color(0xFF94A3B8), Color(0xFF334155)]);
+  static const dust = (Icons.blur_on_rounded, [Color(0xFFFCD34D), Color(0xFF92400E)]);
+  static const paper = (Icons.auto_stories_rounded, [Color(0xFFFDA4AF), Color(0xFF9F1239)]);
+  static const space = (Icons.rocket_launch_rounded, [Color(0xFF818CF8), Color(0xFF1E1B4B)]);
 
   final (IconData, List<Color>) look;
 
@@ -244,27 +391,18 @@ class _Photo extends StatelessWidget {
   }
 }
 
-class _BurnDetail extends StatelessWidget {
-  const _BurnDetail();
+class _PhotoDetail extends StatelessWidget {
+  const _PhotoDetail({required this.look, required this.title, required this.description});
+
+  final (IconData, List<Color>) look;
+  final String title;
+  final String description;
 
   @override
-  Widget build(BuildContext context) => const HeroDetailPage(
-        title: 'Thứ còn lại sau lửa',
-        description: 'Noise quyết định chỗ nào cháy trước nên mép cháy lởm chởm như thật. Đóng màn '
-            'này, thời gian chạy ngược và tờ giấy lành lại.',
-        child: SizedBox(height: 280, child: _Photo(_Photo.fire)),
-      );
-}
-
-class _WaterDetail extends StatelessWidget {
-  const _WaterDetail();
-
-  @override
-  Widget build(BuildContext context) => const HeroDetailPage(
-        title: 'Dưới mặt nước',
-        description: 'Ba kênh đỏ, lục, lam bị bẻ lệch khác nhau nên mép sóng có viền màu, giống '
-            'ánh sáng đi qua nước.',
-        child: SizedBox(height: 280, child: _Photo(_Photo.water)),
+  Widget build(BuildContext context) => HeroDetailPage(
+        title: title,
+        description: description,
+        child: SizedBox(height: 280, child: _Photo(look)),
       );
 }
 

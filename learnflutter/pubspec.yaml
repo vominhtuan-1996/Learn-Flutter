@@ -208,6 +208,8 @@ flutter:
     - shaders/black_hole.frag
     - shaders/burn.frag
     - shaders/water_ripple.frag
+    - shaders/page_curl.frag
+    - shaders/hyperspace.frag
 
   assets:
     - assets/images/

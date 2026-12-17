@@ -3,24 +3,14 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:learnflutter/core/animation/hero_animation/warp_painters.dart';
 
-/// Full-screen effects drawn by a fragment shader over a picture of the old screen.
-enum WarpEffect {
-  blackHole('shaders/black_hole.frag'),
-  burn('shaders/burn.frag'),
-  water('shaders/water_ripple.frag');
-
-  const WarpEffect(this.asset);
-
-  final String asset;
-}
-
-/// Shows the new page at once and lets [program] eat away [screen], a picture of the old one.
+/// Shows the new page at once and lets a [WarpPainter] eat away [screen], a picture of the old one.
 /// On pop the same effect runs backwards, so the old screen puts itself together again.
 class WarpRoute extends PageRouteBuilder<void> {
   WarpRoute({
     required WidgetBuilder builder,
-    required this.program,
+    required WarpPainter Function(Offset center, double progress) painterFor,
     required this.screen,
     required this.screenSize,
     required Offset Function(BuildContext context, double t) centerAt,
@@ -39,12 +29,7 @@ class WarpRoute extends PageRouteBuilder<void> {
               builder: (context, child) => CustomPaint(
                 foregroundPainter: animation.isCompleted
                     ? null
-                    : _WarpPainter(
-                        program: program,
-                        screen: screen,
-                        center: centerAt(context, _easeLikeHero(animation)),
-                        progress: animation.value,
-                      ),
+                    : painterFor(centerAt(context, _easeLikeHero(animation)), animation.value),
                 child: child,
               ),
               child: child,
@@ -59,8 +44,6 @@ class WarpRoute extends PageRouteBuilder<void> {
         .transform(animation.value);
   }
 
-  final ui.FragmentProgram program;
-
   /// Owned by this route.
   final ui.Image screen;
   final Size screenSize;
@@ -70,38 +53,6 @@ class WarpRoute extends PageRouteBuilder<void> {
     screen.dispose();
     super.dispose();
   }
-}
-
-class _WarpPainter extends CustomPainter {
-  const _WarpPainter({
-    required this.program,
-    required this.screen,
-    required this.center,
-    required this.progress,
-  });
-
-  final ui.FragmentProgram program;
-  final ui.Image screen;
-  final Offset center;
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Same order as the uniforms declared in every .frag file.
-    final shader = program.fragmentShader()
-      ..setFloat(0, size.width)
-      ..setFloat(1, size.height)
-      ..setFloat(2, center.dx)
-      ..setFloat(3, center.dy)
-      ..setFloat(4, progress)
-      ..setImageSampler(0, screen);
-    canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
-    shader.dispose();
-  }
-
-  @override
-  bool shouldRepaint(_WarpPainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.center != center;
 }
 
 /// Pours the new page out of [origin] like a genie, and sucks it back in on pop.

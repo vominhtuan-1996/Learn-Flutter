@@ -5,7 +5,7 @@ import 'package:learnflutter/core/animation/hero_animation/warp_route.dart';
 
 void main() {
   Future<void> start(WidgetTester tester, {bool loadsShaders = true}) async {
-    tester.view.physicalSize = const Size(390, 2000);
+    tester.view.physicalSize = const Size(390, 3600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: HeroSurrealScreen()));
@@ -29,6 +29,10 @@ void main() {
     'Bên kia hố đen': (find.byType(Hero).first, WarpRoute),
     'Thứ còn lại sau lửa': (find.byIcon(Icons.local_fire_department_rounded), WarpRoute),
     'Dưới mặt nước': (find.byIcon(Icons.water_drop_rounded), WarpRoute),
+    'Sau lớp kính': (find.byIcon(Icons.broken_image_rounded), WarpRoute),
+    'Bụi đã lắng': (find.byIcon(Icons.blur_on_rounded), WarpRoute),
+    'Trang kế tiếp': (find.byIcon(Icons.auto_stories_rounded), WarpRoute),
+    'Đã tới nơi': (find.byIcon(Icons.rocket_launch_rounded), WarpRoute),
     'Ba điều ước': (find.byIcon(Icons.auto_awesome_rounded), GenieRoute),
   };
 
