@@ -1,42 +1,18 @@
 import 'package:flutter/widgets.dart';
 
+/// Bounces like iOS, but gives way only [stretch] as much past the edges.
 class RubberBandScrollPhysics extends BouncingScrollPhysics {
-  final double overscrollResistance; // Giá trị càng nhỏ thì càng căng
-  /// Đàn hồi mạnh hơn khi cuộn quá giới hạn
-  const RubberBandScrollPhysics({
-    ScrollPhysics? parent,
-    this.overscrollResistance = 0.2, // default: lực cản 20%
-  }) : super(parent: parent);
+  const RubberBandScrollPhysics({super.parent, this.stretch = 0.35})
+      : assert(stretch > 0 && stretch <= 1);
+
+  /// 1 = as loose as iOS, towards 0 = stiffer.
+  final double stretch;
 
   @override
-  RubberBandScrollPhysics applyTo(ScrollPhysics? ancestor) {
-    return RubberBandScrollPhysics(
-      parent: buildParent(ancestor),
-      overscrollResistance: overscrollResistance,
-    );
-  }
+  RubberBandScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      RubberBandScrollPhysics(parent: buildParent(ancestor), stretch: stretch);
 
   @override
-  double applyBoundaryConditions(ScrollMetrics position, double value) {
-    // Kéo quá max
-    if (value < position.pixels && position.pixels <= position.minScrollExtent) {
-      return (value - position.pixels) * overscrollResistance;
-    }
-
-    // Kéo quá min
-    if (value > position.pixels && position.pixels >= position.maxScrollExtent) {
-      return (value - position.pixels) * overscrollResistance;
-    }
-
-    // Đã vượt qua cả hai ranh giới
-    if (value < position.minScrollExtent && position.pixels < position.minScrollExtent) {
-      return 0.0;
-    }
-
-    if (value > position.maxScrollExtent && position.pixels > position.maxScrollExtent) {
-      return 0.0;
-    }
-
-    return 0.0;
-  }
+  double frictionFactor(double overscrollFraction) =>
+      super.frictionFactor(overscrollFraction) * stretch;
 }
