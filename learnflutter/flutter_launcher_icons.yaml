@@ -1,0 +1,13 @@
+# Sinh icon app: fvm dart run flutter_launcher_icons
+# Master ở assets/app_icon/ do scripts/gen_app_icon.py vẽ (python3 + Pillow).
+# Lưu ý: plugin ghi đè mọi dòng ASSETCATALOG_COMPILER_* trong ios/Runner.xcodeproj/project.pbxproj
+# thành AppIcon (hỏng accent/widget color của HomeWidget, LiveActivity). Sau khi chạy, chỉ giữ thay đổi ảnh,
+# revert project.pbxproj. Android adaptive icon nằm trong android/app (bị .gitignore): commit bằng git add -f.
+flutter_launcher_icons:
+  image_path: "assets/app_icon/icon.png"
+  android: "ic_launcher"
+  ios: true
+  remove_alpha_ios: true
+  min_sdk_android: 24
+  adaptive_icon_background: "assets/app_icon/background.png"
+  adaptive_icon_foreground: "assets/app_icon/foreground.png"
