@@ -8,15 +8,15 @@ Thiết kế này hoàn toàn đồng bộ với **Engine Dialog Suite**, áp d�
 
 ## 📂 Cấu trúc Module
 
-Module được đóng gói bên trong thư mục `lib/core/engine_bottom_sheet/` và xuất khẩu (barrel export) qua đầu mối duy nhất:
+Module được đóng gói bên trong thư mục `lib/core/engines/engine_bottom_sheet/` và xuất khẩu (barrel export) qua đầu mối duy nhất:
 
 ```dart
-import 'package:learnflutter/core/engine_bottom_sheet/engine_bottom_sheet.dart';
+import 'package:learnflutter/core/engines/engine_bottom_sheet/engine_bottom_sheet.dart';
 ```
 
 Sơ đồ thư mục:
 ```text
-lib/core/engine_bottom_sheet/
+lib/core/engines/engine_bottom_sheet/
 ├── README.md                           # Tài liệu hướng dẫn sử dụng này
 ├── engine_bottom_sheet.dart            # Đầu mối Barrel Export duy nhất
 ├── app_bottom_sheet_engine.dart        # Controller static điều phối hiển thị
@@ -133,11 +133,61 @@ AppBottomSheetEngine.showCustom(
 
 ---
 
+### 4. ↕️ Drag nhiều nấc (Draggable / Snap Sheet)
+Dùng cho danh sách dài hoặc nội dung cần xem ở nhiều mức chiều cao (giống Google Maps). Truyền `drag: AppBottomSheetDragConfig(...)` vào `show`, `showActionSheet` hoặc `showCustom`. Engine bọc sheet trong `DraggableScrollableSheet`: kéo ở bất kỳ đâu trên sheet để đổi chiều cao, nội dung dài tự cuộn bên trong.
+
+```dart
+// Danh sách dài: mở ở 40%, hít các nấc 40% / 70% / 95%, kéo xuống 25% thì đóng
+AppBottomSheetEngine.showActionSheet(
+  context,
+  title: 'Chọn chi nhánh',
+  drag: const AppBottomSheetDragConfig(
+    initialSize: 0.4,
+    snapSizes: [0.4, 0.7],
+  ),
+  actions: [/* ... */],
+);
+
+// Kéo tự do, không hít nấc, không đóng khi kéo xuống
+AppBottomSheetEngine.showCustom(
+  context,
+  title: 'Điều khoản sử dụng',
+  confirmText: 'Đồng ý',
+  drag: const AppBottomSheetDragConfig(
+    initialSize: 0.6,
+    minSize: 0.3,
+    snap: false,
+    closeOnMinSize: false,
+  ),
+  contentWidget: const Text('...'),
+);
+```
+
+| Tham số | Mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `initialSize` | `0.5` | Chiều cao lúc mở (tỉ lệ màn hình, 0..1) |
+| `minSize` | `0.25` | Chiều cao nhỏ nhất |
+| `maxSize` | `0.95` | Chiều cao lớn nhất |
+| `snapSizes` | `[]` | Các nấc trung gian, phải **tăng dần** và nằm trong `minSize..maxSize` (`minSize`, `maxSize` luôn là nấc sẵn, không cần ghi lại) |
+| `snap` | `true` | Thả tay thì hít về nấc gần nhất (`minSize`, các `snapSizes`, `maxSize`) |
+| `closeOnMinSize` | `true` | Kéo xuống chạm `minSize` thì đóng sheet |
+
+Ràng buộc `0 ≤ minSize ≤ initialSize ≤ maxSize ≤ 1` được kiểm bằng `assert`; `snapSizes` sai thứ tự/ngoài khoảng sẽ bị `DraggableScrollableSheet` báo lỗi ở debug.
+
+Lưu ý:
+- Không truyền `drag` thì sheet ôm vừa nội dung như cũ — các chỗ đang dùng không bị ảnh hưởng.
+- `contentWidget` trong chế độ kéo **không** nên tự chứa `ListView` cuộn riêng hoặc `SizedBox` chiều cao cố định: sheet đã cuộn sẵn, cuộn lồng nhau sẽ tranh cử chỉ kéo.
+- Demo: màn hình **Engine Dialog Demo** → mục Bottom Sheets → hai dòng "↕️ Drag ...".
+
+---
+
 ## 💎 Các tính năng Premium mặc định của Suite
 
 *   **Responsive Tablet & Landscape:** 
     Khi chạy trên iPad hoặc màn hình xoay ngang, Bottom Sheet sẽ tự động thu gọn chiều rộng tối đa (`maxWidth: 480`) và nằm cân đối ở chính giữa đáy màn hình, mang đến cảm giác gọn gàng thay vì kéo giãn toàn màn hình.
 *   **Hỗ trợ Dark Mode:** 
     Giao diện tự động phân tích `Theme.of(context).brightness` để chuyển đổi nền màu Slate tối (`0xFF1E293B`) kết hợp text trắng tinh khiết, mang lại trải nghiệm tối tuyệt đẹp.
+*   **Không đè thanh Home (iPhone X trở lên):**
+    Padding đáy tự cộng `MediaQuery.paddingOf(context).bottom`, nên nút Xác nhận/Hủy không nằm dưới thanh Home; khi bàn phím mở giá trị này về 0.
 *   **Tránh bị bàn phím che (Keyboard Avoidance):**
     Bộ engine tự động cộng dồn `MediaQuery.of(context).viewInsets.bottom` vào padding đáy, đẩy Bottom Sheet lên trên một cách thông minh khi bàn phím ảo xuất hiện.
