@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>enterprise</string>
+	<key>teamID</key>
+	<string>7755R4CX4U</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>com.fpt.isc.prod</key>
+		<string>dis_prod</string>
+		<key>com.fpt.isc.prod.HomeWidget</key>
+		<string>dis_homewidget</string>
+		<key>com.fpt.isc.prod.NotificationContent</key>
+		<string>dis_notification_extendsion</string>
+		<key>com.fpt.isc.prod.HomeLiveActivity</key>
+		<string>live_activity_dis</string>
+		<key>com.fpt.isc.prod.ShareExtension</key>
+		<string>prod.ShareExtension</string>
+	</dict>
+</dict>
+</plist>

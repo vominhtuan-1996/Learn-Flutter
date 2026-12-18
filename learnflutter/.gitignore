@@ -76,3 +76,6 @@ build_android.ps1
 # ML models (large binary files — run scripts/download_models.sh)
 assets/models/*.onnx
 assets/models/*.tflite
+
+# AppHub build output
+output/
