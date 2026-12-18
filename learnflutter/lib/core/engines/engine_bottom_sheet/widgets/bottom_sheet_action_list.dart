@@ -21,13 +21,15 @@ class BottomSheetActionList extends StatelessWidget {
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        final titleColor = item.isDestructive 
-            ? const Color(0xFFEF4444) 
+        final titleColor = item.isDestructive
+            ? const Color(0xFFEF4444)
             : (isDark ? Colors.white : const Color(0xFF374151));
-        final iconColor = item.isDestructive 
-            ? const Color(0xFFEF4444) 
+        final iconColor = item.isDestructive
+            ? const Color(0xFFEF4444)
             : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280));
-        final hoverColor = isDark ? const Color(0xFF334155).withOpacity(0.5) : const Color(0xFFF9FAFB);
+        final hoverColor = isDark
+            ? const Color(0xFF334155).withValues(alpha: 0.5)
+            : const Color(0xFFF9FAFB);
 
         return Container(
           margin: const EdgeInsets.only(bottom: 6),
@@ -43,7 +45,8 @@ class BottomSheetActionList extends StatelessWidget {
               splashColor: hoverColor,
               highlightColor: hoverColor,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 child: Row(
                   children: [
                     Icon(item.icon, color: iconColor, size: 20),
@@ -59,8 +62,10 @@ class BottomSheetActionList extends StatelessWidget {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right_rounded, 
-                      color: isDark ? const Color(0xFF475569) : const Color(0xFFD1D5DB), 
+                      Icons.chevron_right_rounded,
+                      color: isDark
+                          ? const Color(0xFF475569)
+                          : const Color(0xFFD1D5DB),
                       size: 16,
                     ),
                   ],

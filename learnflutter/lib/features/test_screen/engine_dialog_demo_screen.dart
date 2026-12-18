@@ -1398,6 +1398,55 @@ class EngineDialogDemoScreen extends StatelessWidget {
               },
             ),
 
+            _ListTile(
+              label: '↕️ Drag nhiều nấc: Danh sách dài (40% / 70% / 95%)',
+              color: const Color(0xFF0891B2),
+              onTap: () {
+                AppBottomSheetEngine.showActionSheet(
+                  context,
+                  title: 'Chọn chi nhánh',
+                  subtitle: 'Kéo lên để xem thêm, kéo xuống dưới 25% để đóng.',
+                  drag: const AppBottomSheetDragConfig(
+                    initialSize: 0.4,
+                    snapSizes: [0.4, 0.7],
+                  ),
+                  actions: [
+                    for (var i = 1; i <= 30; i++)
+                      AppBottomSheetActionItem(
+                        label: 'Chi nhánh số $i',
+                        icon: Icons.store_rounded,
+                        onTap: () => debugPrint('🏬 Picked branch $i'),
+                      ),
+                  ],
+                );
+              },
+            ),
+
+            _ListTile(
+              label: '↕️ Drag tự do: Nội dung tuỳ biến, không hít nấc, không đóng khi kéo',
+              color: const Color(0xFF0D9488),
+              onTap: () {
+                AppBottomSheetEngine.showCustom(
+                  context,
+                  title: 'Điều khoản sử dụng',
+                  confirmText: 'Đồng ý',
+                  drag: const AppBottomSheetDragConfig(
+                    initialSize: 0.6,
+                    minSize: 0.3,
+                    snap: false,
+                    closeOnMinSize: false,
+                  ),
+                  contentWidget: Text(
+                    List.filled(
+                      12,
+                      'Nội dung điều khoản mẫu để thử cuộn bên trong sheet khi kéo giãn chiều cao. ',
+                    ).join(),
+                    style: const TextStyle(fontSize: 14, height: 1.5),
+                  ),
+                );
+              },
+            ),
+
             const SizedBox(height: 40),
 
             _SectionTitle(title: '🔘 Selector Widget', subtitle: 'ShowSelector & LoadMoreSelector'),
