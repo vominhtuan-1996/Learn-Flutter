@@ -9,6 +9,8 @@ import 'package:learnflutter/core/engines/engine_dialog/models/dialog_config.dar
 /// 1. `showInfo`, `showSuccess`, `showError`, `showWarning`: Xác nhận nhanh.
 /// 2. `showActionSheet`: Danh sách menu tuỳ chọn (Action menu).
 /// 3. `showCustom`: Custom Content trượt đáy màn hình.
+///
+/// Mọi kiểu đều hỗ trợ kéo giãn nhiều nấc qua [AppBottomSheetConfig.drag].
 class AppBottomSheetEngine {
   /// Core method để mở Bottom Sheet với cấu hình tuỳ chọn.
   static Future<T?> show<T>(
@@ -23,11 +25,27 @@ class AppBottomSheetEngine {
       isDismissible: config.isDismissible,
       enableDrag: config.enableDrag,
       builder: (context) {
+        final drag = config.drag;
+        final Widget sheet = drag == null
+            ? BottomSheetBaseWidget(config: config)
+            : DraggableScrollableSheet(
+                expand: false,
+                initialChildSize: drag.initialSize,
+                minChildSize: drag.minSize,
+                maxChildSize: drag.maxSize,
+                snap: drag.snap,
+                snapSizes: drag.snapSizes.isEmpty ? null : drag.snapSizes,
+                shouldCloseOnMinExtent: drag.closeOnMinSize,
+                builder: (context, scrollController) => BottomSheetBaseWidget(
+                  config: config,
+                  scrollController: scrollController,
+                ),
+              );
         return Padding(
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
-          child: BottomSheetBaseWidget(config: config),
+          child: sheet,
         );
       },
     );
@@ -135,6 +153,7 @@ class AppBottomSheetEngine {
     required String title,
     String? subtitle,
     required List<AppBottomSheetActionItem> actions,
+    AppBottomSheetDragConfig? drag,
   }) {
     return show<T>(
       context,
@@ -142,6 +161,7 @@ class AppBottomSheetEngine {
         title: title,
         subtitle: subtitle,
         actions: actions,
+        drag: drag,
       ),
     );
   }
@@ -155,6 +175,7 @@ class AppBottomSheetEngine {
     String? cancelText,
     VoidCallback? onConfirm,
     VoidCallback? onCancel,
+    AppBottomSheetDragConfig? drag,
   }) {
     return show<T>(
       context,
@@ -165,6 +186,7 @@ class AppBottomSheetEngine {
         cancelText: cancelText,
         onConfirm: onConfirm,
         onCancel: onCancel,
+        drag: drag,
       ),
     );
   }

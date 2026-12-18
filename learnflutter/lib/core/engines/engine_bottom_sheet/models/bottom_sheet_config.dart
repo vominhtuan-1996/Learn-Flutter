@@ -23,6 +23,40 @@ class AppBottomSheetActionItem {
   });
 }
 
+/// Cấu hình sheet kéo giãn nhiều nấc (dựa trên [DraggableScrollableSheet]).
+///
+/// Mọi kích thước là tỉ lệ so với chiều cao màn hình (0..1).
+/// Truyền vào [AppBottomSheetConfig.drag]; để `null` thì sheet ôm vừa nội dung như cũ.
+class AppBottomSheetDragConfig {
+  /// Chiều cao lúc mở.
+  final double initialSize;
+
+  /// Chiều cao nhỏ nhất. Kéo xuống tới mức này thì sheet đóng nếu [closeOnMinSize].
+  final double minSize;
+
+  /// Chiều cao lớn nhất khi kéo lên.
+  final double maxSize;
+
+  /// Các nấc trung gian để sheet hít vào khi thả tay (ngoài [minSize] và [maxSize]).
+  final List<double> snapSizes;
+
+  /// Thả tay thì hít về nấc gần nhất. `false` = dừng đúng chỗ thả.
+  final bool snap;
+
+  /// Đóng sheet khi kéo xuống chạm [minSize].
+  final bool closeOnMinSize;
+
+  const AppBottomSheetDragConfig({
+    this.initialSize = 0.5,
+    this.minSize = 0.25,
+    this.maxSize = 0.95,
+    this.snapSizes = const [],
+    this.snap = true,
+    this.closeOnMinSize = true,
+  })  : assert(0 <= minSize && minSize <= initialSize),
+        assert(initialSize <= maxSize && maxSize <= 1);
+}
+
 /// Cấu hình tổng quan cho Bottom Sheet.
 class AppBottomSheetConfig {
   /// Tiêu đề chính hiển thị ở đầu
@@ -61,6 +95,10 @@ class AppBottomSheetConfig {
   /// Có hiển thị thanh trượt kéo nhỏ ở đỉnh không
   final bool showDragHandle;
 
+  /// Bật chế độ kéo giãn nhiều nấc. `null` = sheet ôm vừa nội dung.
+  /// Khi bật, nội dung dài sẽ cuộn bên trong sheet và kéo ở bất kỳ đâu cũng đổi được chiều cao.
+  final AppBottomSheetDragConfig? drag;
+
   const AppBottomSheetConfig({
     required this.title,
     this.subtitle,
@@ -74,5 +112,6 @@ class AppBottomSheetConfig {
     this.isDismissible = true,
     this.enableDrag = true,
     this.showDragHandle = true,
+    this.drag,
   });
 }
