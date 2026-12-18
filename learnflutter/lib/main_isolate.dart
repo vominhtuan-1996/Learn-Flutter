@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:learnflutter/shared/widgets/feedback/base_loading_screen/base_loading.dart';
 import 'package:learnflutter/core/services/isolate/api_service.dart';
@@ -10,88 +8,54 @@ class IsolateJsonParsingScreen extends StatefulWidget {
   const IsolateJsonParsingScreen({super.key});
 
   @override
-  _IsolateJsonParsingScreenState createState() =>
+  State<IsolateJsonParsingScreen> createState() =>
       _IsolateJsonParsingScreenState();
 }
 
 class _IsolateJsonParsingScreenState extends State<IsolateJsonParsingScreen> {
   final ApiService apiService =
       ApiService('https://jsonplaceholder.typicode.com/posts');
-  final StreamController<List<dynamic>> _controller =
-      StreamController<List<dynamic>>.broadcast();
-  Stream<dynamic> parsedItemsStream = Stream.empty();
-  List receivedItems = [];
-  bool isLoading = true;
+  late Future<List<dynamic>> _items;
+
   @override
   void initState() {
     super.initState();
-    loadData();
+    _items = _loadData();
   }
 
-  void loadData() async {
-    // Gọi API và parse JSON bằng Isolate
+  /// Gọi API rồi parse JSON trong Isolate; gom các phần tử stream thành một danh sách.
+  /// Gửi theo lô 20 phần tử để giảm số message, quá 10 giây thì báo lỗi timeout.
+  Future<List<dynamic>> _loadData() async {
     final rawJson = await apiService.fetchDataFromApi();
-    parseJson(rawJson).listen(
-      (event) async {
-        // receivedItems.add(event); // Lưu lại item đã nhận
-        _controller.add(event);
-      },
-    );
-    isLoading = false;
-
-    // int index = 0;
-    // parsedItemsStream.listen((item) {
-    //   // index++;
-    //   print(index++);
-    //   // Xử lý từng item nhận được từ stream
-    //   log('Received item: $item');
-    //   _controller.add(item);
-    // }, onDone: () {
-    //   // Khi stream hoàn thành
-    //   log('Stream completed');
-    // }, onError: (error) {
-    //   // Xử lý lỗi nếu có
-    //   log('Error: $error');
-    // });
-    // setState(() {
-    //   parsedItemsStream = parseJson(rawJson);
-    // });
+    return parseJson<dynamic>(
+      rawJson,
+      batchSize: 20,
+      timeout: const Duration(seconds: 10),
+      debugName: 'posts-parser',
+    ).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     return BaseLoading(
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          // Reload data when button is pressed
-          loadData();
-        },
-        child: Icon(Icons.refresh),
+        onPressed: () => setState(() => _items = _loadData()),
+        child: const Icon(Icons.refresh),
       ),
-      child: StreamBuilder<List<dynamic>>(
-        stream: _controller.stream,
-        builder: (BuildContext context, AsyncSnapshot<dynamic> snapshot) {
-          // return ListViewAnimated(
-          //   fullData: receivedItems,
-          // );
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            // Đang tải dữ liệu
-            return Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            // Nếu có lỗi
-            return Center(child: Text('Error: ${snapshot.error}'));
-          } else if (snapshot.hasData) {
-            // if (snapshot.hasData) {
-            //   receivedItems.add(snapshot.data!); // Lưu lại item đã nhận
-            // }
-            return ListViewAnimated(
-              fullData: snapshot.data,
-            );
-            // Nếu có dữ liệu
-          } else {
-            // Kết thúc stream
-            return Center(child: Text('No more items'));
+      child: FutureBuilder<List<dynamic>>(
+        future: _items,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
           }
+          if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          }
+          final items = snapshot.data ?? const [];
+          if (items.isEmpty) {
+            return const Center(child: Text('No items'));
+          }
+          return ListViewAnimated(fullData: items);
         },
       ),
     );

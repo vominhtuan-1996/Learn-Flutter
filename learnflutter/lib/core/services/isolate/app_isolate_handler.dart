@@ -57,17 +57,18 @@ class AppIsolateHandler {
   /// Nó tự động hóa toàn bộ quy trình từ việc spawn một Isolate mới cho đến khi trả kết quả.
   /// Sau khi tác vụ hoàn tất, nó sẽ gửi dữ liệu về Main thread và tự động tiêu hủy Isolate đó.
   /// Cách làm này giúp mã nguồn của chúng ta ngắn gọn và an toàn hơn so với việc quản lý thủ công.
-  Future<T> compute<T>(FutureOr<T> Function() computation) async {
+  ///
+  /// [debugName] đặt tên cho Isolate để dễ nhận diện trong DevTools (tab CPU/Memory).
+  Future<T> compute<T>(
+    FutureOr<T> Function() computation, {
+    String? debugName,
+  }) async {
     // Web không hỗ trợ dart:isolate (Isolate.run sẽ throw UnsupportedError).
     // Chạy trực tiếp trên main thread khi ở môi trường Web.
     if (kIsWeb) {
       return await computation();
     }
-    try {
-      return await Isolate.run(computation);
-    } catch (e) {
-      rethrow;
-    }
+    return await Isolate.run(computation, debugName: debugName);
   }
 
   /// Thực hiện giải mã JSON trong Isolate để tránh làm chậm luồng giao diện người dùng.
@@ -76,7 +77,7 @@ class AppIsolateHandler {
   /// Khi nhận được dữ liệu lớn từ API, việc parse JSON có thể tốn rất nhiều thời gian xử lý.
   /// Bằng cách đưa logic này vào Isolate, quá trình chuyển đổi dữ liệu thô sang các model
   /// sẽ diễn ra hoàn toàn độc lập giúp cho người dùng vẫn cảm thấy ứng dụng hoạt động mượt mà.
-  Future<T> parseJson<T>(T Function() parseTask) async {
-    return await compute(parseTask);
+  Future<T> parseJson<T>(T Function() parseTask, {String? debugName}) async {
+    return await compute(parseTask, debugName: debugName);
   }
 }
