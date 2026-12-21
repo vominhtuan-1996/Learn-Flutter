@@ -216,6 +216,7 @@ flutter:
     - assets/images/
     - assets/images/test.svg
     - assets/icons/
+    - assets/app_icon/icon.png
     - shorebird.yaml
     - assets/json/vietnam.geo.json
     - assets/json/vietname_praraces_islands.geo.json

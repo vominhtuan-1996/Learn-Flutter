@@ -69,7 +69,7 @@ lib/
 
 **Logging:** Multi-tier — console via AppTalker, file via `LogFileService`, Google Chat webhook via `LogGoogleChat`, daily rotation via `DailyLogScheduler`.
 
-**OTA:** `ShorebirdService` auto-downloads patch + shows SnackBar restart prompt. App ID: `c8c81c70-83b7-4984-bbb8-3f722cb13277`.
+**OTA:** `OtaSplashScreen` (first route) checks and downloads patches, with time limits; Android restarts by itself, iOS asks. Later checks run on resume; `showOtaUpdateCard` shows progress (estimated: Shorebird reports none), then `OtaReloadScreen` animates the restart. iOS cannot relaunch itself: the app exits and posts a notification. App ID: see `shorebird.yaml`.
 
 **Localization:** `flutter_localization` (Riverpod). Languages: vi, en. Switch via `lib/l10n/helper.dart`. Access: `AppLocalizations.of(context)?.key`.
 
