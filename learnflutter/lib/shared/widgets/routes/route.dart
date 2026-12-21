@@ -5,6 +5,7 @@ import 'package:learnflutter/features/auth/screens/login_screen.dart';
 import 'package:learnflutter/features/flutter_3d/pages/flutter_3d_screen.dart';
 import 'package:learnflutter/features/scene_3d_test/screens/scene_3d_test_screen.dart';
 import 'package:learnflutter/features/house_viewer/screens/house_viewer_screen.dart';
+import 'package:learnflutter/features/json_rpc/screens/json_rpc_screen.dart';
 import 'package:learnflutter/features/match_entry/screens/match_entry_screen.dart';
 import 'package:learnflutter/features/loading/hud_screen.dart';
 import 'package:learnflutter/features/loading/loading_effects_screen.dart';
@@ -386,6 +387,7 @@ class Routes {
   static const String flutter3dScreen = "flutter_3d_screen";
   static const String scene3dTestScreen = "scene_3d_test_screen";
   static const String houseViewerScreen = "house_viewer_screen";
+  static const String jsonRpcScreen = "json_rpc_screen";
 
   //*regions Chart
   static const String sfCartesianChartPage = "sf_cartesian_chart_page";
@@ -1436,6 +1438,11 @@ class Routes {
         return SlideRightRoute(
           routeSettings: RouteSettings(name: houseViewerScreen),
           builder: (_) => const HouseViewerScreen(),
+        );
+      case jsonRpcScreen:
+        return SlideRightRoute(
+          routeSettings: RouteSettings(name: jsonRpcScreen),
+          builder: (_) => const JsonRpcScreen(),
         );
 
       case indicatorExampleScreen:
