@@ -5,7 +5,7 @@
 | Category | Technology | Version | Location |
 |----------|-----------|---------|----------|
 | **Language** | Dart | ≥3.0.0 | — |
-| **Framework** | Flutter | 3.29.3 | `.fvmrc` |
+| **Framework** | Flutter | 3.35.7 | `.fvmrc` |
 | **State** | flutter_bloc | 8.0.1 | core/cubit, features/*/cubit |
 | **State** | hooks_riverpod | 2.5.1 | app/localization |
 | **Network** | Dio | 5.1.1 | core/network |
@@ -240,7 +240,7 @@ fvm flutter test --coverage            # With coverage
 
 ### Flutter Version Management
 - **Tool:** FVM (Flutter Version Manager)
-- **Pinned to:** 3.29.3 (in `.fvmrc`)
+- **Pinned to:** 3.35.7 (in `.fvmrc`)
 - **Always use:** `fvm flutter ...` instead of system `flutter`
 
 ### Build Artifacts
@@ -267,8 +267,8 @@ AppLocalizations.of(context)?.localizedString
 
 ## Shorebird OTA Integration
 
-**App ID:** `c8c81c70-83b7-4984-bbb8-3f722cb13277`
-**Account:** `tuanvm37@fpt.com`
+**App ID:** `b9a7231d-bd71-4e24-b52c-9aced28482fd`
+**Auth:** `SHOREBIRD_TOKEN` in `build_ci_cd/.env`
 
 **Flow:**
 1. **ShorebirdService** singleton checks for updates (debounced 15 min)

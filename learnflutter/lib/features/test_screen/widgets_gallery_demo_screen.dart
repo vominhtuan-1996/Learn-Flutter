@@ -396,7 +396,7 @@ class _WidgetsGalleryDemoScreenState extends State<WidgetsGalleryDemoScreen> {
                   onTap: () => setState(() => _chipFilterSelected = !_chipFilterSelected),
                 ),
                 AppChip.filter(label: 'Dart', selected: true),
-                AppChip.label(label: 'v3.29.3', color: Colors.green),
+                AppChip.label(label: 'v3.35.7', color: Colors.green),
                 AppChip.action(
                   label: 'Xoá được',
                   onDelete: () => _toast(context, 'Chip deleted'),
