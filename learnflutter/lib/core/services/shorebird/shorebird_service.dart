@@ -1,142 +1,152 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
-import 'package:learnflutter/core/engines/engine_dialog/app_dialog_engine.dart';
-import 'package:learnflutter/core/services/local_notification/local_notification_service.dart';
-import 'package:learnflutter/core/utils/utils_helper.dart';
+import 'package:learnflutter/core/services/talker/app_talker.dart';
 import 'package:restart_app/restart_app.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
 
-/// Dịch vụ quản lý các tác vụ liên quan đến Shorebird OTA Patch.
-/// Sử dụng Singleton pattern để đảm bảo chỉ có 1 instance xử lý logic cập nhật.
+enum OtaResult {
+  /// Not a Shorebird release build (debug, web, desktop, plain flutter build).
+  unavailable,
+
+  /// Checked successfully less than [ShorebirdService.minCheckInterval] ago.
+  skipped,
+  upToDate,
+
+  /// A patch is on disk and loads on the next cold start.
+  readyToRestart,
+  failed,
+}
+
+enum OtaPhase { idle, downloading, ready }
+
+/// Checks for Shorebird patches and downloads them in the background. Has no
+/// UI: listen to [phase], or use the [OtaResult] of a single check.
+///
+/// `auto_update` stays on in shorebird.yaml, so the engine also fetches patches
+/// at launch. That still repairs a release whose Dart code crashes on startup.
 class ShorebirdService {
-  ShorebirdService._();
+  ShorebirdService._() : this.withDependencies(ShorebirdUpdater());
+
+  @visibleForTesting
+  ShorebirdService.withDependencies(this._updater,
+      {DateTime Function() now = DateTime.now,
+      this.pollInterval = const Duration(seconds: 2)})
+      : _now = now;
+
   static final ShorebirdService instance = ShorebirdService._();
 
-  final ShorebirdUpdater _updater = ShorebirdUpdater();
+  static const Duration minCheckInterval = Duration(minutes: 15);
 
-  /// Payload + ID cho noti "tap để mở lại app áp dụng patch".
-  static const int _restartNotiId = 7700001;
-  static const String restartPayload = 'shorebird:restart_to_apply_patch';
+  static const int _maxPolls = 60;
+  static const String _autoRestartKey = 'ota_auto_restarted_for';
 
-  /// Wire vào `LocalNotificationService.init(onTap: ...)` trong main.
-  /// Khi user bấm noti có payload [restartPayload] → restart app (cold launch
-  /// để Shorebird engine load patch mới).
-  static Future<void> handleNotificationTap(String? payload) async {
-    if (payload != restartPayload) return;
-    debugPrint('Shorebird: User tapped restart noti → restarting app...');
-    await Restart.restartApp();
+  final Duration pollInterval;
+  final ValueNotifier<OtaPhase> phase = ValueNotifier(OtaPhase.idle);
+  final ShorebirdUpdater _updater;
+  final DateTime Function() _now;
+  DateTime? _lastCheck;
+  Future<OtaResult>? _running;
+
+  /// Never throws. Calls made during a check share its result. [force] ignores
+  /// [minCheckInterval].
+  Future<OtaResult> checkUpdate({bool force = false}) {
+    if (!_updater.isAvailable) return Future.value(OtaResult.unavailable);
+    final running = _running;
+    if (running != null) return running;
+
+    final last = _lastCheck;
+    if (!force && last != null && _now().difference(last) < minCheckInterval) {
+      return Future.value(OtaResult.skipped);
+    }
+    return _running = _checkAndDownload().whenComplete(() => _running = null);
   }
 
-  // Trạng thái debounce để tránh kiểm tra liên tục
-  DateTime? _lastCheckedTime;
-  final Duration _debounceDuration = const Duration(minutes: 15);
-  bool _isChecking = false;
-
-  /// Hàm kiểm tra cập nhật bản vá.
-  /// Gọi hàm này từ vòng đời ứng dụng (vd: AppLifecycleState.resumed).
-  Future<void> checkUpdate({bool forceCheck = false}) async {
-    // Chỉ check trên nền tảng hỗ trợ (không chạy trên web, macos, windows trong debug)
-    if (kIsWeb || (!defaultTargetPlatform.name.toLowerCase().contains('ios') && !defaultTargetPlatform.name.toLowerCase().contains('android'))) {
-      return;
-    }
-
-    if (_isChecking) return;
-
-    // Xử lý debounce
-    if (!forceCheck && _lastCheckedTime != null) {
-      final difference = DateTime.now().difference(_lastCheckedTime!);
-      if (difference < _debounceDuration) {
-        debugPrint('Shorebird: Bỏ qua kiểm tra, mới check cách đây ${difference.inMinutes} phút.');
-        return;
-      }
-    }
-
-    _isChecking = true;
+  /// The patch this process runs, or null for the plain release.
+  Future<int?> currentPatchNumber() async {
     try {
-      debugPrint('Shorebird: Bắt đầu kiểm tra bản vá...');
-      final status = await _updater.checkForUpdate();
-      final isUpdateAvailable = status == UpdateStatus.outdated;
-
-      _lastCheckedTime = DateTime.now();
-
-      if (isUpdateAvailable) {
-        debugPrint('Shorebird: Có bản vá mới! Auto-download (silent).');
-        // Auto flow: show simulating dialog + download, không cần user confirm.
-        await _startSilentDownloadAndRestart();
-      } else {
-        debugPrint('Shorebird: Hiện không có bản vá nào mới.');
-      }
-    } catch (e) {
-      debugPrint('Shorebird: Lỗi kiểm tra bản vá: $e');
-    } finally {
-      _isChecking = false;
+      return (await _updater.readCurrentPatch())?.number;
+    } on ReadPatchException catch (error, stackTrace) {
+      AppTalker.instance.error('OTA patch read failed', error, stackTrace);
+      return null;
     }
   }
 
-  /// Đóng dialog hiện tại (nếu còn).
-  void _dismissCurrentDialog() {
-    final nav = UtilsHelper.navigatorKey.currentState;
-    if (nav != null && nav.canPop()) {
-      nav.pop();
-    }
-  }
-
-  /// Auto-download bản vá silently (không yêu cầu user confirm) + restart
-  /// ngay khi tải xong. UI chỉ là dialog progress mô phỏng để user biết
-  /// app đang cập nhật, không có nút bấm.
-  Future<void> _startSilentDownloadAndRestart() async {
+  /// Whether the app may restart without asking. True once per patch, so a patch
+  /// that never loads cannot put the app in a restart loop.
+  Future<bool> claimAutoRestart() async {
     try {
-      // Mở dialog download (autoSimulate để progress tự chạy — Shorebird SDK
-      // không expose progress thật).
-      unawaited(
-        AppDialogEngine.showUpdatePatch(
-          version: 'Bản vá mới',
-          changelog: const ['Đang tải bản cập nhật mới...'],
-          progress: 0.0,
-          isDownloading: true,
-          autoSimulate: true,
-          onUpdate: () {},
-        ),
-      );
+      final next = (await _updater.readNextPatch())?.number ?? 0;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getInt(_autoRestartKey) == next) return false;
+      return await prefs.setInt(_autoRestartKey, next);
+    } catch (error, stackTrace) {
+      AppTalker.instance
+          .error('OTA auto restart check failed', error, stackTrace);
+      return false;
+    }
+  }
 
-      // Đợi dialog mount xong rồi mới bắt đầu download
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+  /// A patch only loads in a new process. Android relaunches by itself. iOS has
+  /// no API for that, so the app exits and posts a notification to reopen it.
+  ///
+  /// Returns false if the platform refused, e.g. notifications are off on iOS.
+  Future<bool> restart() async {
+    final isIos = defaultTargetPlatform == TargetPlatform.iOS;
+    final result = await Restart.restartApp(
+      mode: isIos ? RestartMode.notificationFallback : RestartMode.process,
+      notificationTitle: 'Đã cập nhật xong',
+      notificationBody: 'Bấm để mở lại ứng dụng.',
+    );
+    if (!result.success) {
+      AppTalker.instance
+          .warning('OTA restart refused: ${result.code} ${result.message}');
+    }
+    return result.success;
+  }
 
+  Future<OtaResult> _checkAndDownload() async {
+    try {
+      var status = await _updater.checkForUpdate();
+      if (status == UpdateStatus.outdated) {
+        phase.value = OtaPhase.downloading;
+        status = await _download();
+      }
+      // Only after success, so a failure is retried on the next resume.
+      _lastCheck = _now();
+      AppTalker.instance.info('OTA status: ${status.name}');
+      phase.value = status == UpdateStatus.restartRequired
+          ? OtaPhase.ready
+          : OtaPhase.idle;
+      return switch (status) {
+        UpdateStatus.restartRequired => OtaResult.readyToRestart,
+        UpdateStatus.unavailable => OtaResult.unavailable,
+        UpdateStatus.upToDate || UpdateStatus.outdated => OtaResult.upToDate,
+      };
+    } catch (error, stackTrace) {
+      AppTalker.instance.error('OTA update failed', error, stackTrace);
+      phase.value = OtaPhase.idle;
+      return OtaResult.failed;
+    }
+  }
+
+  /// `update()` also returns normally when the engine's own launch-time update
+  /// is still running, so only a new check tells whether the patch is on disk.
+  Future<UpdateStatus> _download() async {
+    UpdateException? failure;
+    try {
       await _updater.update();
-
-      // Confirm patch sẵn sàng → auto restart, không hỏi user.
-      final after = await _updater.checkForUpdate();
-      _dismissCurrentDialog();
-
-      if (after == UpdateStatus.restartRequired) {
-        debugPrint('Shorebird: Patch tải xong → push noti để user mở lại app.');
-        await _showRestartNotification();
-      } else {
-        debugPrint('Shorebird: Update xong nhưng status không phải restartRequired ($after).');
-      }
-    } on UpdateException catch (e) {
-      _dismissCurrentDialog();
-      debugPrint('Shorebird: UpdateException [${e.reason}]: ${e.message}');
-      // Im lặng với user — đây là silent flow. Chỉ log debug. Nếu muốn
-      // toast cho dev, gỡ comment bên dưới.
-      // AppDialogEngine.error('Tải bản vá thất bại.', title: 'Lỗi');
-    } catch (e) {
-      _dismissCurrentDialog();
-      debugPrint('Shorebird: Lỗi tải bản vá: $e');
+    } on UpdateException catch (error) {
+      failure = error;
     }
-  }
-
-  /// Push local noti — tap noti sẽ gọi [handleNotificationTap] → restart app.
-  Future<void> _showRestartNotification() async {
-    try {
-      await LocalNotificationService.instance.show(
-        id: _restartNotiId,
-        title: 'Đã có bản cập nhật mới',
-        body: 'Bấm để khởi động lại và áp dụng bản vá.',
-        payload: restartPayload,
-      );
-    } catch (e) {
-      debugPrint('Shorebird: Không show được noti restart: $e');
+    var status = await _updater.checkForUpdate();
+    if (failure != null && status == UpdateStatus.outdated) throw failure;
+    for (var i = 0; status == UpdateStatus.outdated; i++) {
+      if (i == _maxPolls) throw TimeoutException('OTA download did not finish');
+      await Future<void>.delayed(pollInterval);
+      status = await _updater.checkForUpdate();
     }
+    return status;
   }
 }

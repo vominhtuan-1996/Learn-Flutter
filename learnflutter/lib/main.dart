@@ -27,6 +27,8 @@ import 'package:learnflutter/core/services/talker/app_talker.dart';
 import 'package:learnflutter/core/services/log/log_file_service.dart';
 import 'package:learnflutter/core/services/log/daily_log_scheduler.dart';
 import 'package:learnflutter/core/services/log/log_google_chat.dart';
+import 'package:learnflutter/core/services/shorebird/ota_splash_screen.dart';
+import 'package:learnflutter/core/services/shorebird/ota_update_card.dart';
 import 'package:learnflutter/core/services/shorebird/shorebird_service.dart';
 import 'package:learnflutter/core/services/local_notification/local_notification_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -216,6 +218,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   /// Dịch vụ này cung cấp các tính năng từ việc khởi tạo các bản đồ ngôn ngữ cho đến việc xử lý các sự kiện thay đổi ngôn ngữ trong thời gian thực.
   final FlutterLocalization _localization = FlutterLocalization.instance;
 
+  bool _splashDone = false;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
@@ -240,8 +244,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     // Khôi phục lịch gửi log nếu user đã bật trước đó
     DailyLogScheduler.restoreIfEnabled();
 
-    // Kiểm tra bản cập nhật Shorebird OTA lần đầu
-    ShorebirdService.instance.checkUpdate();
+    // Lần kiểm tra OTA đầu tiên chạy ở OtaSplashScreen
+    ShorebirdService.instance.phase.addListener(_onOtaPhase);
 
     /// Hệ thống localization được khởi tạo đồng thời với việc định nghĩa các mã ngôn ngữ và các bản đồ dịch thuật tương ứng cho từng vùng quốc gia.
     /// Chúng tôi thiết lập tiếng Việt làm ngôn ngữ mặc định khi ứng dụng bắt đầu khởi chạy để tối ưu hóa trải nghiệm cho nhóm đối tượng người dùng chính.
@@ -279,6 +283,20 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     _localization.onTranslatedLanguage = _onTranslatedLanguage;
   }
 
+  /// Hiện thẻ tải bản vá khi có bản mới; thẻ tự cập nhật theo tiến trình.
+  void _onOtaPhase() {
+    final context = UtilsHelper.navigatorKey.currentContext;
+    if (!_splashDone || ShorebirdService.instance.phase.value == OtaPhase.idle || context == null) return;
+    showOtaUpdateCard(context);
+  }
+
+  void _leaveSplash(String routeName) {
+    _splashDone = true;
+    UtilsHelper.navigatorKey.currentState?.pushReplacementNamed(routeName);
+    // Splash hết thời gian chờ mà patch còn đang tải: theo dõi tiếp bằng thẻ.
+    if (ShorebirdService.instance.phase.value == OtaPhase.downloading) _onOtaPhase();
+  }
+
   /// _onTranslatedLanguage - Callback khi language thay đổi
   ///
   /// Phương thức này được gọi khi user chọn language khác.
@@ -291,6 +309,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    ShorebirdService.instance.phase.removeListener(_onOtaPhase);
     super.dispose();
   }
 
@@ -344,6 +363,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               debugShowCheckedModeBanner: false,
               // home: const SplashV1Screen(),
               onGenerateRoute: Routes.generateRoute,
+              onGenerateInitialRoutes: (routeName) => [
+                MaterialPageRoute<void>(
+                  builder: (_) => OtaSplashScreen(onDone: () => _leaveSplash(routeName)),
+                ),
+              ],
             );
           },
         ),

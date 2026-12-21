@@ -271,10 +271,10 @@ AppLocalizations.of(context)?.localizedString
 **Account:** `tuanvm37@fpt.com`
 
 **Flow:**
-1. **ShorebirdService** singleton checks for updates (debounced 15 min)
-2. **Auto-download** if update available
-3. **SnackBar prompt** to restart app
-4. **Auto-restart** on user consent
+1. **OtaSplashScreen** checks at launch; **ShorebirdService** checks again on resume (debounced 15 min)
+2. **Background download** if a patch is available; errors go to AppTalker
+3. **Card** (`ota_update_card.dart`) shows estimated progress, then a restart button
+4. **Restart on tap:** Android relaunches; iOS exits and posts a notification to reopen
 
 ## Git Workflow
 
