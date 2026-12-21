@@ -68,7 +68,7 @@ Có thể set env `BUNDLETOOL_JAR=/path/to/bundletool.jar` nếu đặt nơi kh�
 learn_flutter/
 ├── pubspec.yaml             # version: x.y.z+build (CFBundleShortVersionString / versionName)
 ├── shorebird.yaml           # app_id
-├── .fvmrc                   # { "flutter": "3.29.3" }
+├── .fvmrc                   # { "flutter": "3.35.7" }
 ├── Gemfile / Gemfile.lock   # fastlane + plugins
 ├── android/
 │   ├── build.gradle         # repos + namespace inject + JVM 17
@@ -212,63 +212,28 @@ end
 
 ## 5. Scripts
 
-### 5.1 `fastlane/release_ios.sh`
+### 5.1 `fastlane/release_ios.sh`, `fastlane/release_android.sh`
+
+- Phiên bản Flutter chỉ lấy từ `.fvmrc`; thiếu file thì dừng, không dùng giá trị mặc định.
+- Kiểm tra `shorebird`, `bundle` và gem trước khi build.
+- Tham số thêm được chuyển cho `shorebird release`, vd `--dry-run` (không upload gì, kể cả Firebase).
+
+### 5.2 `fastlane/patch.sh`
 
 ```bash
-#!/bin/bash
-set -e
-PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$PROJECT_ROOT"
-
-echo "🚀 Starting iOS Shorebird Release..."
-
-# Sync Generated.xcconfig với pubspec.yaml (workaround bug Flutter 3.29.3 không tự regen)
-bash scripts/sync_ios_generated_xcconfig.sh
-
-if [ -f .fvmrc ]; then
-  FLUTTER_VERSION=$(grep -o '"flutter": "[^"]*' .fvmrc | cut -d'"' -f4)
-  shorebird release ios --flutter-version=$FLUTTER_VERSION --export-method enterprise --no-codesign
-else
-  shorebird release ios --flutter-version=3.29.3 --export-method enterprise --no-codesign
-fi
-
-bundle exec fastlane ios enterprise
-echo "✅ iOS Release Pipeline Completed!"
+fastlane/patch.sh                                  # iOS + Android, chọn release
+fastlane/patch.sh ios --release-version=1.0.10+3   # không hỏi
+fastlane/patch.sh both --track=staging             # chưa tới tất cả user
+fastlane/patch.sh both --dry-run                   # chỉ build, không upload
 ```
 
-### 5.2 `fastlane/release_android.sh`
+- Danh sách chỉ gồm release đang active trên mọi platform được chọn.
+- Không truyền `--allow-native-diffs`: thay đổi native không nằm trong patch và có thể gây crash. Cần release mới.
+- Nếu dừng giữa chừng, script in platform đã patch xong. Chạy lại với đúng platform còn thiếu.
 
-```bash
-#!/bin/bash
-set -e
-PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$PROJECT_ROOT"
+### 5.3 `fastlane/scripts_test.sh`
 
-echo "🚀 Starting Android Shorebird Release..."
-
-if [ -f .fvmrc ]; then
-  FLUTTER_VERSION=$(grep -o '"flutter": "[^"]*' .fvmrc | cut -d'"' -f4)
-  shorebird release android --flutter-version=$FLUTTER_VERSION
-else
-  shorebird release android
-fi
-
-bundle exec fastlane android enterprise
-echo "✅ Android Release Pipeline Completed!"
-```
-
-### 5.3 `fastlane/patch.sh`
-
-```bash
-#!/bin/bash
-set -e
-PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$PROJECT_ROOT"
-
-PLATFORM=${1:-both}
-[ "$PLATFORM" = "ios" ]     || [ "$PLATFORM" = "both" ] && shorebird patch ios     --flutter-version=$(grep -o '"flutter": "[^"]*' .fvmrc | cut -d'"' -f4)
-[ "$PLATFORM" = "android" ] || [ "$PLATFORM" = "both" ] && shorebird patch android --flutter-version=$(grep -o '"flutter": "[^"]*' .fvmrc | cut -d'"' -f4)
-```
+Chạy các script trên với CLI giả, không upload gì. Chạy sau mỗi lần sửa script.
 
 ### 5.4 `scripts/sync_ios_generated_xcconfig.sh`
 

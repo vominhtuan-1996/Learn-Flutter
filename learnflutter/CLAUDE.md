@@ -110,6 +110,6 @@ Detailed rules live in `docs/claude/`:
 - **No code generation:** Uses `equatable` not `freezed` for value equality (`freezed_annotation` present but optional).
 - **Features are demos:** Not all production-grade. Each module explores a specific library/pattern.
 - **Dual state management:** Cubits and Riverpod coexist — don't consolidate unless asked.
-- **Shorebird Flutter version** (3.44.0) differs from FVM project version (3.35.7). Build scripts (`fastlane/release_ios.sh`, `patch.sh`) still pass `--flutter-version=3.29.3` — not yet synced with `.fvmrc`.
+- **Shorebird Flutter version:** `fastlane/release_*.sh` read it from `.fvmrc`; patches use the version of their release. Run `fastlane/scripts_test.sh` after editing these scripts (fake CLIs, no upload).
 - **ONNX on iOS:** official onnxruntime pod CDN (`download.onnxruntime.ai`) is broken, so `ios/Podfile` overrides `onnxruntime-c` / `onnxruntime-objc` 1.23.0 with podspecs in `ios/LocalPods/` that pull the same binaries and sources from GitHub. The Dart package is `onnxruntime_v2` (sync FFI API, supports int8 tensors). Keep the pod version matched to the one `onnxruntime_v2` pins.
 - **Commit convention:** Conventional Commits — `feat`, `fix`, `refactor`, `test`, `docs`, `style`.

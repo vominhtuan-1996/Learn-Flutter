@@ -1,99 +1,75 @@
 #!/bin/bash
-# Shorebird OTA Patch — interactive version picker.
+# Usage: fastlane/patch.sh [ios|android|both] [shorebird flags...]
 #
-# Flow:
-#   1. List tất cả release từ Shorebird Cloud.
-#   2. User chọn 1 release version (qua fzf nếu có, hoặc menu số).
-#   3. Auto patch iOS + Android cho version đó, KHÔNG có prompt nào nữa.
+#   fastlane/patch.sh                                  # both, pick a release
+#   fastlane/patch.sh ios --release-version=1.0.10+3   # no picker
+#   fastlane/patch.sh both --track=staging             # not to all users yet
+#   fastlane/patch.sh both --dry-run                   # build only, no upload
 #
-# Cờ env tuỳ chọn:
-#   PLATFORM=ios|android|both   (mặc định: both)
+# Shorebird builds a patch with the Flutter version of its release, so .fvmrc is
+# not used. --allow-native-diffs is not passed on purpose: native changes cannot
+# ship in a patch and can crash the app. They need a new release.
+source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 
-set -e
+platform=${PLATFORM:-both}
+case "${1:-}" in
+  ios | android | both) platform=$1; shift ;;
+  "" | -*) ;;
+  *) die "Platform không hợp lệ: $1 (ios, android hoặc both)" ;;
+esac
+case "$platform" in
+  ios | android) platforms=("$platform") ;;
+  both) platforms=(ios android) ;;
+  *) die "PLATFORM không hợp lệ: $platform" ;;
+esac
+need shorebird
 
-PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$PROJECT_ROOT"
-
-PLATFORM=${PLATFORM:-both}
-
-# ─── 1. Detect Flutter version ──────────────────────────────────────────────
-if [ -f .fvmrc ]; then
-  FLUTTER_VERSION=$(grep '"flutter":' .fvmrc | sed -E 's/.*"flutter": *"([^"]+)".*/\1/')
-  echo "🎯 Flutter version: $FLUTTER_VERSION"
-else
-  FLUTTER_VERSION=3.29.3
-  echo "⚠️ .fvmrc không tìm thấy, dùng default $FLUTTER_VERSION"
-fi
-
-# ─── 2. Fetch releases list ─────────────────────────────────────────────────
-echo "📡 Lấy danh sách release từ Shorebird Cloud..."
-
-# Lọc dòng "<id>  <version>  <status>  <flutter>" — bỏ log "Starting/Done"
-RELEASES=$(shorebird releases list 2>/dev/null \
-  | grep -E '^[0-9]+[[:space:]]+[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+' \
-  | awk '{ printf "%-10s  %-12s  %s\n", $1, $2, substr($0, index($0,$3)) }')
-
-if [ -z "$RELEASES" ]; then
-  echo "❌ Không có release nào. Tạo release trước bằng fastlane/release_*.sh."
-  exit 1
-fi
-
-# ─── 3. Pick a version ──────────────────────────────────────────────────────
-echo ""
-echo "👇 Chọn release để patch (latest ở trên cùng):"
-echo ""
-
-if command -v fzf >/dev/null 2>&1; then
-  SELECTED=$(echo "$RELEASES" | fzf \
-    --height=60% --reverse --border \
-    --header="ID         VERSION       PLATFORMS / FLUTTER" \
-    --prompt="Pick release > ")
-else
-  # Fallback menu số
-  IFS=$'\n' read -d '' -r -a LINES <<< "$RELEASES" || true
-  printf "%-3s  %s\n" "#" "ID        VERSION       PLATFORMS / FLUTTER"
-  for i in "${!LINES[@]}"; do
-    printf "%-3s  %s\n" "$((i+1))" "${LINES[$i]}"
+# Prints the chosen version. Only offers releases that have every platform.
+pick_release() {
+  local output releases line i choice
+  # Not hiding the error: an expired login must not look like "no releases".
+  output=$(shorebird releases list 2>&1) || {
+    echo "$output" >&2
+    die "Không lấy được danh sách release. Nếu do đăng nhập: shorebird login"
+  }
+  # Lines look like: 42  1.0.0+1  android: active, ios: draft  3.27.0
+  releases=$(echo "$output" | grep -E '^ *[0-9]+ +[0-9]+\.[0-9]+\.[0-9]+' || true)
+  for i in "${platforms[@]}"; do
+    releases=$(echo "$releases" | grep -E "[ ,]$i: *active" || true)
   done
-  echo ""
-  read -p "Nhập số thứ tự (1-${#LINES[@]}): " IDX
-  if ! [[ "$IDX" =~ ^[0-9]+$ ]] || (( IDX < 1 || IDX > ${#LINES[@]} )); then
-    echo "❌ Lựa chọn không hợp lệ."
-    exit 1
+  [ -n "$releases" ] || die "Không có release nào đang active cho: ${platforms[*]}"
+
+  if command -v fzf >/dev/null 2>&1 && [ -t 0 ]; then
+    line=$(echo "$releases" | fzf --height=60% --reverse --border \
+      --prompt="Release > ") || die "Đã huỷ."
+  else
+    echo "$releases" | nl -w3 -s'  ' >&2
+    read -r -p "Nhập số thứ tự: " choice || die "Đã huỷ."
+    [[ "$choice" =~ ^[1-9][0-9]*$ ]] || die "Lựa chọn không hợp lệ."
+    line=$(echo "$releases" | sed -n "${choice}p")
+    [ -n "$line" ] || die "Lựa chọn không hợp lệ."
   fi
-  SELECTED="${LINES[$((IDX-1))]}"
+  echo "$line" | awk '{print $2}'
+}
+
+has_version=false
+for arg in "$@"; do
+  case "$arg" in --release-version | --release-version=*) has_version=true ;; esac
+done
+if ! $has_version; then
+  version=$(pick_release)
+  set -- "--release-version=$version" "$@"
 fi
 
-if [ -z "$SELECTED" ]; then
-  echo "❌ Không chọn gì. Huỷ."
-  exit 0
-fi
-
-# Parse version "x.y.z+build" (cột 2)
-VERSION=$(echo "$SELECTED" | awk '{print $2}')
-
-if [ -z "$VERSION" ]; then
-  echo "❌ Không parse được version từ dòng: $SELECTED"
-  exit 1
-fi
-
-echo ""
-echo "✅ Đã chọn: release version $VERSION"
-echo ""
-
-# ─── 4. Auto patch — không prompt thêm ──────────────────────────────────────
-COMMON_FLAGS="--release-version=$VERSION \
-  --allow-native-diffs --allow-asset-diffs"
-
-if [ "$PLATFORM" = "ios" ] || [ "$PLATFORM" = "both" ]; then
-  echo "🍎 Patching iOS..."
-  shorebird patch ios --export-method enterprise --no-codesign $COMMON_FLAGS
-fi
-
-if [ "$PLATFORM" = "android" ] || [ "$PLATFORM" = "both" ]; then
-  echo "🤖 Patching Android..."
-  shorebird patch android $COMMON_FLAGS
-fi
-
-echo ""
-echo "✅ OTA Patch hoàn tất cho version $VERSION ($PLATFORM)."
+finished=""
+trap '[ $? -eq 0 ] || echo "❌ Patch dừng giữa chừng. Đã xong: ${finished:-chưa có}" >&2' EXIT
+for target in "${platforms[@]}"; do
+  echo "📦 Patch $target: $*"
+  if [ "$target" = ios ]; then
+    shorebird patch ios --export-method=enterprise --no-codesign "$@"
+  else
+    shorebird patch android "$@"
+  fi
+  finished="$finished $target"
+done
+echo "✅ Patch xong:$finished"

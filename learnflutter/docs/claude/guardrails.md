@@ -28,8 +28,7 @@
    - Users deserve feedback
 
 7. **Modify Shorebird version** — Must match FVM version
-   - FVM: 3.29.3
-   - Shorebird: `--flutter-version=3.29.3`
+   - `.fvmrc` is the only source; `fastlane/release_*.sh` read it
    - Mismatch breaks OTA updates
 
 8. **Use system `flutter` command** — Always use FVM
