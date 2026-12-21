@@ -169,6 +169,8 @@ dependencies:
   restart_app: ^1.8.3
   opencv_dart: ^1.4.5
   onnxruntime_v2: ^1.23.2+2
+  json_rpc_2: ^4.1.0
+  web_socket_channel: ^3.0.3
   audioplayers: ^6.7.1
   # flutter_map_tappable_polygon:
   #   git:
