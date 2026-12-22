@@ -26,6 +26,7 @@ class AnimatedTapButtonBuilder extends StatelessWidget {
     this.haptic = TapHaptic.medium,
     this.duration = const Duration(milliseconds: 200),
     this.curve = Curves.easeOutCubic,
+    this.minPressedDuration = const Duration(milliseconds: 120),
   });
 
   final Widget? child;
@@ -49,6 +50,9 @@ class AnimatedTapButtonBuilder extends StatelessWidget {
   final Duration duration;
   final Curve curve;
 
+  /// Giữ pressed tối thiểu: tap nhanh (~50ms) vẫn chạy đủ animation lún xuống.
+  final Duration? minPressedDuration;
+
   void _vibrate() => switch (haptic) {
         TapHaptic.none => null,
         TapHaptic.selection => HapticFeedback.selectionClick(),
@@ -67,6 +71,7 @@ class AnimatedTapButtonBuilder extends StatelessWidget {
       duration: duration,
       opacity: isEnabled ? 1 : 0.45,
       child: AnimatedTapBuilder(
+        minPressedDuration: minPressedDuration,
         onLongPress: isEnabled ? onLongPress : null,
         onTap: isEnabled && onTap != null
             ? () {
