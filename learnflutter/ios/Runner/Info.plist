@@ -57,6 +57,8 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NFCReaderUsageDescription</key>
+	<string>Dùng NFC để đọc thông tin thẻ/tag.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Camera access is required for AR scanning and camera features.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
@@ -115,6 +117,10 @@
 				<string>ShareMedia-com.fpt.isc.prod</string>
 			</array>
 		</dict>
+	</array>
+	<key>com.apple.developer.nfc.readersession.iso7816.select-identifiers</key>
+	<array>
+		<string>D2760000850101</string>
 	</array>
 </dict>
 </plist>
