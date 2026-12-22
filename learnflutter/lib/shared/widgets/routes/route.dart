@@ -151,6 +151,7 @@ import 'package:learnflutter/shared/widgets/navigation/story_router/story_page_c
 import 'package:learnflutter/shared/widgets/navigation/story_router/story_route.dart';
 import 'package:learnflutter/features/games/tic_tac_toe/screens/game_screen.dart';
 import 'package:learnflutter/features/games/rubik/screens/rubik_screen.dart';
+import 'package:learnflutter/features/games/turbo_lane/turbo_lane_screen.dart';
 import 'package:learnflutter/features/news/presentation/news_screen.dart';
 import 'package:learnflutter/features/onboarding/screens/splash_v1_screen.dart';
 import 'package:learnflutter/features/onboarding/screens/onboarding_step1_screen.dart';
@@ -439,6 +440,7 @@ class Routes {
 
   // game rubik
   static const String rubikGame = 'rubik_game';
+  static const String turboLaneGame = 'turbo_lane_game';
 
   // talker logger example
   static const String talkerScreen = 'talker_example_screen';
@@ -463,6 +465,11 @@ class Routes {
         return MaterialPageRoute(
           settings: RouteSettings(name: rubikGame),
           builder: (_) => const RubikScreen(),
+        );
+      case turboLaneGame:
+        return MaterialPageRoute(
+          settings: RouteSettings(name: turboLaneGame),
+          builder: (_) => const TurboLaneScreen(),
         );
       case ticTacToeGame:
         return MaterialPageRoute(

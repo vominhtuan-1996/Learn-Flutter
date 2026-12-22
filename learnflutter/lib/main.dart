@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -54,6 +55,8 @@ void main() {
   /// Việc khởi tạo sớm này giúp ứng dụng có thể xử lý chính xác các sự kiện hệ thống và chuẩn bị một môi trường vận hành ổn định cho các thành phần UI phía sau.
   /// Đây là một bước chuẩn bị bắt buộc nhằm tránh các lỗi tiềm ẩn khi ứng dụng cố gắng giao tiếp với các dịch vụ cấp thấp của hệ điều hành.
   WidgetsFlutterBinding.ensureInitialized();
+  // Info.plist cho phép xoay ngang để màn game (Turbo Lane) quay ngang được; mặc định cả app vẫn dọc.
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Khởi tạo Workmanager cho các task chạy ngầm (như gửi log định kỳ)
   Workmanager().initialize(
     callbackDispatcher,
