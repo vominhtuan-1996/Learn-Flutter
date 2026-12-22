@@ -66,12 +66,23 @@ class LoadingEffectsScreen extends StatelessWidget {
                       if (kind.hasProgress == hasProgress && kind.isAdvanced == advanced)
                         _Tile(
                           title: kind.title,
-                          page: LoaderKindPage(kind: kind),
+                          page: LoaderKindPage.of(kind),
                           preview: LoaderView(paint: kind.paint, loop: loop),
                         ),
                   ],
                 ),
               ],
+              const _Title('Siêu nâng cao · GPU shader'),
+              _Grid(
+                tiles: [
+                  for (final kind in GpuLoaderKind.values)
+                    _Tile(
+                      title: kind.title,
+                      page: LoaderKindPage(title: kind.title, paint: kind.paint, hasProgress: kind.hasProgress),
+                      preview: LoaderView(paint: kind.paint, loop: loop),
+                    ),
+                ],
+              ),
               SliverPadding(
                 padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(context).bottom),
               ),

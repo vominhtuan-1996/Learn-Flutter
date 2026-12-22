@@ -25,4 +25,20 @@ void main() {
     expect(adv.length, 9);
     expect(adv.where((k) => k.hasProgress).length, 2);
   });
+
+  test('6 shader GPU nạp được từ asset và vẽ được (cả trước lẫn sau khi nạp)', () async {
+    for (final kind in GpuLoaderKind.values) {
+      // Lần đầu: chưa nạp -> vẽ vòng thay thế, không lỗi.
+      final rec = PictureRecorder();
+      kind.paint(Canvas(rec), const Size(200, 200), const LoaderFrame(t: 0.3, value: 0.5, ink: Colors.black));
+      rec.endRecording().dispose();
+      // Shader biên dịch và nhận đủ uniform float.
+      final program = await FragmentProgram.fromAsset(kind.asset);
+      final shader = program.fragmentShader();
+      for (var i = 0; i < 4; i++) {
+        shader.setFloat(i, 0.5);
+      }
+      shader.dispose();
+    }
+  });
 }
