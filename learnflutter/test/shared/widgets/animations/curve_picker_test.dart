@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:learnflutter/features/popover/popover_scren.dart';
+import 'package:learnflutter/shared/widgets/animations/curve_picker.dart';
 
 void main() {
   test('SpringCurve: 0→1, nảy vượt đích khi damping < 1, gần đích ở cuối', () {
