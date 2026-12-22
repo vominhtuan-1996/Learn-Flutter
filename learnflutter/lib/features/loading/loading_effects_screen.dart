@@ -6,6 +6,7 @@ import 'package:learnflutter/features/loading/widgets/loader_paints.dart';
 import 'package:learnflutter/features/loading/widgets/loop_builder.dart';
 import 'package:learnflutter/features/loading/widgets/reveal.dart';
 import 'package:learnflutter/features/loading/widgets/shimmer_effects.dart';
+import 'package:learnflutter/shared/widgets/feedback/liquid_loading_dialog.dart';
 
 /// Every shimmer and loader, all running.
 class LoadingEffectsScreen extends StatelessWidget {
@@ -14,6 +15,11 @@ class LoadingEffectsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Hiệu ứng loading')),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => _demoDialog(context),
+          icon: const Icon(Icons.water_drop_outlined),
+          label: const Text('Thử dialog loading'),
+        ),
         body: LoopBuilder(
           builder: (context, loop) => CustomScrollView(
             slivers: [
@@ -90,6 +96,21 @@ class LoadingEffectsScreen extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// Mô phỏng một tác vụ 3 bước để xem dialog giọt lỏng: đổi lời nhắn giữa chừng, bấm Huỷ để dừng.
+Future<void> _demoDialog(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
+  var cancelled = false;
+  final handle = LiquidLoadingDialog.show(context, message: 'Đang kết nối…', onCancel: () => cancelled = true);
+  for (final step in ['Đang tải dữ liệu…', 'Sắp xong…']) {
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    if (!handle.isOpen) break;
+    handle.message.value = step;
+  }
+  await Future<void>.delayed(const Duration(milliseconds: 1400));
+  handle.close();
+  messenger.showSnackBar(SnackBar(content: Text(cancelled ? 'Đã huỷ' : 'Tải xong')));
 }
 
 class _Title extends StatelessWidget {

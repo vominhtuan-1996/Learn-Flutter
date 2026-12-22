@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'package:learnflutter/shared/widgets/feedback/liquid_loading_dialog.dart';
+
 import 'loader_paints.dart' show LoaderFrame, LoaderPaint;
 
 /// Loader chạy bằng fragment shader trên GPU (thư mục shaders/loaders).
@@ -42,6 +44,14 @@ LoaderPaint shaderLoader(String asset, {bool showPercent = false}) {
       tp.dispose();
     }
   };
+}
+
+/// Giọt lỏng ngọc trai (cùng shader với [LiquidLoadingDialog]), tông tím; tự nhận nền tối qua màu ink.
+void liquidLoaderPaint(Canvas canvas, Size size, LoaderFrame frame) {
+  final program = _ShaderCache.get('shaders/liquid_loader.frag');
+  if (program == null) return;
+  final dark = frame.ink.computeLuminance() > 0.5;
+  LiquidPainter.paintFrame(canvas, size, program, frame.t, const Color(0xFF8B5CF6), dark);
 }
 
 class _ShaderCache {

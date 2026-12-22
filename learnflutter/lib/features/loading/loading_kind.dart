@@ -71,6 +71,7 @@ enum LoaderKind {
 /// Loader chạy bằng fragment shader trên GPU — tách enum riêng vì hàm vẽ được tạo lúc chạy.
 enum GpuLoaderKind {
   torus('Vòng xuyến 3D', 'shaders/loaders/torus.frag'),
+  liquidMetal('Giọt lỏng (dialog)', 'shaders/liquid_loader.frag'),
   plasma('Cầu plasma', 'shaders/loaders/plasma_orb.frag'),
   tunnel('Đường hầm neon', 'shaders/loaders/neon_tunnel.frag'),
   kaleidoscope('Kính vạn hoa', 'shaders/loaders/kaleidoscope.frag'),
@@ -85,6 +86,6 @@ enum GpuLoaderKind {
   LoaderPaint get paint => _paints[index];
   static final _paints = [
     for (final k in values)
-      shaderLoader(k.asset, showPercent: k.hasProgress),
+      k == liquidMetal ? liquidLoaderPaint : shaderLoader(k.asset, showPercent: k.hasProgress),
   ];
 }
