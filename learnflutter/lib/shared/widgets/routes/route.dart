@@ -189,6 +189,7 @@ import 'package:learnflutter/features/camera_opencv/photo_measure_screen.dart';
 import 'package:learnflutter/features/camera_opencv/camera_object_detect_screen.dart';
 import 'package:learnflutter/features/camera_opencv/camera_opencv_screen.dart';
 import 'package:learnflutter/features/dartcv/dartcv_demo_screen.dart';
+import 'package:learnflutter/features/rubik_solver/screens/rubik_solver_screen.dart';
 import 'package:learnflutter/features/language_switch/language_switch_screen.dart';
 // import 'package:path/path.dart';
 
@@ -238,6 +239,7 @@ class Routes {
   static const String snackBarScreen = "/snack_bar_screen";
   static const String pageLoadingScreen = "/page_loading_screen";
   static const String cameraScreen = "/camera_screen";
+  static const String rubikSolver = 'rubik_solver';
   static const String openFileScreen = "/open_file_screen";
   static const String pathProviderScreen = "/path_provider_screen";
   static const String webBrowserScreen = "/web_browser_screen";
@@ -561,6 +563,11 @@ class Routes {
         return MaterialPageRoute(
           settings: const RouteSettings(name: dartcvDemo),
           builder: (_) => const DartCVDemoScreen(),
+        );
+      case rubikSolver:
+        return MaterialPageRoute(
+          settings: RouteSettings(name: rubikSolver),
+          builder: (_) => const RubikSolverScreen(),
         );
       case cameraOpencv:
         return MaterialPageRoute(
