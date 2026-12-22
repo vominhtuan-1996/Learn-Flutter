@@ -1,4 +1,5 @@
 import 'package:learnflutter/features/loading/widgets/loader_paints.dart';
+import 'package:learnflutter/features/loading/widgets/loader_paints_advanced.dart';
 import 'package:learnflutter/features/loading/widgets/reveal.dart';
 import 'package:learnflutter/features/loading/widgets/shimmer_effects.dart';
 
@@ -43,13 +44,25 @@ enum LoaderKind {
   galaxy('Thiên hà', galaxyLoader),
   liquid('Bình nước', liquidProgress, hasProgress: true),
   button('Nút tải', buttonProgress, hasProgress: true),
-  beads('Vòng hạt', beadsProgress, hasProgress: true);
+  beads('Vòng hạt', beadsProgress, hasProgress: true),
+  dna('Xoắn kép DNA', dnaLoader, isAdvanced: true),
+  sphere('Cầu hạt 3D', sphereLoader, isAdvanced: true),
+  tesseract('Siêu khối', tesseractLoader, isAdvanced: true),
+  vortex('Lỗ đen', vortexLoader, isAdvanced: true),
+  pendulum('Sóng con lắc', pendulumWaveLoader, isAdvanced: true),
+  equalizer('Sóng nhạc', equalizerLoader, isAdvanced: true),
+  spirograph('Spirograph', spirographLoader, isAdvanced: true),
+  battery('Pin sạc', batteryProgress, hasProgress: true, isAdvanced: true),
+  gauge('Đồng hồ tốc độ', gaugeProgress, hasProgress: true, isAdvanced: true);
 
-  const LoaderKind(this.title, this.paint, {this.hasProgress = false});
+  const LoaderKind(this.title, this.paint, {this.hasProgress = false, this.isAdvanced = false});
 
   final String title;
   final LoaderPaint paint;
 
   /// Shows how much is done, rather than only that something is going on.
   final bool hasProgress;
+
+  /// Nhóm "Nâng cao": 3D, hạt, sóng.
+  final bool isAdvanced;
 }
