@@ -35,7 +35,9 @@ void main() {
       // Shader biên dịch và nhận đủ uniform float.
       final program = await FragmentProgram.fromAsset(kind.asset);
       final shader = program.fragmentShader();
-      for (var i = 0; i < 4; i++) {
+      // Giọt lỏng có 7 uniform (thêm tint rgb + dark), các shader khác 4.
+      final count = kind == GpuLoaderKind.liquidMetal ? 7 : 4;
+      for (var i = 0; i < count; i++) {
         shader.setFloat(i, 0.5);
       }
       shader.dispose();

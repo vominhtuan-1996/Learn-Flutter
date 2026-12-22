@@ -219,6 +219,7 @@ flutter:
     - shaders/loaders/neon_tunnel.frag
     - shaders/loaders/fire_ring.frag
     - shaders/loaders/kaleidoscope.frag
+    - shaders/liquid_loader.frag
 
   assets:
     - assets/images/
