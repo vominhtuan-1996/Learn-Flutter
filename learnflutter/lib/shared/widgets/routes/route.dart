@@ -7,6 +7,7 @@ import 'package:learnflutter/features/scene_3d_test/screens/scene_3d_test_screen
 import 'package:learnflutter/features/house_viewer/screens/house_viewer_screen.dart';
 import 'package:learnflutter/features/json_rpc/screens/json_rpc_screen.dart';
 import 'package:learnflutter/features/match_entry/screens/match_entry_screen.dart';
+import 'package:learnflutter/features/nfc_scan/nfc_scan_screen.dart';
 import 'package:learnflutter/features/loading/hud_screen.dart';
 import 'package:learnflutter/features/loading/loading_effects_screen.dart';
 import 'package:learnflutter/features/loading/shimmer_demo_screen.dart';
@@ -295,6 +296,7 @@ class Routes {
   static const String pickFile = "pick_file_screen";
   static const String matchEntry = "match_entry_screen";
   static const String scanScreen = 'scan_screen';
+  static const String nfcScan = 'nfc_scan_screen';
   static const String segmented = 'segmented_widget';
   static const String balanceBar = 'balanece_bar';
   static const String treeScreen = 'tree_view_screen';
@@ -1186,6 +1188,8 @@ class Routes {
           routeSettings: RouteSettings(name: matchEntry),
           builder: (_) => const MatchEntryScreen(),
         );
+      case nfcScan:
+        return SlideRightRoute(routeSettings: RouteSettings(name: nfcScan), builder: (_) => const NfcScanScreen());
       case scanScreen:
         return SlideRightRoute(routeSettings: RouteSettings(name: scanScreen), builder: (_) => ScanScreen());
       case segmented:
