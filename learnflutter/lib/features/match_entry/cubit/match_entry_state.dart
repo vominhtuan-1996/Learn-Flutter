@@ -46,16 +46,13 @@ class MatchEntryState extends Equatable {
   });
 
   // Computed properties
-  bool get isFormValid =>
-      playerA != null && playerB != null && playerA!.id != playerB!.id;
+  bool get isFormValid => playerA != null && playerB != null && playerA!.id != playerB!.id;
 
   List<String> get validationIssues {
     final issues = <String>[];
     if (playerA == null) issues.add('Chọn cầu thủ A');
     if (playerB == null) issues.add('Chọn cầu thủ B');
-    if (playerA != null &&
-        playerB != null &&
-        playerA!.id == playerB!.id) {
+    if (playerA != null && playerB != null && playerA!.id == playerB!.id) {
       issues.add('Hai cầu thủ phải khác nhau');
     }
     return issues;
@@ -81,6 +78,8 @@ class MatchEntryState extends Equatable {
   MatchEntryState copyWith({
     PlayerModel? playerA,
     PlayerModel? playerB,
+    bool clearPlayerA = false,
+    bool clearPlayerB = false,
     String? discipline,
     String? round,
     int? bestOf,
@@ -98,8 +97,8 @@ class MatchEntryState extends Equatable {
     String? publishError,
   }) {
     return MatchEntryState(
-      playerA: playerA ?? this.playerA,
-      playerB: playerB ?? this.playerB,
+      playerA: clearPlayerA ? null : (playerA ?? this.playerA),
+      playerB: clearPlayerB ? null : (playerB ?? this.playerB),
       discipline: discipline ?? this.discipline,
       round: round ?? this.round,
       bestOf: bestOf ?? this.bestOf,

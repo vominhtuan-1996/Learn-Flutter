@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:learnflutter/features/match_entry/models/player_model.dart';
 import 'package:learnflutter/features/match_entry/constants/match_entry_colors.dart';
 
@@ -42,16 +43,12 @@ class _PlayerComboDropdownState extends State<PlayerComboDropdown> {
     final q = query.toLowerCase().trim();
     setState(() {
       if (q.isEmpty) {
-        _filteredPlayers = widget.players
-            .where((p) => p.id != widget.excludePlayerId)
-            .toList();
+        _filteredPlayers = widget.players.where((p) => p.id != widget.excludePlayerId).toList();
       } else {
         _filteredPlayers = widget.players
             .where((p) =>
                 p.id != widget.excludePlayerId &&
-                (p.name.toLowerCase().contains(q) ||
-                    p.country.toLowerCase().contains(q) ||
-                    p.seed.toString() == q))
+                (p.name.toLowerCase().contains(q) || p.country.toLowerCase().contains(q) || p.seed.toString() == q))
             .toList();
       }
     });
@@ -113,10 +110,7 @@ class _PlayerComboDropdownState extends State<PlayerComboDropdown> {
                     final player = _filteredPlayers[index];
                     return _PlayerOption(
                       player: player,
-                      onTap: () {
-                        widget.onSelect(player);
-                        Navigator.pop(context);
-                      },
+                      onTap: () => widget.onSelect(player),
                     );
                   },
                 ),
@@ -160,8 +154,7 @@ class _PlayerOption extends StatelessWidget {
               child: Center(
                 child: Text(
                   player.initials,
-                  style: const TextStyle(
-                    fontFamily: 'Bebas Neue',
+                  style: GoogleFonts.bebasNeue(
                     fontSize: 14,
                     color: Color(0xFF0A0C16),
                   ),
@@ -184,8 +177,7 @@ class _PlayerOption extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     'Hạt giống ${_padSeed(player.seed)} · ${player.country} · Hạng TG №${player.rank}',
-                    style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                    style: GoogleFonts.jetBrainsMono(
                       fontSize: 10,
                       letterSpacing: 0.1,
                       color: MatchEntryColors.textSecondary,
@@ -196,8 +188,7 @@ class _PlayerOption extends StatelessWidget {
             ),
             Text(
               player.handedness,
-              style: const TextStyle(
-                fontFamily: 'JetBrains Mono',
+              style: GoogleFonts.jetBrainsMono(
                 fontSize: 10.5,
                 color: MatchEntryColors.textSecondary,
                 letterSpacing: 0.1,
