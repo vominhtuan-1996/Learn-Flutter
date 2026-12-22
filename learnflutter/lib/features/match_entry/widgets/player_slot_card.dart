@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:learnflutter/features/match_entry/models/player_model.dart';
 import 'package:learnflutter/features/match_entry/constants/match_entry_colors.dart';
 
@@ -23,9 +24,7 @@ class PlayerSlotCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
-          color: isFilled
-              ? MatchEntryColors.borderDefault
-              : MatchEntryColors.borderDefault.withOpacity(0.5),
+          color: isFilled ? MatchEntryColors.borderDefault : MatchEntryColors.borderDefault.withOpacity(0.5),
           width: isFilled ? 1.5 : 1.5,
           style: isFilled ? BorderStyle.solid : BorderStyle.solid,
         ),
@@ -36,7 +35,7 @@ class PlayerSlotCard extends StatelessWidget {
         onTap: !isFilled ? onEmpty : null,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(14),
           child: isFilled
               ? _FilledSlot(
                   player: player!,
@@ -59,8 +58,7 @@ class _EmptySlot extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment:
-          isRight ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      crossAxisAlignment: isRight ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Container(
           width: 42,
@@ -102,97 +100,72 @@ class _FilledSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final align = isRight ? CrossAxisAlignment.end : CrossAxisAlignment.start;
     return Stack(
       children: [
-        Row(
-          textDirection: isRight ? TextDirection.rtl : TextDirection.ltr,
-          children: [
-            // Avatar
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [
-                    MatchEntryColors.limePrimary,
-                    MatchEntryColors.rustAccent,
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+        // Column thay Row: slot chỉ ~120px trên mobile, Row làm tên còn ~12px.
+        SizedBox(
+          width: double.infinity,
+          child: Column(
+            crossAxisAlignment: align,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [MatchEntryColors.limePrimary, MatchEntryColors.rustAccent],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                 ),
-              ),
-              child: Center(
-                child: Text(
-                  player.initials,
-                  style: const TextStyle(
-                    fontFamily: 'Bebas Neue',
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0A0C16),
-                    letterSpacing: 0.02,
+                child: Center(
+                  child: Text(
+                    player.initials,
+                    style: GoogleFonts.bebasNeue(fontSize: 22, color: MatchEntryColors.navyBg),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 14),
-            // Player info
-            Expanded(
-              child: Column(
-                crossAxisAlignment: isRight ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              const SizedBox(height: 10),
+              Text(
+                player.name,
+                style: GoogleFonts.bebasNeue(fontSize: 24, height: 0.95),
+                textAlign: isRight ? TextAlign.right : TextAlign.left,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 2,
+                alignment: isRight ? WrapAlignment.end : WrapAlignment.start,
                 children: [
-                  Text(
-                    player.name,
-                    style: const TextStyle(
-                      fontFamily: 'Bebas Neue',
-                      fontSize: 30,
-                      height: 0.95,
-                      letterSpacing: 0.01,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 10,
-                    direction: Axis.horizontal,
-                    runAlignment: isRight ? WrapAlignment.end : WrapAlignment.start,
-                    children: [
-                      _MetaTag('Hạt giống ${_padSeed(player.seed)}'),
-                      _MetaTag(player.country),
-                      _MetaTag(player.handedness),
-                      _MetaTag('${player.age}t'),
-                    ],
-                  ),
+                  _MetaTag('Hạt giống ${_padSeed(player.seed)}'),
+                  _MetaTag(player.country),
+                  _MetaTag(player.handedness),
+                  _MetaTag('${player.age}t'),
                 ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        // Remove button
+        // Nút xoá ở góc đối diện avatar để không đè lên nhau.
         Positioned(
-          top: 10,
-          right: isRight ? 10 : null,
-          left: isRight ? null : 10,
+          top: 0,
+          right: isRight ? null : 0,
+          left: isRight ? 0 : null,
           child: GestureDetector(
             onTap: () => onRemove(player),
             child: Container(
-              width: 22,
-              height: 22,
+              width: 28,
+              height: 28,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: MatchEntryColors.surfaceElevated,
                 border: Border.all(color: MatchEntryColors.borderDefault),
               ),
-              child: Center(
-                child: Text(
-                  '×',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: MatchEntryColors.textSecondary,
-                  ),
-                ),
-              ),
+              child: const Icon(Icons.close, size: 14, color: MatchEntryColors.textSecondary),
             ),
           ),
         ),
@@ -212,8 +185,7 @@ class _MetaTag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
-        fontFamily: 'JetBrains Mono',
+      style: GoogleFonts.jetBrainsMono(
         fontSize: 10.5,
         letterSpacing: 0.1,
         color: MatchEntryColors.textSecondary,

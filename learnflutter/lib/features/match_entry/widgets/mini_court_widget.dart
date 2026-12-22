@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:learnflutter/features/match_entry/constants/match_entry_colors.dart';
 
 class MiniCourtWidget extends StatelessWidget {
@@ -73,8 +74,7 @@ class MiniCourtWidget extends StatelessWidget {
               bottom: 12,
               child: Text(
                 label!,
-                style: const TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                style: GoogleFonts.jetBrainsMono(
                   fontSize: 10,
                   letterSpacing: 0.14,
                   color: Color.fromARGB(179, 243, 239, 230),

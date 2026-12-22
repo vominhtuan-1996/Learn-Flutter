@@ -33,9 +33,7 @@ class ValidationSummaryCard extends StatelessWidget {
             height: 24,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: _isValid
-                  ? MatchEntryColors.successGreen
-                  : MatchEntryColors.warningYellow,
+              color: _isValid ? MatchEntryColors.successGreen : MatchEntryColors.warningYellow,
             ),
             child: Center(
               child: Text(

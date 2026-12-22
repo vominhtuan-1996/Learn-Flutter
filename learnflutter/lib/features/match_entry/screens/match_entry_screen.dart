@@ -8,7 +8,6 @@ import 'package:learnflutter/features/match_entry/widgets/match_preview_card.dar
 import 'package:learnflutter/features/match_entry/widgets/validation_summary_card.dart';
 import 'package:learnflutter/features/match_entry/widgets/mini_court_widget.dart';
 import 'package:learnflutter/features/match_entry/constants/match_entry_colors.dart';
-import 'package:learnflutter/app/theme/app_colors.dart';
 
 const double kMobileBreak = 768;
 const double kTabletBreak = 1100;
@@ -27,7 +26,16 @@ class _MatchEntryScreenState extends State<MatchEntryScreen> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => MatchEntryCubit(),
-      child: BlocBuilder<MatchEntryCubit, MatchEntryState>(
+      child: BlocConsumer<MatchEntryCubit, MatchEntryState>(
+        listenWhen: (a, b) => a.isPublished != b.isPublished || a.publishError != b.publishError,
+        listener: (context, state) {
+          final msg =
+              state.isPublished ? 'Đã công bố: ${state.playerA?.name} vs ${state.playerB?.name}' : state.publishError;
+          if (msg == null) return;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, content: Text(msg)));
+        },
         builder: (context, state) {
           return Scaffold(
             appBar: AppBar(
@@ -38,8 +46,7 @@ class _MatchEntryScreenState extends State<MatchEntryScreen> {
             body: LayoutBuilder(
               builder: (context, constraints) {
                 final isMobile = constraints.maxWidth <= kMobileBreak;
-                final isTablet =
-                    constraints.maxWidth <= kTabletBreak && !isMobile;
+                final isTablet = constraints.maxWidth <= kTabletBreak && !isMobile;
                 final isDesktop = !isMobile && !isTablet;
 
                 if (isDesktop) {
@@ -50,8 +57,7 @@ class _MatchEntryScreenState extends State<MatchEntryScreen> {
                   return _MobileLayout(
                     state: state,
                     showPreviewSheet: _showPreviewSheet,
-                    onTogglePreview: () =>
-                        setState(() => _showPreviewSheet = !_showPreviewSheet),
+                    onTogglePreview: () => setState(() => _showPreviewSheet = !_showPreviewSheet),
                   );
                 }
               },
@@ -97,6 +103,8 @@ class _DesktopLayout extends StatelessWidget {
                   ValidationSummaryCard(state: state),
                   const SizedBox(height: 40),
                   MiniCourtWidget(label: state.court.split(' · ')[0]),
+                  const SizedBox(height: 24),
+                  _SubmitBar(state: state),
                 ],
               ),
             ),
@@ -127,6 +135,8 @@ class _TabletLayout extends StatelessWidget {
           ValidationSummaryCard(state: state),
           const SizedBox(height: 40),
           MiniCourtWidget(label: state.court.split(' · ')[0]),
+          const SizedBox(height: 24),
+          SafeArea(top: false, child: _SubmitBar(state: state)),
         ],
       ),
     );
@@ -146,51 +156,78 @@ class _MobileLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return Column(
       children: [
-        // Form content
-        SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              _FormContent(state: state),
-              const SizedBox(height: 120), // Space for bottom sheet
-            ],
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) => Stack(
+              children: [
+                SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16 + _kSheetPeek),
+                  child: _FormContent(state: state),
+                ),
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOut,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: showPreviewSheet ? constraints.maxHeight * 0.85 : _kSheetPeek,
+                  child: _PreviewSheet(state: state, open: showPreviewSheet, onToggle: onTogglePreview),
+                ),
+              ],
+            ),
           ),
         ),
-        // Bottom sheet preview
-        AnimatedPositioned(
-          duration: const Duration(milliseconds: 300),
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: showPreviewSheet ? MediaQuery.of(context).size.height * 0.7 : 56,
-          child: GestureDetector(
-            onVerticalDragUpdate: (details) {
-              if (details.primaryDelta! < -10) {
-                onTogglePreview();
-              } else if (details.primaryDelta! > 10 && showPreviewSheet) {
-                onTogglePreview();
-              }
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(18)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 20,
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  // Handle
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Container(
+        // Submit bar nằm dưới sheet thay vì đè lên nó.
+        Material(
+          color: Colors.white,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              child: _SubmitBar(state: state),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+const double _kSheetPeek = 64;
+
+class _PreviewSheet extends StatelessWidget {
+  final MatchEntryState state;
+  final bool open;
+  final VoidCallback onToggle;
+
+  const _PreviewSheet({required this.state, required this.open, required this.onToggle});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      // Toggle 1 lần khi thả tay — onVerticalDragUpdate cũ toggle liên tục trong lúc kéo.
+      onVerticalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if ((v < -200 && !open) || (v > 200 && open)) onToggle();
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20)],
+        ),
+        child: Column(
+          children: [
+            InkWell(
+              onTap: onToggle,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: Column(
+                  children: [
+                    Container(
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
@@ -198,78 +235,42 @@ class _MobileLayout extends StatelessWidget {
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                  ),
-                  // Header
-                  GestureDetector(
-                    onTap: onTogglePreview,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Xem trước trực tiếp',
-                            style: GoogleFonts.jetBrainsMono(
-                              fontSize: 11,
-                              letterSpacing: 0.16,
-                              color: MatchEntryColors.textSecondary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
-                            ),
-                          ),
-                          Text(
-                            showPreviewSheet ? '▾ tap để đóng' : '▴ tap để mở',
-                            style: GoogleFonts.jetBrainsMono(
-                              fontSize: 9.5,
-                              letterSpacing: 0.14,
-                              color: MatchEntryColors.textTertiary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Content (scrollable)
-                  if (showPreviewSheet)
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          children: [
-                            MatchPreviewCard(state: state),
-                            const SizedBox(height: 20),
-                            ValidationSummaryCard(state: state),
-                            const SizedBox(height: 20),
-                            MiniCourtWidget(label: state.court.split(' · ')[0]),
-                          ],
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Xem trước trực tiếp',
+                          style: GoogleFonts.jetBrainsMono(fontSize: 11, color: MatchEntryColors.textSecondary),
                         ),
-                      ),
+                        Text(
+                          open ? '▾ tap để đóng' : '▴ tap để mở',
+                          style: GoogleFonts.jetBrainsMono(fontSize: 9.5, color: MatchEntryColors.textTertiary),
+                        ),
+                      ],
                     ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+            if (open)
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Column(
+                    children: [
+                      MatchPreviewCard(state: state),
+                      const SizedBox(height: 20),
+                      ValidationSummaryCard(state: state),
+                      const SizedBox(height: 20),
+                      MiniCourtWidget(label: state.court.split(' · ')[0]),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ),
-        // Fixed submit bar
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: _SubmitBar(state: state),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -365,8 +366,7 @@ class _FormContent extends StatelessWidget {
                           ('5', 'Bo5'),
                         ],
                         selected: state.bestOf.toString(),
-                        onSelected: (value) =>
-                            cubit.setBestOf(int.parse(value)),
+                        onSelected: (value) => cubit.setBestOf(int.parse(value)),
                       ),
                     ],
                   ),
@@ -387,8 +387,7 @@ class _FormContent extends StatelessWidget {
                           ('30', '30'),
                         ],
                         selected: state.pointsPerSet.toString(),
-                        onSelected: (value) =>
-                            cubit.setPointsPerSet(int.parse(value)),
+                        onSelected: (value) => cubit.setPointsPerSet(int.parse(value)),
                       ),
                     ],
                   ),
@@ -423,8 +422,17 @@ class _FormContent extends StatelessWidget {
                 Expanded(
                   child: _FormField(
                     label: 'Ngày',
-                    value: state.matchDate.toString().split(' ')[0],
-                    onChanged: (v) {},
+                    value: _formatDate(state.matchDate),
+                    onTap: () async {
+                      final now = DateTime.now();
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: state.matchDate,
+                        firstDate: DateTime(now.year, now.month, now.day),
+                        lastDate: now.add(const Duration(days: 365)),
+                      );
+                      if (picked != null) cubit.setMatchDate(picked);
+                    },
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -432,7 +440,10 @@ class _FormContent extends StatelessWidget {
                   child: _FormField(
                     label: 'Giờ',
                     value: _formatTime(state.matchTime),
-                    onChanged: (v) {},
+                    onTap: () async {
+                      final picked = await showTimePicker(context: context, initialTime: state.matchTime);
+                      if (picked != null) cubit.setMatchTime(picked);
+                    },
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -465,19 +476,14 @@ class _FormContent extends StatelessWidget {
             _ToggleRow(
               label: 'Thông báo lên lịch',
               value: state.scheduledNotification,
-              onChanged: (_) =>
-                  context.read<MatchEntryCubit>().toggleScheduledNotification(),
+              onChanged: (_) => context.read<MatchEntryCubit>().toggleScheduledNotification(),
             ),
             const SizedBox(height: 20),
-            TextField(
+            _FormField(
+              label: 'Ghi chú (tuỳ chọn)',
+              value: state.notes,
               maxLines: 3,
-              onChanged: (v) => cubit.setNotes(v),
-              decoration: InputDecoration(
-                labelText: 'Ghi chú (tuỳ chọn)',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
+              onChanged: cubit.setNotes,
             ),
           ],
         ),
@@ -492,8 +498,9 @@ class _FormContent extends StatelessWidget {
   ) {
     showModalBottomSheet(
       context: context,
-      builder: (_) => Padding(
-        padding: const EdgeInsets.all(16),
+      isScrollControlled: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(sheetContext).viewInsets.bottom),
         child: PlayerComboDropdown(
           players: MatchEntryCubit.players,
           excludePlayerId: side == 'A' ? state.playerB?.id : state.playerA?.id,
@@ -509,6 +516,9 @@ class _FormContent extends StatelessWidget {
       ),
     );
   }
+
+  String _formatDate(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   String _formatTime(TimeOfDay time) =>
       '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
@@ -553,38 +563,61 @@ class _FormSection extends StatelessWidget {
   }
 }
 
-class _FormField extends StatelessWidget {
+class _FormField extends StatefulWidget {
   final String label;
   final String value;
-  final Function(String) onChanged;
+  final ValueChanged<String>? onChanged;
+
+  /// Có onTap thì field chỉ đọc (dùng cho date/time picker).
+  final VoidCallback? onTap;
+  final int maxLines;
 
   const _FormField({
     required this.label,
     required this.value,
-    required this.onChanged,
+    this.onChanged,
+    this.onTap,
+    this.maxLines = 1,
   });
+
+  @override
+  State<_FormField> createState() => _FormFieldState();
+}
+
+class _FormFieldState extends State<_FormField> {
+  late final TextEditingController _controller = TextEditingController(text: widget.value);
+
+  @override
+  void didUpdateWidget(covariant _FormField old) {
+    super.didUpdateWidget(old);
+    // Chỉ sync khi state đổi từ ngoài (picker, Huỷ) — không ghi đè lúc đang gõ.
+    if (widget.value != _controller.text) _controller.text = widget.value;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-        ),
+        Text(widget.label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
         const SizedBox(height: 6),
         TextField(
-          onChanged: onChanged,
-          controller: TextEditingController(text: value),
+          controller: _controller,
+          onChanged: widget.onChanged,
+          readOnly: widget.onTap != null,
+          onTap: widget.onTap,
+          maxLines: widget.maxLines,
+          style: const TextStyle(fontSize: 13.5),
           decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 8,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
         ),
       ],
@@ -625,12 +658,8 @@ class _SegmentedControl extends StatelessWidget {
                   horizontal: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? MatchEntryColors.surfaceElevated
-                      : Colors.transparent,
-                  border: isSelected
-                      ? Border.all(color: MatchEntryColors.borderDefault)
-                      : null,
+                  color: isSelected ? MatchEntryColors.surfaceElevated : Colors.transparent,
+                  border: isSelected ? Border.all(color: MatchEntryColors.borderDefault) : null,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Center(
@@ -639,9 +668,7 @@ class _SegmentedControl extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w500,
-                      color: isSelected
-                          ? MatchEntryColors.navyBg
-                          : MatchEntryColors.textSecondary,
+                      color: isSelected ? MatchEntryColors.navyBg : MatchEntryColors.textSecondary,
                     ),
                   ),
                 ),
@@ -689,6 +716,12 @@ class _ToggleRow extends StatelessWidget {
 class _SubmitBar extends StatelessWidget {
   final MatchEntryState state;
 
+  static final _compact = TextButton.styleFrom(
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    minimumSize: const Size(0, 36),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  );
+
   const _SubmitBar({required this.state});
 
   @override
@@ -720,9 +753,7 @@ class _SubmitBar extends StatelessWidget {
                   height: 8,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isValid
-                        ? MatchEntryColors.successGreen
-                        : MatchEntryColors.warningYellow,
+                    color: isValid ? MatchEntryColors.successGreen : MatchEntryColors.warningYellow,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -738,7 +769,7 @@ class _SubmitBar extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Đã lưu tự động',
+                        state.isPublished ? 'Đã công bố' : 'Bản nháp',
                         style: const TextStyle(
                           fontSize: 10,
                           color: MatchEntryColors.textSecondary,
@@ -753,19 +784,18 @@ class _SubmitBar extends StatelessWidget {
           Row(
             children: [
               TextButton(
-                onPressed: () => cubit.cancel(),
+                style: _compact,
+                onPressed: state.isPublishing ? null : cubit.cancel,
                 child: const Text('Huỷ'),
               ),
-              const SizedBox(width: 8),
               TextButton(
-                onPressed: () => cubit.saveDraft(),
+                style: _compact,
+                onPressed: cubit.saveDraft,
                 child: const Text('Lưu nháp'),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 4),
               ElevatedButton(
-                onPressed: isValid
-                    ? () => cubit.publishMatch()
-                    : null,
+                onPressed: isValid && !state.isPublishing ? cubit.publishMatch : null,
                 child: state.isPublishing
                     ? const SizedBox(
                         width: 16,

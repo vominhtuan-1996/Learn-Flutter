@@ -141,7 +141,7 @@ class MatchEntryCubit extends BaseCubit<MatchEntryState> {
   }
 
   void clearPlayerA() {
-    emit(state.copyWith(playerA: null));
+    emit(state.copyWith(clearPlayerA: true, isPublished: false));
   }
 
   void selectPlayerB(PlayerModel player) {
@@ -149,7 +149,7 @@ class MatchEntryCubit extends BaseCubit<MatchEntryState> {
   }
 
   void clearPlayerB() {
-    emit(state.copyWith(playerB: null));
+    emit(state.copyWith(clearPlayerB: true, isPublished: false));
   }
 
   // Match details
@@ -204,12 +204,12 @@ class MatchEntryCubit extends BaseCubit<MatchEntryState> {
 
   // Actions
   Future<void> publishMatch() async {
-    emit(state.copyWith(isPublishing: true));
+    if (!state.isFormValid || state.isPublishing) return;
+    emit(state.copyWith(isPublishing: true, isPublished: false));
     try {
+      // ponytail: giả lập API, thay bằng repository khi có backend.
       await Future.delayed(const Duration(milliseconds: 800));
       emit(state.copyWith(isPublishing: false, isPublished: true));
-      await Future.delayed(const Duration(seconds: 2));
-      // Reset if needed
     } catch (e) {
       emit(state.copyWith(isPublishing: false, publishError: 'Lỗi công bố'));
     }

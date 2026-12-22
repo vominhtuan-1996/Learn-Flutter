@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:learnflutter/features/match_entry/cubit/match_entry_cubit.dart';
 import 'package:learnflutter/features/match_entry/constants/match_entry_colors.dart';
 
@@ -50,8 +51,7 @@ class MatchPreviewCard extends StatelessWidget {
                   children: [
                     Text(
                       '${state.round} · ${state.disciplineLabel}',
-                      style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                      style: GoogleFonts.jetBrainsMono(
                         fontSize: 10,
                         letterSpacing: 0.14,
                         color: Color.fromARGB(140, 243, 239, 230),
@@ -59,8 +59,7 @@ class MatchPreviewCard extends StatelessWidget {
                     ),
                     Text(
                       state.court.split(' · ')[0],
-                      style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                      style: GoogleFonts.jetBrainsMono(
                         fontSize: 10,
                         letterSpacing: 0.14,
                         color: Color.fromARGB(140, 243, 239, 230),
@@ -84,8 +83,7 @@ class MatchPreviewCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             state.playerA?.name ?? 'Cầu thủ A',
-                            style: const TextStyle(
-                              fontFamily: 'Bebas Neue',
+                            style: GoogleFonts.bebasNeue(
                               fontSize: 36,
                               height: 0.9,
                               letterSpacing: 0.02,
@@ -96,11 +94,8 @@ class MatchPreviewCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            state.playerA != null
-                                ? '${state.playerA!.handedness} · ${state.playerA!.age}t'
-                                : '—',
-                            style: const TextStyle(
-                              fontFamily: 'JetBrains Mono',
+                            state.playerA != null ? '${state.playerA!.handedness} · ${state.playerA!.age}t' : '—',
+                            style: GoogleFonts.jetBrainsMono(
                               fontSize: 10,
                               letterSpacing: 0.08,
                               color: Color.fromARGB(140, 243, 239, 230),
@@ -114,8 +109,7 @@ class MatchPreviewCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       child: Text(
                         'vs',
-                        style: const TextStyle(
-                          fontFamily: 'Fraunces',
+                        style: GoogleFonts.fraunces(
                           fontStyle: FontStyle.italic,
                           fontSize: 44,
                           fontWeight: FontWeight.w500,
@@ -136,8 +130,7 @@ class MatchPreviewCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             state.playerB?.name ?? 'Cầu thủ B',
-                            style: const TextStyle(
-                              fontFamily: 'Bebas Neue',
+                            style: GoogleFonts.bebasNeue(
                               fontSize: 36,
                               height: 0.9,
                               letterSpacing: 0.02,
@@ -149,11 +142,8 @@ class MatchPreviewCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            state.playerB != null
-                                ? '${state.playerB!.handedness} · ${state.playerB!.age}t'
-                                : '—',
-                            style: const TextStyle(
-                              fontFamily: 'JetBrains Mono',
+                            state.playerB != null ? '${state.playerB!.handedness} · ${state.playerB!.age}t' : '—',
+                            style: GoogleFonts.jetBrainsMono(
                               fontSize: 10,
                               letterSpacing: 0.08,
                               color: Color.fromARGB(140, 243, 239, 230),
@@ -213,10 +203,7 @@ class MatchPreviewCard extends StatelessWidget {
   }
 
   String _formatDate(DateTime date) {
-    const months = [
-      'Th 1', 'Th 2', 'Th 3', 'Th 4', 'Th 5', 'Th 6',
-      'Th 7', 'Th 8', 'Th 9', 'Th 10', 'Th 11', 'Th 12'
-    ];
+    const months = ['Th 1', 'Th 2', 'Th 3', 'Th 4', 'Th 5', 'Th 6', 'Th 7', 'Th 8', 'Th 9', 'Th 10', 'Th 11', 'Th 12'];
     return '${date.day} ${months[date.month - 1]}';
   }
 
@@ -235,8 +222,7 @@ class _SeedTag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       'Hạt giống ${seed.toString().padLeft(2, '0')} · $country',
-      style: const TextStyle(
-        fontFamily: 'JetBrains Mono',
+      style: GoogleFonts.jetBrainsMono(
         fontSize: 10,
         letterSpacing: 0.14,
         color: MatchEntryColors.limePrimary,
@@ -258,8 +244,7 @@ class _StatCell extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            fontFamily: 'Bebas Neue',
+          style: GoogleFonts.bebasNeue(
             fontSize: 20,
             height: 1,
             color: MatchEntryColors.creamText,
@@ -268,8 +253,7 @@ class _StatCell extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           label,
-          style: const TextStyle(
-            fontFamily: 'JetBrains Mono',
+          style: GoogleFonts.jetBrainsMono(
             fontSize: 9.5,
             letterSpacing: 0.14,
             color: Color.fromARGB(128, 243, 239, 230),
