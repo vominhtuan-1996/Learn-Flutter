@@ -1,5 +1,6 @@
 import 'package:learnflutter/features/loading/widgets/loader_paints.dart';
 import 'package:learnflutter/features/loading/widgets/loader_paints_advanced.dart';
+import 'package:learnflutter/features/loading/widgets/loader_shaders.dart';
 import 'package:learnflutter/features/loading/widgets/reveal.dart';
 import 'package:learnflutter/features/loading/widgets/shimmer_effects.dart';
 
@@ -65,4 +66,25 @@ enum LoaderKind {
 
   /// Nhóm "Nâng cao": 3D, hạt, sóng.
   final bool isAdvanced;
+}
+
+/// Loader chạy bằng fragment shader trên GPU — tách enum riêng vì hàm vẽ được tạo lúc chạy.
+enum GpuLoaderKind {
+  torus('Vòng xuyến 3D', 'shaders/loaders/torus.frag'),
+  plasma('Cầu plasma', 'shaders/loaders/plasma_orb.frag'),
+  tunnel('Đường hầm neon', 'shaders/loaders/neon_tunnel.frag'),
+  kaleidoscope('Kính vạn hoa', 'shaders/loaders/kaleidoscope.frag'),
+  fireRing('Vòng lửa', 'shaders/loaders/fire_ring.frag', hasProgress: true);
+
+  const GpuLoaderKind(this.title, this.asset, {this.hasProgress = false});
+
+  final String title;
+  final String asset;
+  final bool hasProgress;
+
+  LoaderPaint get paint => _paints[index];
+  static final _paints = [
+    for (final k in values)
+      shaderLoader(k.asset, showPercent: k.hasProgress),
+  ];
 }

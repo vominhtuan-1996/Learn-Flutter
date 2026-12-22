@@ -214,6 +214,11 @@ flutter:
     - shaders/water_ripple.frag
     - shaders/page_curl.frag
     - shaders/hyperspace.frag
+    - shaders/loaders/torus.frag
+    - shaders/loaders/plasma_orb.frag
+    - shaders/loaders/neon_tunnel.frag
+    - shaders/loaders/fire_ring.frag
+    - shaders/loaders/kaleidoscope.frag
 
   assets:
     - assets/images/

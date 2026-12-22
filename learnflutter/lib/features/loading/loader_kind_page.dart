@@ -5,9 +5,14 @@ import 'package:learnflutter/features/loading/widgets/loop_builder.dart';
 
 /// One loader at full size, with a slider if it shows progress.
 class LoaderKindPage extends StatefulWidget {
-  const LoaderKindPage({super.key, required this.kind});
+  const LoaderKindPage({super.key, required this.title, required this.paint, this.hasProgress = false});
 
-  final LoaderKind kind;
+  LoaderKindPage.of(LoaderKind kind, {Key? key})
+      : this(key: key, title: kind.title, paint: kind.paint, hasProgress: kind.hasProgress);
+
+  final String title;
+  final LoaderPaint paint;
+  final bool hasProgress;
 
   @override
   State<LoaderKindPage> createState() => _LoaderKindPageState();
@@ -20,7 +25,7 @@ class _LoaderKindPageState extends State<LoaderKindPage> with SingleTickerProvid
   void initState() {
     super.initState();
     _value = AnimationController(vsync: this, duration: const Duration(seconds: 5));
-    if (widget.kind.hasProgress) _value.forward();
+    if (widget.hasProgress) _value.forward();
   }
 
   @override
@@ -31,7 +36,7 @@ class _LoaderKindPageState extends State<LoaderKindPage> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.kind.title)),
+        appBar: AppBar(title: Text(widget.title)),
         body: SafeArea(
           child: Column(
             children: [
@@ -44,14 +49,14 @@ class _LoaderKindPageState extends State<LoaderKindPage> with SingleTickerProvid
                       child: LoopBuilder(
                         builder: (_, loop) => Semantics(
                           label: 'Đang tải',
-                          child: LoaderView(paint: widget.kind.paint, loop: loop, value: _value),
+                          child: LoaderView(paint: widget.paint, loop: loop, value: _value),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-              if (widget.kind.hasProgress)
+              if (widget.hasProgress)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: Row(
