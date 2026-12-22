@@ -29,6 +29,7 @@ class AnimatedTapBuilder extends TapBuilderWidget {
     FocusOnKeyCallback? onKey,
     FocusOnKeyEventCallback? onKeyEvent,
     HitTestBehavior hitTestBehavior = HitTestBehavior.opaque,
+    Duration? minPressedDuration,
   }) : super(
           key: key,
           onTap: onTap,
@@ -43,6 +44,7 @@ class AnimatedTapBuilder extends TapBuilderWidget {
           onKey: onKey,
           onKeyEvent: onKeyEvent,
           hitTestBehavior: hitTestBehavior,
+          minPressedDuration: minPressedDuration,
         );
 
   final AnimatedTapWidgetBuilder builder;
@@ -81,15 +83,20 @@ class _AnimatedTapBuilderState extends TapBuilderBaseState<AnimatedTapBuilder> {
   }
 
   void _handlePanDown(DragDownDetails details) {
-    super.handleTapDown(TapDownDetails());
     _localCursorPosition = details.localPosition;
     _updateCursorAlignment();
+    handleTapDown(TapDownDetails(localPosition: details.localPosition));
   }
 
+  // Kéo nhẹ để nghiêng nút làm pan thắng arena và tap bị huỷ: thả tay trong nút vẫn tính là tap,
+  // thả ngoài nút thì bỏ (giống nút hệ thống).
   void _handlePanUp(DragEndDetails details) {
-    setState(() {
-      super.isPressed = false;
-    });
+    final size = context.size;
+    if (widget.onTap != null && size != null && (Offset.zero & size).contains(_localCursorPosition)) {
+      handleTap();
+    } else {
+      unpress();
+    }
   }
 
   @override
@@ -113,6 +120,8 @@ class _AnimatedTapBuilderState extends TapBuilderBaseState<AnimatedTapBuilder> {
       child: GestureDetector(
         onPanEnd: enabled ? _handlePanUp : null,
         onPanDown: enabled ? _handlePanDown : null,
+        // Với DragStartBehavior.start, quãng kéo vượt slop chỉ có ở onPanStart, không có onPanUpdate.
+        onPanStart: enabled ? (d) => _updateCursorPosition(d.localPosition) : null,
         onPanUpdate: enabled ? _handlePanUpdate : null,
         onTap: widget.onTap != null ? handleTap : null,
         onPanCancel: enabled ? handleTapCancel : null,

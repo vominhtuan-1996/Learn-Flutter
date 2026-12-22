@@ -128,7 +128,14 @@ abstract class TapBuilderBaseState<T extends TapBuilderWidget> extends State<T> 
     ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: simulateTap),
   };
 
+  /// Bàn phím/Switch Access kích hoạt không có pointer: nháy pressed để vẫn thấy animation.
+  static const _keyboardPressDuration = Duration(milliseconds: 120);
+
   void simulateTap([Intent? intent]) {
+    if (intent != null && widget.onTap != null && !isPressed) {
+      press();
+      unpressAfterDelay(_pressCount, _keyboardPressDuration);
+    }
     widget.onTap?.call();
     if (widget.enableFeedback) Feedback.forTap(context);
   }
@@ -248,8 +255,7 @@ abstract class TapBuilderBaseState<T extends TapBuilderWidget> extends State<T> 
   }
 
   bool get canRequestFocus {
-    final NavigationMode mode =
-        MediaQuery.maybeOf(context)?.navigationMode ?? NavigationMode.traditional;
+    final NavigationMode mode = MediaQuery.maybeOf(context)?.navigationMode ?? NavigationMode.traditional;
     switch (mode) {
       case NavigationMode.traditional:
         return enabled && widget.canRequestFocus;
@@ -295,6 +301,8 @@ abstract class TapBuilderBaseState<T extends TapBuilderWidget> extends State<T> 
         onKey: widget.onKey,
         onKeyEvent: widget.onKeyEvent,
         child: Semantics(
+          button: true,
+          enabled: widget.onTap != null,
           onTap: widget.excludeFromSemantics || widget.onTap == null ? null : simulateTap,
           child: buildGestureManager(
             context,
