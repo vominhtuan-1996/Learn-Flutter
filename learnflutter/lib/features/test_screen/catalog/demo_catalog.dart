@@ -389,7 +389,7 @@ final List<DemoGroup> demoCatalog = [
       keywords: 'đang tải skeleton spinner progress',
       items: [
         DemoItem('Hiệu ứng loading',
-            '10 kiểu shimmer, 11 vòng chờ và 3 cách hiện nội dung: cực quang, giọt dính, thiên hà...',
+            '10 kiểu shimmer, 20 vòng chờ (có nhóm nâng cao 3D, hạt, sóng) và 3 cách hiện nội dung.',
             route: Routes.shimmerWidget, keywords: 'shimmer skeleton loader animation nâng cao'),
         DemoItem('Shimmer Demo', 'BaseShimmerList, BaseShimmerBuilder và ShimmerBox dùng chung.',
             route: Routes.shimmerDemo, keywords: 'skeleton'),

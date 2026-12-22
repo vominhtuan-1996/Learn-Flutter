@@ -53,15 +53,17 @@ class LoadingEffectsScreen extends StatelessWidget {
                     ),
                 ],
               ),
-              for (final (title, hasProgress) in const [
-                ('Vòng chờ', false),
-                ('Có phần trăm', true),
+              for (final (title, hasProgress, advanced) in const [
+                ('Vòng chờ', false, false),
+                ('Có phần trăm', true, false),
+                ('Nâng cao · 3D, hạt, sóng', false, true),
+                ('Nâng cao · có phần trăm', true, true),
               ]) ...[
                 _Title(title),
                 _Grid(
                   tiles: [
                     for (final kind in LoaderKind.values)
-                      if (kind.hasProgress == hasProgress)
+                      if (kind.hasProgress == hasProgress && kind.isAdvanced == advanced)
                         _Tile(
                           title: kind.title,
                           page: LoaderKindPage(kind: kind),
