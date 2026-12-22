@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
+import 'package:learnflutter/shared/widgets/animations/curve_picker.dart';
 import 'package:popover/popover.dart';
 
 /// Kiểu animation mở popover — map sang `popoverTransitionBuilder` của package popover.
@@ -21,79 +21,11 @@ extension on PopAnim {
 /// Nội dung hiển thị trong popover.
 enum PopBody { menu, colors, form }
 
-const _kBezier = 'Bezier tuỳ chỉnh';
-const _kSpring = 'Spring vật lý';
-
-/// Preset curve. Giá trị > 1 (back/elastic/overshoot) = vượt đích rồi bật lại.
-final _curves = <String, Curve>{
-  'easeOutCubic': Curves.easeOutCubic,
-  'easeOutBack': Curves.easeOutBack,
-  'emphasized': Curves.easeInOutCubicEmphasized, // Material 3
-  'easeOutExpo': Curves.easeOutExpo,
-  'easeOutQuint': Curves.easeOutQuint,
-  'decelerate': Curves.decelerate,
-  'fastOutSlowIn': Curves.fastOutSlowIn,
-  'slowMiddle': Curves.slowMiddle,
-  'overshoot': const Cubic(0.34, 1.56, 0.64, 1),
-  'anticipate': const Cubic(0.36, -0.4, 0.3, 1.2), // lùi nhẹ trước khi bật ra
-  'elasticOut': Curves.elasticOut,
-  'elastic mềm': const ElasticOutCurve(0.6),
-  'bounceOut': Curves.bounceOut,
-  'steps(4)': const _StepsCurve(4),
-  'linear': Curves.linear,
-};
-
-/// Curve từ lò xo thật (SpringSimulation), chuẩn hoá thời gian về [0,1] theo lúc lò xo đứng yên.
-class SpringCurve extends Curve {
-  final double dampingRatio;
-  final double stiffness;
-  late final SpringSimulation _sim = SpringSimulation(
-    SpringDescription.withDampingRatio(mass: 1, stiffness: stiffness, ratio: dampingRatio),
-    0,
-    1,
-    0,
-  );
-
-  /// Thời điểm cuối cùng lò xo còn lệch đích > 0.1% — dùng làm "1.0" của curve.
-  late final double _settle = () {
-    var last = 0.0;
-    for (var t = 0.0; t <= 10; t += 0.005) {
-      if ((_sim.x(t) - 1).abs() > 0.001) last = t;
-    }
-    return last.clamp(0.05, 10.0);
-  }();
-
-  SpringCurve({this.dampingRatio = 0.5, this.stiffness = 300});
-
-  @override
-  double transformInternal(double t) => _sim.x(t * _settle);
-}
-
-/// Nhảy bậc (giống CSS steps()) — để thấy curve không liên tục.
-class _StepsCurve extends Curve {
-  final int steps;
-  const _StepsCurve(this.steps);
-
-  @override
-  double transformInternal(double t) => (t * steps).ceil() / steps;
-}
-
 /// Toàn bộ option của popover, gom 1 chỗ để panel chỉnh và nút mở dùng chung.
 class PopoverOptions {
   PopoverDirection direction = PopoverDirection.bottom;
   PopAnim anim = PopAnim.scale;
-  String curve = 'easeOutBack';
-  // Cubic bezier tuỳ chỉnh (như CSS cubic-bezier). y cho phép vượt [0,1] để tạo overshoot.
-  double bx1 = 0.2, by1 = 1.4, bx2 = 0.4, by2 = 1.0;
-  // Spring
-  double springDamping = 0.45;
-  double springStiffness = 320;
-
-  Curve get resolvedCurve => switch (curve) {
-        _kBezier => Cubic(bx1, by1, bx2, by2),
-        _kSpring => SpringCurve(dampingRatio: springDamping, stiffness: springStiffness),
-        _ => _curves[curve]!,
-      };
+  final curve = CurveSettings();
   double durationMs = 350;
   double arrowWidth = 24;
   double arrowHeight = 12;
@@ -190,7 +122,7 @@ class _PopoverButtonState extends State<PopoverButton> {
 
   Future<void> _show() async {
     final o = widget.options;
-    final curve = o.resolvedCurve;
+    final curve = o.curve.curve;
     // Child của transitionBuilder là Stack toàn màn hình -> tính gốc animation theo vị trí nút trên màn.
     final box = context.findRenderObject()! as RenderBox;
     final screen = MediaQuery.sizeOf(context);
@@ -506,63 +438,13 @@ class _OptionsPanel extends StatelessWidget {
           ],
         ),
         _label('Curve'),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final c in [..._curves.keys, _kBezier, _kSpring])
-              ChoiceChip(
-                label: Text(c),
-                avatar: c == _kBezier
-                    ? const Icon(Icons.gesture, size: 16)
-                    : c == _kSpring
-                        ? const Icon(Icons.waves, size: 16)
-                        : null,
-                selected: o.curve == c,
-                onSelected: (_) => onChanged(() => o.curve = c),
-              ),
-          ],
-        ),
+        CurvePicker(settings: o.curve, durationMs: o.durationMs, onChanged: onChanged),
         if (o.anim == PopAnim.elastic)
           const Padding(
             padding: EdgeInsets.only(top: 4),
             child: Text('Animation Elastic dùng curve riêng — curve chỉ áp cho các kiểu khác.',
                 style: TextStyle(fontSize: 12, color: Colors.grey)),
           ),
-        const SizedBox(height: 8),
-        _CurvePreview(curve: o.resolvedCurve, durationMs: o.durationMs),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOutCubic,
-          child: switch (o.curve) {
-            _kBezier => Column(
-                children: [
-                  _slider('x1', o.bx1, 0, 1, (v) => o.bx1 = v, digits: 2),
-                  _slider('y1', o.by1, -1, 2, (v) => o.by1 = v, digits: 2),
-                  _slider('x2', o.bx2, 0, 1, (v) => o.bx2 = v, digits: 2),
-                  _slider('y2', o.by2, -1, 2, (v) => o.by2 = v, digits: 2),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: SelectableText(
-                      'cubic-bezier(${[o.bx1, o.by1, o.bx2, o.by2].map((v) => v.toStringAsFixed(2)).join(', ')})',
-                      style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-            _kSpring => Column(
-                children: [
-                  _slider('Damping', o.springDamping, 0.1, 1.5, (v) => o.springDamping = v, digits: 2),
-                  _slider('Stiffness', o.springStiffness, 50, 1000, (v) => o.springStiffness = v),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text('Damping < 1: nảy · = 1: vừa khít · > 1: chậm, không nảy',
-                        style: TextStyle(fontSize: 12, color: Colors.grey)),
-                  ),
-                ],
-              ),
-            _ => const SizedBox(width: double.infinity),
-          },
-        ),
         _slider('Thời gian', o.durationMs, 100, 1500, (v) => o.durationMs = v, unit: 'ms'),
         _label('Nội dung'),
         SegmentedButton<PopBody>(
@@ -632,142 +514,6 @@ class _OptionsPanel extends StatelessWidget {
         value: v,
         onChanged: (x) => onChanged(() => set(x)),
       );
-}
-
-/// Vẽ đồ thị curve + chấm chạy lặp theo thời gian thật, kèm thanh ngang để thấy chuyển động.
-class _CurvePreview extends StatefulWidget {
-  final Curve curve;
-  final double durationMs;
-  const _CurvePreview({required this.curve, required this.durationMs});
-
-  @override
-  State<_CurvePreview> createState() => _CurvePreviewState();
-}
-
-class _CurvePreviewState extends State<_CurvePreview> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: _cycle)..repeat();
-
-  // Chạy curve rồi nghỉ 40% để mắt kịp thấy điểm kết thúc.
-  Duration get _cycle => Duration(milliseconds: (widget.durationMs * 1.4).round());
-
-  @override
-  void didUpdateWidget(covariant _CurvePreview old) {
-    super.didUpdateWidget(old);
-    if (old.durationMs != widget.durationMs) {
-      _c
-        ..duration = _cycle
-        ..repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.primary;
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, __) {
-        final t = (_c.value / (1 / 1.4)).clamp(0.0, 1.0);
-        final y = widget.curve.transform(t);
-        return Row(
-          children: [
-            SizedBox(
-              width: 140,
-              height: 110,
-              child: CustomPaint(painter: _CurvePainter(widget.curve, t, color)),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LayoutBuilder(
-                    builder: (_, c) => SizedBox(
-                      height: 28,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Positioned.fill(
-                            child: Center(child: Container(height: 2, color: Colors.black12)),
-                          ),
-                          Positioned(
-                            left: (c.maxWidth - 24) * y,
-                            child: Container(
-                              width: 24,
-                              height: 24,
-                              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Transform.scale(
-                    scale: y.clamp(0.0, 2.0),
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      width: 48,
-                      height: 24,
-                      decoration:
-                          BoxDecoration(color: color.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(6)),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text('t=${t.toStringAsFixed(2)}  y=${y.toStringAsFixed(2)}',
-                      style: const TextStyle(fontFamily: 'monospace', fontSize: 11, color: Colors.grey)),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _CurvePainter extends CustomPainter {
-  final Curve curve;
-  final double t;
-  final Color color;
-  _CurvePainter(this.curve, this.t, this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Trục y từ -0.5 đến 1.5 để thấy overshoot / anticipate.
-    const minY = -0.5, maxY = 1.5;
-    Offset map(double x, double y) => Offset(x * size.width, size.height * (1 - (y - minY) / (maxY - minY)));
-
-    final grid = Paint()
-      ..color = Colors.black12
-      ..strokeWidth = 1;
-    canvas.drawRect(Offset.zero & size, grid..style = PaintingStyle.stroke);
-    canvas.drawLine(map(0, 0), map(1, 0), grid);
-    canvas.drawLine(map(0, 1), map(1, 1), grid);
-
-    final path = Path()..moveTo(map(0, 0).dx, map(0, 0).dy);
-    for (var i = 1; i <= 100; i++) {
-      final x = i / 100;
-      final p = map(x, curve.transform(x));
-      path.lineTo(p.dx, p.dy);
-    }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
-    canvas.drawCircle(map(t, curve.transform(t)), 4.5, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_CurvePainter old) => old.t != t || old.curve != curve || old.color != color;
 }
 
 class SecondRoute extends StatelessWidget {
