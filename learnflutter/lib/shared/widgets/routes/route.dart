@@ -127,6 +127,7 @@ import 'package:learnflutter/features/component_demos/keyboard_textfield_example
 import 'package:learnflutter/core/engines/engine_rendering/demo/engine_rendering_example_screen.dart';
 import 'package:learnflutter/core/engines/engine_viewport_transform/demo/engine_viewport_transform_example_screen.dart';
 import 'package:learnflutter/features/component_demos/luxury_card_stack_test_screen.dart';
+import 'package:learnflutter/features/component_demos/swipe_decision_screen.dart';
 import 'package:learnflutter/features/reducer/reducer_screen.dart';
 import 'package:learnflutter/features/regex/regex_example_screen.dart';
 import 'package:learnflutter/features/scan/scan_screen.dart';
@@ -318,6 +319,7 @@ class Routes {
   static const String engineRenderingDemoScreen = '/engine_rendering_demo';
   static const String engineViewportTransformDemoScreen = '/engine_viewport_transform_demo';
   static const String luxuryCardStackDemoScreen = 'luxury_card_stack_demo_screen';
+  static const String swipeDecision = 'swipe_decision';
   static const String excellScreen = 'excel_screen';
   static const String login = "login_screen";
   static const String transformerPageView = "transformer_page_view";
@@ -1296,6 +1298,11 @@ class Routes {
         return SlideRightRoute(
           routeSettings: RouteSettings(name: engineViewportTransformDemoScreen),
           builder: (_) => const EngineViewportTransformExampleScreen(),
+        );
+      case swipeDecision:
+        return SlideRightRoute(
+          routeSettings: RouteSettings(name: swipeDecision),
+          builder: (_) => const SwipeDecisionScreen(),
         );
       case luxuryCardStackDemoScreen:
         return SlideRightRoute(
