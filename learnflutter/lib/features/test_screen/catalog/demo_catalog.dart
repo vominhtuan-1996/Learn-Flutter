@@ -140,6 +140,9 @@ final List<DemoGroup> demoCatalog = [
   DemoGroup('Camera & Vision', Icons.photo_camera, const Color(0xFF059669),
       keywords: 'chụp ảnh quay video opencv ai',
       items: [
+        DemoItem('Rubik Solver',
+            'Chụp 6 mặt Rubik, ghép thành ma trận 54 ô, kiểm tra và giải theo tầng — hướng dẫn bằng khối 3D.',
+            route: Routes.rubikSolver, keywords: 'rubik cube giải camera màu'),
         DemoItem('Camerawesome',
             'Camera nâng cao với camerawesome package — control filter / focus.',
             route: Routes.camerawesome),
