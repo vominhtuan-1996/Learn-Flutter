@@ -5,6 +5,22 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+// Google Maps: đặt MAPS_API_KEY trong android/local.properties (đã gitignore) hoặc biến môi trường.
+// Để trống thì bản đồ trắng; thiếu hẳn khai báo trong manifest thì app crash.
+def localProps = new Properties()
+def localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+
+// Khoá phát hành: tạo android/key.properties (đã gitignore) với storeFile, storePassword,
+// keyAlias, keyPassword. Chưa có file này thì release ký bằng debug key, không lên Play Store được.
+def keystoreFile = rootProject.file("key.properties")
+def keystore = new Properties()
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystore.load(it) }
+}
+
 android {
     namespace = "com.isc.mobimap.mobimapFlutter"
     compileSdk = 36
@@ -21,6 +37,8 @@ android {
     }
 
     defaultConfig {
+        manifestPlaceholders["MAPS_API_KEY"] =
+            localProps["MAPS_API_KEY"] ?: System.getenv("MAPS_API_KEY") ?: ""
         applicationId = "com.isc.mobimap.mobimapFlutter"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
@@ -29,9 +47,20 @@ android {
         multiDexEnabled true
     }
 
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile file(keystore["storeFile"])
+                storePassword keystore["storePassword"]
+                keyAlias keystore["keyAlias"]
+                keyPassword keystore["keyPassword"]
+            }
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig = signingConfigs.debug
+            signingConfig = keystoreFile.exists() ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
             shrinkResources false
         }

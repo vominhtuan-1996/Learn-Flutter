@@ -17,14 +17,16 @@ void main() {
       DateTime? actionTime;
       final transitionStartTime = DateTime.now();
 
+      // The keyboard starts to slide up. An action only waits for a transition that has begun.
+      service.updateFromInsetsForTesting(100.0);
+
       // Enqueue action that should only run after keyboard settles
       unawaited(service.runAfterKeyboardTransition(() async {
         actionExecuted = true;
         actionTime = DateTime.now();
       }, taskName: 'Test action after transition'));
 
-      // Simulate metrics changing (keyboard sliding up)
-      service.updateFromInsetsForTesting(100.0);
+      // It keeps sliding
       service.updateFromInsetsForTesting(200.0);
       service.updateFromInsetsForTesting(300.0);
 

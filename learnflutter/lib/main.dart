@@ -25,6 +25,7 @@ import 'package:learnflutter/core/network/api_client/api_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:learnflutter/core/services/talker/app_talker.dart';
+import 'package:learnflutter/core/services/talker/global_error_handlers.dart';
 import 'package:learnflutter/core/services/log/log_file_service.dart';
 import 'package:learnflutter/core/services/log/daily_log_scheduler.dart';
 import 'package:learnflutter/core/services/log/log_google_chat.dart';
@@ -55,6 +56,7 @@ void main() {
   /// Việc khởi tạo sớm này giúp ứng dụng có thể xử lý chính xác các sự kiện hệ thống và chuẩn bị một môi trường vận hành ổn định cho các thành phần UI phía sau.
   /// Đây là một bước chuẩn bị bắt buộc nhằm tránh các lỗi tiềm ẩn khi ứng dụng cố gắng giao tiếp với các dịch vụ cấp thấp của hệ điều hành.
   WidgetsFlutterBinding.ensureInitialized();
+  installGlobalErrorHandlers();
   // Info.plist cho phép xoay ngang để màn game (Turbo Lane) quay ngang được; mặc định cả app vẫn dọc.
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Khởi tạo Workmanager cho các task chạy ngầm (như gửi log định kỳ)
@@ -178,6 +180,7 @@ void callbackDispatcher() {
       // Task gửi log định kỳ hằng ngày hoặc manual trigger
       case DailyLogScheduler.taskNameDaily:
       case DailyLogScheduler.taskNameOneShot:
+        if (!LogGoogleChat.isConfigured) return true; // Không có nơi gửi: đừng để hệ thống thử lại mãi.
         try {
           // 1. Lấy file log mới nhất đã được persist từ trước
           final file = await LogFileService.getLatestLogFile();
@@ -295,7 +298,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   void _leaveSplash(String routeName) {
     _splashDone = true;
-    UtilsHelper.navigatorKey.currentState?.pushReplacementNamed(routeName);
+    final navigator = UtilsHelper.navigatorKey.currentState;
+    navigator?.pushReplacementNamed(Navigator.defaultRouteName);
+    // Mở bằng deep link: đặt màn đó lên trên trang chủ để còn chỗ quay về.
+    if (routeName != Navigator.defaultRouteName) navigator?.pushNamed(routeName);
     // Splash hết thời gian chờ mà patch còn đang tải: theo dõi tiếp bằng thẻ.
     if (ShorebirdService.instance.phase.value == OtaPhase.downloading) _onOtaPhase();
   }

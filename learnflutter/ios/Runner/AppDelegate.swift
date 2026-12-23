@@ -41,6 +41,10 @@ struct LiveActivityAttributes: ActivityAttributes {
             ScannerBridge.shared.register(with: registrar)
         }
 
+        if let registrar = self.registrar(forPlugin: "NativeBridgeDemo") {
+            NativeBridgeDemo.register(with: registrar)
+        }
+
         UNUserNotificationCenter.current().delegate = self
 
         // Live Activity bridge
@@ -174,5 +178,73 @@ struct LiveActivityAttributes: ActivityAttributes {
         let category = response.notification.request.content.categoryIdentifier
         NSLog("🟢 didReceive action='%@' category='%@'", action, category)
         completionHandler()
+    }
+}
+
+// MARK: - lib/features/native_bridge: battery events and a native button
+
+enum NativeBridgeDemo {
+    static func register(with registrar: FlutterPluginRegistrar) {
+        FlutterEventChannel(name: "learnflutter/battery", binaryMessenger: registrar.messenger())
+            .setStreamHandler(BatteryEvents())
+        registrar.register(NativeButtonFactory(), withId: "learnflutter/native_button")
+    }
+}
+
+private final class BatteryEvents: NSObject, FlutterStreamHandler {
+    private var observers: [NSObjectProtocol] = []
+
+    func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+        let device = UIDevice.current
+        device.isBatteryMonitoringEnabled = true
+        let send = {
+            // -1 when unknown, as on the simulator.
+            let percent = device.batteryLevel < 0 ? -1 : Int((device.batteryLevel * 100).rounded())
+            let isCharging = device.batteryState == .charging || device.batteryState == .full
+            events(["percent": percent, "isCharging": isCharging])
+        }
+        for name in [UIDevice.batteryLevelDidChangeNotification, UIDevice.batteryStateDidChangeNotification] {
+            observers.append(
+                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in send() }
+            )
+        }
+        send()
+        return nil
+    }
+
+    func onCancel(withArguments arguments: Any?) -> FlutterError? {
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
+        UIDevice.current.isBatteryMonitoringEnabled = false
+        return nil
+    }
+}
+
+private final class NativeButtonFactory: NSObject, FlutterPlatformViewFactory {
+    func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol { FlutterStandardMessageCodec.sharedInstance() }
+
+    func create(withFrame frame: CGRect, viewIdentifier viewId: Int64, arguments args: Any?) -> FlutterPlatformView {
+        NativeButton(frame: frame, label: (args as? [String: Any])?["label"] as? String ?? "")
+    }
+}
+
+private final class NativeButton: NSObject, FlutterPlatformView {
+    private let button = UIButton(type: .system)
+    private let label: String
+    private var taps = 0
+
+    init(frame: CGRect, label: String) {
+        self.label = label
+        super.init()
+        button.frame = frame
+        button.setTitle(label, for: .normal)
+        button.addTarget(self, action: #selector(tapped), for: .touchUpInside)
+    }
+
+    func view() -> UIView { button }
+
+    @objc private func tapped() {
+        taps += 1
+        button.setTitle("\(label): \(taps)", for: .normal)
     }
 }

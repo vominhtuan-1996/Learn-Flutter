@@ -66,7 +66,11 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Explanation on why the microphone access is needed.</string>
+	<string>Dùng micro để nhập văn bản bằng giọng nói và quay video.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Chuyển giọng nói thành văn bản trong màn demo Giọng nói.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Xác thực trước khi hiện dữ liệu đã mã hoá.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Ứng dụng cần lưu ảnh QR vào thư viện của bạn.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

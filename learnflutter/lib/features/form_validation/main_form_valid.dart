@@ -58,7 +58,7 @@ class FormValidationDemo2State extends State<FormValidationDemo2> {
         if (value == null) {
           return 'chưa đủ tuổi';
         }
-        return (value as String).isNotEmpty && value as int > 18 ? null : 'chưa đủ tuổi';
+        return (int.tryParse(value as String) ?? 0) > 18 ? null : 'chưa đủ tuổi';
       },
     );
 
@@ -235,7 +235,7 @@ class FormValidationDemo extends StatelessWidget {
         if (value == null) {
           return 'chưa đủ tuổi';
         }
-        return (value as String).isNotEmpty && value as int > 18 ? null : 'chưa đủ tuổi';
+        return (int.tryParse(value as String) ?? 0) > 18 ? null : 'chưa đủ tuổi';
       },
     );
 

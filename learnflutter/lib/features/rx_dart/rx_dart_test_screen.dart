@@ -1,50 +1,90 @@
 import 'package:flutter/material.dart';
+import 'package:rxdart/rxdart.dart';
 
+/// Two sources and what the usual operators make of them.
 class RxDartScreen extends StatefulWidget {
   const RxDartScreen({super.key});
+
   @override
-  State<RxDartScreen> createState() => RxDartScreenState();
+  State<RxDartScreen> createState() => _RxDartScreenState();
 }
 
-class RxDartScreenState extends State<RxDartScreen> {
-  @override
-  void initState() {
-    super.initState();
-  }
+class _RxDartScreenState extends State<RxDartScreen> {
+  final _numbers = BehaviorSubject.seeded(0);
+  final _letters = BehaviorSubject.seeded('A');
+
+  // Made once: a stream made in build() would start over on every rebuild.
+  late final _results = <(String, String, Stream<Object?>)>[
+    (
+      'combineLatest',
+      'Giá trị mới nhất của cả hai, mỗi khi một bên đổi',
+      Rx.combineLatest2(_numbers, _letters, (n, l) => '$l$n'),
+    ),
+    (
+      'zip',
+      'Ghép theo cặp: phải bấm cả hai',
+      Rx.zip2(_numbers, _letters, (n, l) => '$l$n'),
+    ),
+    (
+      'merge',
+      'Cái nào tới thì phát cái đó',
+      Rx.merge<Object>([_numbers, _letters]),
+    ),
+    (
+      'debounceTime',
+      'Số, khi đã ngừng bấm 600 ms',
+      _numbers.debounceTime(const Duration(milliseconds: 600)),
+    ),
+    (
+      'scan',
+      'Cộng dồn các số',
+      _numbers.scan<int>((sum, n, _) => sum + n, 0),
+    ),
+  ];
 
   @override
   void dispose() {
+    _numbers.close();
+    _letters.close();
     super.dispose();
   }
 
-  Stream<int> firstStream() async* {
-    await Future.delayed(const Duration(seconds: 1)); // 1s sau sẽ emit event đầu tiên
-    yield 20; // emit 20 vào giây thứ 1
-    await Future.delayed(const Duration(seconds: 1)); // nghỉ 1 giây
-    yield 40; // emit 40 vào giây thứ 2
-    await Future.delayed(const Duration(seconds: 2));
-    yield 60; // emit 60 vào giây thứ 4
-    await Future.delayed(const Duration(seconds: 6));
-    yield 80; // emit 80 vào giây thứ 10
-    await Future.delayed(const Duration(seconds: 3));
-    yield 100; // emit 100 vào giây thứ 13
-  }
-
-// stream 2
-  Stream<int> secondStream() async* {
-    await Future.delayed(const Duration(seconds: 7)); // sau 7s sẽ emit event đầu tiên
-    yield 1;
-    await Future.delayed(const Duration(seconds: 9));
-    yield 1;
-  }
-
-// mình sử dụng hàm println này để in kèm thời điểm emit event cho dễ quan sát output
-  void println(Object value, DateTime currentTime) {
-    print('Emit $value vào giây thứ ${DateTime.now().difference(currentTime).inSeconds}');
+  void _nextLetter() {
+    final code = _letters.value.codeUnitAt(0);
+    _letters.add(String.fromCharCode(code == 0x5A ? 0x41 : code + 1));
   }
 
   @override
-  Widget build(BuildContext context) {
-    return const Placeholder();
-  }
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('RxDart')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Wrap(
+              spacing: 8,
+              children: [
+                FilledButton(
+                  onPressed: () => _numbers.add(_numbers.value + 1),
+                  child: const Text('Phát số'),
+                ),
+                OutlinedButton(onPressed: _nextLetter, child: const Text('Phát chữ')),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final (name, about, stream) in _results)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(name),
+                subtitle: Text(about),
+                trailing: StreamBuilder(
+                  stream: stream,
+                  builder: (context, snapshot) => Text(
+                    '${snapshot.data ?? '–'}',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
 }

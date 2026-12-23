@@ -6,7 +6,7 @@ import 'package:learnflutter/core/global/func_global.dart';
 import 'package:learnflutter/shared/widgets/feedback/empty_widget.dart';
 import 'package:learnflutter/shared/widgets/gestures/tap.dart';
 import 'package:learnflutter/shared/widgets/display/app_divider.dart';
-import 'package:mobimap_module/ui/app_text.dart';
+import 'package:learnflutter/shared/widgets/display/app_text.dart';
 
 enum MultiSelectorType {
   // if length = 2, and next select is do nothing, must unselect and reselect

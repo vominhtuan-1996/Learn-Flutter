@@ -79,3 +79,7 @@ assets/models/*.tflite
 
 # AppHub build output
 output/
+
+# scripts/stub_mobimap_module.sh
+pubspec_overrides.yaml
+.dart_tool_stub/
