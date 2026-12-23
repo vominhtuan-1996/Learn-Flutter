@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs patch.sh and release_*.sh against fake CLIs. Uploads nothing.
+# Runs patch.sh, release_*.sh and the AppHub build_upload.sh against fake CLIs. Uploads nothing.
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 tmp=$(mktemp -d)
@@ -59,6 +59,34 @@ check "release uploads to Firebase" 0 "CALL bundle exec fastlane android enterpr
   bash "$tmp/app/fastlane/release_android.sh"
 check "dry run uploads nothing" 0 "release android --flutter-version=9.9.9 --dry-run" "" \
   bash "$tmp/app/fastlane/release_android.sh" --dry-run
+
+# AppHub: always through Shorebird.
+apphub="$tmp/app/build_ci_cd/app_hub/build_upload.sh"
+mkdir -p "$(dirname "$apphub")" "$tmp/app/build/app/outputs/flutter-apk" "$tmp/app/build/ios/ipa"
+cp "$here/../build_ci_cd/app_hub/build_upload.sh" "$apphub"
+touch "$tmp/app/build/app/outputs/flutter-apk/app-release.apk" "$tmp/app/build/ios/ipa/a.ipa"
+printf 'APPHUB_UPLOAD_API_KEY=k\nAPPHUB_PROJECT_ID=p\nGITHUB_STORAGE_REPO=o/r\nAPPHUB_GH_TOKEN=t\n' \
+  >"$tmp/app/build_ci_cd/.env"
+printf '#!/bin/bash\necho "CALL fvm $*"\n' >"$tmp/bin/fvm"
+printf '#!/bin/bash\necho "CALL node $APP_PLATFORM $APP_VERSION+$BUILD_NUMBER $APPHUB_PUBLISH"\nexit ${FAKE_UPLOAD:-0}\n' \
+  >"$tmp/bin/node"
+chmod +x "$tmp/bin/fvm" "$tmp/bin/node"
+echo "version: 1.0.2+1" >"$tmp/app/pubspec.yaml"
+check "apphub: a released version is refused" 1 "đã có release 1.0.2+1 cho android" "" \
+  env APPHUB_PUBLISH=true bash "$apphub" android
+check "apphub ios: a draft release may be redone" 0 "CALL node ios 1.0.2+1 true" "" \
+  env APPHUB_PUBLISH=true bash "$apphub" ios
+echo "version: 1.0.2+2" >"$tmp/app/pubspec.yaml"
+check "apphub android creates a release" 0 \
+  "CALL shorebird release android --artifact=apk --flutter-version=9.9.9" "" \
+  env APPHUB_PUBLISH=true bash "$apphub" android
+check "apphub ios creates a release" 0 "CALL shorebird release ios --flutter-version=9.9.9" "" \
+  env APPHUB_PUBLISH=true bash "$apphub" ios
+check "apphub needs a Shorebird login" 1 "Không truy cập được Shorebird" "" \
+  env FAKE_LOGGED_OUT=1 APPHUB_PUBLISH=true bash "$apphub" android
+check "apphub failed upload says how to retry" 1 "--platform android --version 1.0.2 --build-number 2" "" \
+  env FAKE_UPLOAD=1 APPHUB_PUBLISH=true bash "$apphub" android
+
 rm "$tmp/app/.fvmrc"
 check "release needs .fvmrc" 1 ".fvmrc" "" bash "$tmp/app/fastlane/release_android.sh"
 exit $failed
