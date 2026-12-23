@@ -48,7 +48,9 @@ app.*.map.json
 /android/app/release
 test/widget_test/
 windows
-android/app
+/android/app/.cxx/
+/android/app/build/
+/android/app/google-services.json
 # Clone build platforms (optional)
 linux/
 macos/
