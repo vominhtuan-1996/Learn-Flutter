@@ -1,5 +1,8 @@
+# Set GCHAT_WEBHOOK_URL and OLLAMA_URL in the environment of your HTTP client. Never put them here:
+# the repo is public, and whoever has the webhook URL can post to the chat room.
+
 ###
-POST http://172.27.9.25:11434/api/generate
+POST {{OLLAMA_URL}}/api/generate
 Content-Type: application/json
 
 {"model": "mistral", "prompt": "thời tiết thành phố hồ chí minh hôm nay thế nào?", "stream": false} 
@@ -10,7 +13,7 @@ curl -X POST \
   -H "Content-Type: application/json" \
   -d '{
   }' \
-  https://chat.googleapis.com/v1/spaces/AAQAVUl-jME/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=wJoSK0-Wf6gL3lKINQlD0QNvZPPYW3aYtVrVAulBVrQ
+  {{GCHAT_WEBHOOK_URL}}
 
 ###
 
@@ -44,7 +47,7 @@ curl -X POST \
   ]
 }
 ' \
-  https://chat.googleapis.com/v1/spaces/AAQAVUl-jME/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=wJoSK0-Wf6gL3lKINQlD0QNvZPPYW3aYtVrVAulBVrQ
+  {{GCHAT_WEBHOOK_URL}}
 
 ###
 curl -X POST \
@@ -81,7 +84,7 @@ curl -X POST \
         }
       ]
     }} ' \
-  https://chat.googleapis.com/v1/spaces/AAQAVUl-jME/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=wJoSK0-Wf6gL3lKINQlD0QNvZPPYW3aYtVrVAulBVrQ
+  {{GCHAT_WEBHOOK_URL}}
 
 ###
 curl -X POST \
@@ -100,6 +103,6 @@ curl -X POST \
             	\"https://apis.fpt.vn/pms/api/m/v1/users/loginxxx\"
       ```"
 }' \
-  https://chat.googleapis.com/v1/spaces/AAQAVUl-jME/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=wJoSK0-Wf6gL3lKINQlD0QNvZPPYW3aYtVrVAulBVrQ
+  {{GCHAT_WEBHOOK_URL}}
 
 
