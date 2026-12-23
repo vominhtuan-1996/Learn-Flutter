@@ -1,82 +1,91 @@
-// ignore_for_file: use_build_context_synchronously, prefer_interpolation_to_compose_strings, non_constant_identifier_names
-
-import 'dart:async';
-import 'dart:isolate';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_isolate/flutter_isolate.dart';
+import 'package:learnflutter/features/isolate/freeze_tab.dart';
+import 'package:learnflutter/features/isolate/transfer_tab.dart';
+import 'package:learnflutter/features/isolate/worker_tab.dart';
 
-class IsolateWidget extends StatefulWidget {
-  const IsolateWidget({super.key});
+/// What isolates are for, shown with measurements on this device.
+class IsolateScreen extends StatelessWidget {
+  const IsolateScreen({super.key});
 
   @override
-  State<IsolateWidget> createState() => _IsolateWidgetState();
-
-  void isolatesFunction(int num) {
-    Timer(const Duration(milliseconds: 100), () {
-      int count = 0;
-      for (int i = 0; i < num; i++) {
-        count++;
-        print('isolate ' + count.toString());
-      }
-    });
-  }
+  Widget build(BuildContext context) => DefaultTabController(
+        length: 3,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Isolate'),
+            bottom: const TabBar(
+              tabs: [
+                Tab(text: 'Chống giật'),
+                Tab(text: 'Chạy mãi'),
+                Tab(text: 'Truyền dữ liệu'),
+              ],
+            ),
+          ),
+          body: const SafeArea(
+            top: false,
+            child: TabBarView(children: [FreezeTab(), WorkerTab(), TransferTab()]),
+          ),
+        ),
+      );
 }
 
-class _IsolateWidgetState extends State<IsolateWidget> {
-  @override
-  void initState() {
-    Isolate.spawn(
-      (message) {
-        // print(message);
-      },
-      widget.isolatesFunction(1000),
-    );
-    for (int i = 0; i < 1000; i++) {
-      print('main theard ' + i.toString());
-    }
-    super.initState();
-  }
+/// One way to do the job, and what it cost.
+class MeasureTile extends StatelessWidget {
+  const MeasureTile({
+    super.key,
+    required this.title,
+    required this.about,
+    required this.onRun,
+    this.time,
+    this.freeze,
+  });
+
+  final String title;
+  final String about;
+
+  /// Null while something runs.
+  final VoidCallback? onRun;
+  final Duration? time;
+  final Duration? freeze;
+
+  /// Three frames at 60 Hz: from here on people notice.
+  static const _visibleFreeze = Duration(milliseconds: 50);
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        ElevatedButton(
-          child: const Text('Check running isolates'),
-          onPressed: () async {
-            final isolates = await FlutterIsolate.runningIsolates;
-            await showDialog(
-                builder: (ctx) {
-                  return Center(
-                      child: Container(
-                          color: Colors.white,
-                          padding: const EdgeInsets.all(5),
-                          child: Column(
-                              children: isolates.map((i) => Text(i)).cast<Widget>().toList() +
-                                  [
-                                    ElevatedButton(
-                                        child: const Text("Close"),
-                                        onPressed: () {
-                                          Navigator.of(ctx).pop();
-                                        })
-                                  ])));
-                },
-                context: context);
-          },
+    final (time, freeze) = (this.time, this.freeze);
+    final isFrozen = freeze != null && freeze >= _visibleFreeze;
+    return Card(
+      child: ListTile(
+        title: Text(title),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(about),
+            if (time != null && freeze != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  children: [
+                    Icon(isFrozen ? Icons.warning_amber : Icons.check_circle_outline, size: 18),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Mất ${time.inMilliseconds} ms, màn hình đứng ${freeze.inMilliseconds} ms',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ),
-        ElevatedButton(
-          child: const Text('Check running '),
-          onPressed: () async {
-            Isolate.spawn(
-              (message) {
-                // print(message);
-              },
-              widget.isolatesFunction(3000),
-            );
-          },
+        trailing: IconButton(
+          tooltip: 'Chạy: $title',
+          onPressed: onRun,
+          icon: const Icon(Icons.play_arrow),
         ),
-      ],
+      ),
     );
   }
 }
