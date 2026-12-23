@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:learnflutter/features/loading/loading_kind.dart';
+import 'package:learnflutter/features/loading/widgets/effect_options.dart';
 import 'package:learnflutter/features/loading/widgets/loader_paints.dart';
 import 'package:learnflutter/features/loading/widgets/loop_builder.dart';
 
@@ -20,6 +21,7 @@ class LoaderKindPage extends StatefulWidget {
 
 class _LoaderKindPageState extends State<LoaderKindPage> with SingleTickerProviderStateMixin {
   late final AnimationController _value;
+  final _options = EffectOptions();
 
   @override
   void initState() {
@@ -31,12 +33,16 @@ class _LoaderKindPageState extends State<LoaderKindPage> with SingleTickerProvid
   @override
   void dispose() {
     _value.dispose();
+    _options.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
+        appBar: AppBar(
+          title: Text(widget.title),
+          actions: [EffectOptionsButton(options: _options, hasScale: true)],
+        ),
         body: SafeArea(
           child: Column(
             children: [
@@ -46,10 +52,23 @@ class _LoaderKindPageState extends State<LoaderKindPage> with SingleTickerProvid
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 360, maxHeight: 360),
-                      child: LoopBuilder(
-                        builder: (_, loop) => Semantics(
-                          label: 'Đang tải',
-                          child: LoaderView(paint: widget.paint, loop: loop, value: _value),
+                      child: ListenableBuilder(
+                        listenable: _options,
+                        builder: (_, __) => FractionallySizedBox(
+                          widthFactor: _options.scale,
+                          heightFactor: _options.scale,
+                          child: LoopBuilder(
+                            speed: _options.speed,
+                            isPaused: _options.isPaused,
+                            isReversed: _options.isReversed,
+                            builder: (_, loop) => Semantics(
+                              label: 'Đang tải',
+                              child: Tinted(
+                                tint: _options.tint,
+                                child: LoaderView(paint: widget.paint, loop: loop, value: _value),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),

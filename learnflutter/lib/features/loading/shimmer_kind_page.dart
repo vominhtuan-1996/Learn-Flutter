@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:learnflutter/features/loading/loading_kind.dart';
 import 'package:learnflutter/features/loading/widgets/demo_post.dart';
+import 'package:learnflutter/features/loading/widgets/effect_options.dart';
 import 'package:learnflutter/features/loading/widgets/loop_builder.dart';
 import 'package:learnflutter/features/loading/widgets/reveal.dart';
 import 'package:learnflutter/features/loading/widgets/shimmer_effects.dart';
@@ -21,18 +22,21 @@ class ShimmerKindPage extends StatefulWidget {
 class _ShimmerKindPageState extends State<ShimmerKindPage> with SingleTickerProviderStateMixin {
   late final AnimationController _loaded;
   final _touch = ValueNotifier<Offset?>(null);
+  final _options = EffectOptions();
   late RevealKind _reveal = widget.reveal;
 
   @override
   void initState() {
     super.initState();
-    _loaded = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+    _loaded = AnimationController(vsync: this, duration: _options.reveal);
+    _options.addListener(() => _loaded.duration = _options.reveal);
   }
 
   @override
   void dispose() {
     _loaded.dispose();
     _touch.dispose();
+    _options.dispose();
     super.dispose();
   }
 
@@ -51,7 +55,10 @@ class _ShimmerKindPageState extends State<ShimmerKindPage> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.kind.title)),
+        appBar: AppBar(
+          title: Text(widget.kind.title),
+          actions: [EffectOptionsButton(options: _options, hasReveal: true)],
+        ),
         body: SafeArea(
           child: Column(
             children: [
@@ -64,21 +71,30 @@ class _ShimmerKindPageState extends State<ShimmerKindPage> with SingleTickerProv
                   child: Listener(
                     onPointerDown: (event) => _touch.value = event.localPosition,
                     onPointerMove: (event) => _touch.value = event.localPosition,
-                    child: LoopBuilder(
-                      builder: (_, loop) => Reveal(
-                        progress: _loaded,
-                        shape: _reveal.shape,
-                        origin: _touch.value,
-                        skeleton: Semantics(
-                          label: 'Đang tải',
-                          child: EffectShimmer(
-                            effect: widget.kind.effect,
-                            loop: loop,
-                            touch: _touch,
-                            child: const DemoPost(isSkeleton: true),
+                    child: ListenableBuilder(
+                      listenable: _options,
+                      builder: (_, __) => LoopBuilder(
+                        speed: _options.speed,
+                        isPaused: _options.isPaused,
+                        isReversed: _options.isReversed,
+                        builder: (_, loop) => Reveal(
+                          progress: _loaded,
+                          shape: _reveal.shape,
+                          origin: _touch.value,
+                          skeleton: Semantics(
+                            label: 'Đang tải',
+                            child: Tinted(
+                              tint: _options.tint,
+                              child: EffectShimmer(
+                                effect: widget.kind.effect,
+                                loop: loop,
+                                touch: _touch,
+                                child: const DemoPost(isSkeleton: true),
+                              ),
+                            ),
                           ),
+                          content: const DemoPost(isSkeleton: false),
                         ),
-                        content: const DemoPost(isSkeleton: false),
                       ),
                     ),
                   ),

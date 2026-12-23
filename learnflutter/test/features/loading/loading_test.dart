@@ -197,7 +197,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       for (final size in const [Size(390, 844), Size(700, 320)]) {
         tester.view.physicalSize = size;
-        await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: LoaderKindPage(kind: kind)));
+        await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: LoaderKindPage.of(kind)));
         for (var i = 0; i < 60; i++) {
           await tester.pump(const Duration(milliseconds: 100));
           expect(tester.takeException(), isNull);
