@@ -1,7 +1,7 @@
 #!/bin/bash
-# Build APK/IPA (lib/main.dart, release) + upload lên Nexus AppHub.
-# Usage: build_ci_cd/app_hub/build_upload.sh android|ios [--shorebird]
-#   --shorebird: tạo release trên Shorebird để bản này nhận được OTA patch.
+# Tạo release Shorebird (lib/main.dart) + upload APK/IPA lên Nexus AppHub.
+# Usage: build_ci_cd/app_hub/build_upload.sh android|ios
+# Bắt buộc qua Shorebird: bản build thường không bao giờ nhận được OTA patch.
 # Yêu cầu: build_ci_cd/.env (copy từ .env.example) — xem build_ci_cd/API_UPLOAD_GUIDE.md.
 # Chạy không tương tác: RELEASE_NOTES="..." APPHUB_PUBLISH=true build_ci_cd/app_hub/build_upload.sh android
 
@@ -10,13 +10,7 @@ set -euo pipefail
 PLATFORM="${1:-}"
 case "$PLATFORM" in
   android|ios) ;;
-  *) echo "Usage: $0 android|ios [--shorebird]" >&2; exit 2 ;;
-esac
-SHOREBIRD=false
-case "${2:-}" in
-  "") ;;
-  --shorebird) SHOREBIRD=true ;;
-  *) echo "Usage: $0 android|ios [--shorebird]" >&2; exit 2 ;;
+  *) echo "Usage: $0 android|ios" >&2; exit 2 ;;
 esac
 
 PROJECT_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -44,15 +38,22 @@ if [ -z "${APPHUB_GH_TOKEN:-}" ] && [ -z "${GH_TOKEN:-}" ] && ! gh auth status >
   exit 1
 fi
 
-if $SHOREBIRD; then
-  FLUTTER_VERSION=$(sed -nE 's/.*"flutter": *"([^"]+)".*/\1/p' .fvmrc)
-  [ -n "$FLUTTER_VERSION" ] || { echo "❌ Không đọc được phiên bản Flutter từ .fvmrc." >&2; exit 1; }
-  # Kiểm tra trước khi xoá build cũ và build lâu.
-  if ! SHOREBIRD_CHECK=$(shorebird releases list 2>&1); then
-    echo "$SHOREBIRD_CHECK" | head -3 >&2
-    echo "❌ Không truy cập được Shorebird. Chạy: shorebird logout && shorebird login" >&2
-    exit 1
-  fi
+VERSION_LINE=$(grep '^version:' pubspec.yaml)
+APP_VERSION=$(echo "$VERSION_LINE" | sed -E 's/version: *([0-9.]+)\+([0-9]+).*/\1/')
+BUILD_NUMBER=$(echo "$VERSION_LINE" | sed -E 's/version: *([0-9.]+)\+([0-9]+).*/\2/')
+
+FLUTTER_VERSION=$(sed -nE 's/.*"flutter": *"([^"]+)".*/\1/p' .fvmrc)
+[ -n "$FLUTTER_VERSION" ] || { echo "❌ Không đọc được phiên bản Flutter từ .fvmrc." >&2; exit 1; }
+# Kiểm tra trước khi xoá build cũ và build lâu.
+if ! SHOREBIRD_RELEASES=$(shorebird releases list 2>&1); then
+  echo "$SHOREBIRD_RELEASES" | head -3 >&2
+  echo "❌ Không truy cập được Shorebird. Chạy: shorebird logout && shorebird login" >&2
+  exit 1
+fi
+# Dòng có dạng: 42  1.0.0+1  android: active, ios: draft  3.27.0
+if echo "$SHOREBIRD_RELEASES" | awk -v v="$APP_VERSION+$BUILD_NUMBER" '$2 == v' | grep -q "$PLATFORM: *active"; then
+  echo "❌ Shorebird đã có release $APP_VERSION+$BUILD_NUMBER cho $PLATFORM. Tăng build number trong pubspec.yaml." >&2
+  exit 1
 fi
 
 RELEASE_NOTES="${RELEASE_NOTES:-}"
@@ -76,31 +77,19 @@ mkdir -p "$OUTPUT_DIR"
 TIMESTAMP=$(date +%Y%m%d%H%M%S)
 
 if [ "$PLATFORM" = android ]; then
-  if $SHOREBIRD; then
-    shorebird release android --artifact=apk --flutter-version="$FLUTTER_VERSION" -t lib/main.dart
-  else
-    fvm flutter build apk --release -t lib/main.dart
-  fi
+  shorebird release android --artifact=apk --flutter-version="$FLUTTER_VERSION" -t lib/main.dart
   PACKAGE="$OUTPUT_DIR/learnflutter-$TIMESTAMP.apk"
   cp build/app/outputs/flutter-apk/app-release.apk "$PACKAGE"
 else
   EXPORT_OPTIONS="$PROJECT_ROOT/build_ci_cd/ExportOptions_enterprise.plist"
-  if $SHOREBIRD; then
-    shorebird release ios --flutter-version="$FLUTTER_VERSION" -t lib/main.dart \
-      --export-options-plist="$EXPORT_OPTIONS"
-  else
-    fvm flutter build ipa --release -t lib/main.dart --export-options-plist "$EXPORT_OPTIONS"
-  fi
+  shorebird release ios --flutter-version="$FLUTTER_VERSION" -t lib/main.dart \
+    --export-options-plist="$EXPORT_OPTIONS"
   FLUTTER_IPA=$(find build/ios/ipa -maxdepth 1 -type f -name "*.ipa" -print -quit)
   [ -n "$FLUTTER_IPA" ] || { echo "❌ IPA not found in build/ios/ipa/" >&2; exit 1; }
   PACKAGE="$OUTPUT_DIR/learnflutter-$TIMESTAMP.ipa"
   cp "$FLUTTER_IPA" "$PACKAGE"
 fi
 echo "✅ Package: $PACKAGE"
-
-VERSION_LINE=$(grep '^version:' pubspec.yaml)
-APP_VERSION=$(echo "$VERSION_LINE" | sed -E 's/version: *([0-9.]+)\+([0-9]+).*/\1/')
-BUILD_NUMBER=$(echo "$VERSION_LINE" | sed -E 's/version: *([0-9.]+)\+([0-9]+).*/\2/')
 
 echo "📤 Uploading to Nexus AppHub (v$APP_VERSION+$BUILD_NUMBER, publish=$APPHUB_PUBLISH)..."
 APP_PACKAGE_PATH="$PACKAGE" \
@@ -110,6 +99,14 @@ BUILD_NUMBER="$BUILD_NUMBER" \
 APP_STATUS=staging \
 RELEASE_NOTES="$RELEASE_NOTES" \
 APPHUB_PUBLISH="$APPHUB_PUBLISH" \
-  node "$PROJECT_ROOT/scripts/upload-app-package.mjs"
+  node "$PROJECT_ROOT/scripts/upload-app-package.mjs" || {
+    # Release đã nằm trên Shorebird: build lại cùng version sẽ bị từ chối, và cũng không cần.
+    cat >&2 <<RETRY
+❌ Upload lỗi. Upload lại đúng file này, không build lại:
+  (set -a; . build_ci_cd/.env; APPHUB_PUBLISH=$APPHUB_PUBLISH; set +a; node scripts/upload-app-package.mjs \\
+    --file "$PACKAGE" --platform $PLATFORM --version $APP_VERSION --build-number $BUILD_NUMBER)
+RETRY
+    exit 1
+  }
 
 echo "✅ $PLATFORM → Nexus AppHub done!"

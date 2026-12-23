@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material 3 dark theme color tokens for Live Activity notification -->
+<resources>
+    <color name="live_surface">#1C1B1F</color>
+    <color name="live_on_surface">#E6E1E5</color>
+    <color name="live_on_surface_variant">#CAC4D0</color>
+    <color name="live_primary">#9ECAFF</color>
+    <color name="live_primary_container">#00497D</color>
+    <color name="live_on_primary_container">#D3E4FF</color>
+    <color name="live_outline_variant">#49454F</color>
+    <color name="live_surface_container">#2D2C31</color>
+</resources>

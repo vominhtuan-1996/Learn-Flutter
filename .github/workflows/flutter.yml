@@ -1,0 +1,34 @@
+name: Flutter
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: learnflutter
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: echo "flutter=$(sed -nE 's/.*"flutter"[^"]*"([^"]+)".*/\1/p' .fvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.version.outputs.flutter }}
+          cache: true
+      - run: scripts/stub_mobimap_module.sh
+      - run: flutter pub get
+      - run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
+      - run: flutter test --no-pub
+      - run: bash fastlane/scripts_test.sh

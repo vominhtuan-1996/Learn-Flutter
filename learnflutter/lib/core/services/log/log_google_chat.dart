@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:isolate';
 import 'package:dio/dio.dart';
 import 'package:learnflutter/core/constants/define_constraint.dart';
 import 'package:learnflutter/core/utils/datetime_utils.dart';
@@ -107,28 +106,6 @@ class GoogleChatUtils {
   }
 }
 
-/// Lớp ConstantKeyGoogleChat lưu trữ các thông tin bảo mật và cấu hình kết nối tới phòng chat Google Chat.
-/// Nó phân tách rõ ràng giữa môi trường phát triển (Staging) và môi trường thực tế (Production) để tránh nhầm lẫn dữ liệu.
-/// Các phương thức lấy khóa, token và ID phòng chat được thiết kế theo dạng bất đồng bộ để có thể mở rộng lấy từ server nếu cần.
-/// Việc tập trung các khóa bảo mật vào một nơi giúp nâng cao khả năng quản lý và bảo trì hệ thống thông báo.
-class ConstantKeyGoogleChat {
-  // evn Production
-  static const keyPro = "AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI";
-  static const tokenPro = "wJoSK0-Wf6gL3lKINQlD0QNvZPPYW3aYtVrVAulBVrQ";
-  static const idRoomChatPro = "AAQAVUl-jME"; // ID của phòng chat Google Chat
-
-  // evn Stag
-  static const keyStag = "AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI";
-  static const tokenStag = "4nXdkH6MQPLCvZS_11RZURK7EIZ-gOYBGOm71YXOusg";
-  static const idRoomChatStag = "AAQA7k-fSVA"; // ID của phòng chat Google Chat
-
-  static Future<String> getKey() async => keyStag;
-
-  static Future<String> getToken() async => tokenStag;
-
-  static Future<String> getRoomChatId() async => idRoomChatStag;
-}
-
 /// Lớp LogGoogleChat là thành phần chính thực hiện việc gửi các gói tin báo cáo lên API của Google Chat.
 /// Nó sử dụng cơ chế Isolate để thực hiện yêu cầu mạng ở luồng riêng biệt, không làm gián đoạn trải nghiệm người dùng hiện tại.
 /// Toàn bộ quá trình chuẩn bị URL và thiết lập header được thực hiện tự động trước khi gói tin được đẩy đi qua thư viện Dio.
@@ -139,23 +116,24 @@ class LogGoogleChat {
   /// Google Chat card tối đa ~4096 ký tự trong một textParagraph.
   static const int _maxLogCharsPerMessage = 3500;
 
-  /// [sendPayloadToApi] đẩy dữ liệu lên Google Chat thông qua phương thức POST HTTP.
-  /// Chạy trong Isolate riêng để không block UI thread.
+  /// Webhook là bí mật: ai có URL đều đăng được vào phòng chat, nên không đặt trong source.
+  /// Chỉ truyền cho build nội bộ: `--dart-define=GCHAT_WEBHOOK_URL=https://chat.googleapis.com/...`
+  /// Không truyền cho build phát hành công khai, vì chuỗi này đọc được từ APK/IPA.
+  static const _webhookUrl = String.fromEnvironment('GCHAT_WEBHOOK_URL');
+
+  static bool get isConfigured => _webhookUrl.isNotEmpty;
+
+  /// Gửi [payload] lên Google Chat; không làm gì nếu chưa cấu hình webhook.
   static Future<void> sendPayloadToApi(Map<String, dynamic> payload) async {
-    final roomId = await ConstantKeyGoogleChat.getRoomChatId();
-    final key = await ConstantKeyGoogleChat.getKey();
-    final tokenGoogleChat = await ConstantKeyGoogleChat.getToken();
-    final Map<String, String> headers = {
-      'Content-Type': 'application/json',
-    };
-    Isolate.spawn((message) async {
-      await Dio().post(
-        "https://chat.googleapis.com/v1/spaces/$roomId/messages?key=$key&token=$tokenGoogleChat",
-        options:
-            Options(headers: headers, sendTimeout: const Duration(seconds: 30)),
-        data: jsonEncode(payload),
-      );
-    }, payload);
+    if (!isConfigured) return;
+    await Dio().post(
+      _webhookUrl,
+      options: Options(
+        contentType: Headers.jsonContentType,
+        sendTimeout: const Duration(seconds: 30),
+      ),
+      data: jsonEncode(payload),
+    );
   }
 
   /// [sendLogFile] đọc nội dung file log và gửi lên Google Chat.
@@ -169,7 +147,7 @@ class LogGoogleChat {
   }) async {
     try {
       String content;
-      if (file == null) return false;
+      if (!isConfigured || file == null) return false;
       content = await file.readAsString() as String;
       if (content.trim().isEmpty) return false;
 
@@ -186,7 +164,7 @@ class LogGoogleChat {
     String title = '📋 Log Report',
   }) async {
     try {
-      if (content.trim().isEmpty) return false;
+      if (!isConfigured || content.trim().isEmpty) return false;
       await _sendLogChunks(content, title: title);
       return true;
     } catch (e) {

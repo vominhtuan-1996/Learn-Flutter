@@ -2,6 +2,22 @@ import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:input_history_text_field/input_history_text_field.dart';
+import 'package:learnflutter/features/map/map_3d_objects/map_3d_objects_screen.dart';
+import 'package:learnflutter/features/adaptive_layout/adaptive_layout_screen.dart';
+import 'package:learnflutter/features/background_task/pages/back_ground_screen.dart';
+import 'package:learnflutter/features/droplet_refresh/droplet_refresh_control.dart';
+import 'package:learnflutter/features/form_validation/main_form_valid.dart' hide MyApp;
+import 'package:learnflutter/features/loadmore/page/pullup_loadmore_warpper_page.dart';
+import 'package:learnflutter/features/modern_widgets/modern_widgets_screen.dart';
+import 'package:learnflutter/features/native_bridge/native_bridge_screen.dart';
+import 'package:learnflutter/features/offline_notes/offline_notes_screen.dart';
+import 'package:learnflutter/features/pdf_export/pdf_export_screen.dart';
+import 'package:learnflutter/features/product_search/product_search_screen.dart';
+import 'package:learnflutter/features/rx_dart/rx_dart_test_screen.dart';
+import 'package:learnflutter/features/security_demo/security_demo_screen.dart';
+import 'package:learnflutter/features/voice_demo/voice_demo_screen.dart';
+import 'package:learnflutter/features/isolate/main.dart' as isolate_demo;
+import 'package:learnflutter/features/otp_input/otp_input_screen.dart';
 import 'package:learnflutter/app/localization/app_local_translate.dart';
 import 'package:learnflutter/core/animation/widget/icon_animation_widget.dart';
 import 'package:learnflutter/core/engines/engine_dialog/engine_dialog.dart';
@@ -90,6 +106,8 @@ final List<DemoGroup> demoCatalog = [
   DemoGroup('Auth', Icons.lock_outline, const Color(0xFF0D9488),
       keywords: 'login đăng nhập đăng ký mật khẩu password',
       items: [
+        DemoItem('Bảo mật', 'Lưu mã hoá bằng Keystore/Keychain, vân tay/khuôn mặt, ghim chứng chỉ.',
+            onTap: _page((_) => const SecurityDemoScreen()), keywords: 'secure storage biometric certificate pinning'),
         DemoItem('Login Screen', 'Màn hình đăng nhập chuẩn (legacy).',
             route: Routes.login),
         DemoItem('New Login Module',
@@ -296,9 +314,17 @@ final List<DemoGroup> demoCatalog = [
   DemoGroup('Input & Picker', Icons.edit_note, const Color(0xFF2563EB),
       keywords: 'nhập liệu form textfield chọn ngày',
       items: [
+        DemoItem('Form Validation', 'Kiểm tra dữ liệu nhập theo từng trường.',
+            onTap: _page((_) => FormValidationDemo()), keywords: 'kiểm tra email password'),
+        DemoItem('Giọng nói', 'Đọc văn bản và nhập bằng giọng nói tiếng Việt.',
+            onTap: _page((_) => const VoiceDemoScreen()), keywords: 'tts speech to text micro'),
         DemoItem('KeyboardTextField (Toolbar + Counter)',
             'TextField hiển thị toolbar trên keyboard, counter ký tự bên phải.',
             route: Routes.keyboardTextFieldDemoScreen),
+        DemoItem('Nhập OTP nâng cao',
+            '4 kiểu ô, 8 hiệu ứng nhập, 10 hiệu ứng trạng thái, bàn phím riêng xáo phím.',
+            onTap: _page((_) => const OtpInputScreen()),
+            keywords: 'otp pin mã xác thực animation'),
         DemoItem('Input History', 'TextField nhớ các từ đã nhập.',
             builder: (context) => InputHistoryTextField(
                 historyKey: 'search',
@@ -339,6 +365,20 @@ final List<DemoGroup> demoCatalog = [
   DemoGroup('List & Scroll', Icons.view_list, const Color(0xFF0EA5E9),
       keywords: 'danh sách cuộn sliver refresh load more',
       items: [
+        DemoItem('Kéo lên tải thêm', 'PullUpLoadMoreWrapper: kéo quá cuối danh sách để tải.',
+            onTap: _page((_) => const PullUpLoadMorePage()), keywords: 'load more'),
+        DemoItem('Giọt nước làm mới', 'WaterDropRefresh: kéo xuống để làm mới.',
+            onTap: _page((_) => Scaffold(
+                  appBar: AppBar(title: const Text('Giọt nước làm mới')),
+                  body: WaterDropRefresh(
+                    onRefresh: () => Future<void>.delayed(const Duration(seconds: 2)),
+                    child: ListView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: 30,
+                      itemBuilder: (_, i) => ListTile(title: Text('Item $i')),
+                    ),
+                  ),
+                )), keywords: 'pull to refresh droplet'),
         DemoItem('Pagination System (TikTok Style)',
             'Phân trang vô tận theo style TikTok với preload và snap.',
             route: Routes.paginationDemo),
@@ -389,7 +429,7 @@ final List<DemoGroup> demoCatalog = [
       keywords: 'đang tải skeleton spinner progress',
       items: [
         DemoItem('Hiệu ứng loading',
-            '10 kiểu shimmer, 26 vòng chờ (nâng cao 3D/hạt/sóng + GPU shader) và 3 cách hiện nội dung.',
+            '10 kiểu shimmer, 26 vòng chờ (nâng cao 3D/hạt/sóng + GPU shader) và 3 cách hiện nội dung. Chỉnh được tốc độ, màu, kích thước, chiều chạy.',
             route: Routes.shimmerWidget, keywords: 'shimmer skeleton loader animation nâng cao'),
         DemoItem('Shimmer Demo', 'BaseShimmerList, BaseShimmerBuilder và ShimmerBox dùng chung.',
             route: Routes.shimmerDemo, keywords: 'skeleton'),
@@ -430,6 +470,9 @@ final List<DemoGroup> demoCatalog = [
         DemoItem('Offline MBTiles Map',
             'Render bản đồ từ file MBTiles offline, không cần mạng.',
             route: Routes.offlineMbtilesMapScreen),
+        DemoItem('Vật thể 3D trên Google Map',
+            'Đặt model .glb lên bản đồ: nghiêng, xoay, phóng to cùng bản đồ.',
+            onTap: _page((_) => const Map3dObjectsScreen()), keywords: 'glb tilt map3d'),
         DemoItem('Google Map Base (Custom UI)',
             'Google Map với UI/control tuỳ biến phong cách riêng.',
             route: Routes.googleMapBase),
@@ -500,6 +543,10 @@ final List<DemoGroup> demoCatalog = [
   DemoGroup('Network & Data', Icons.cloud_queue, const Color(0xFF0891B2),
       keywords: 'mạng api dữ liệu queue isolate state',
       items: [
+        DemoItem('Ghi chú offline', 'Lưu trên máy trước, tự gửi khi có mạng lại.',
+            onTap: _page((_) => const OfflineNotesScreen()), keywords: 'offline sync đồng bộ connectivity'),
+        DemoItem('Xuất PDF', 'Tạo hoá đơn, xem trước, in và chia sẻ.',
+            onTap: _page((_) => const PdfExportScreen()), keywords: 'pdf printing in ấn'),
         DemoItem('Network Module Demo',
             'REST + NetworkQueue + GraphQL trong 1 màn hình.',
             route: Routes.networkDemo),
@@ -547,9 +594,30 @@ final List<DemoGroup> demoCatalog = [
             'Màn hình quét code chung — gateway cho các loại scanner.',
             route: Routes.scanScreen),
       ]),
+  DemoGroup('State & Navigation', Icons.account_tree, const Color(0xFF65A30D),
+      keywords: 'trạng thái điều hướng kiến trúc',
+      items: [
+        DemoItem('go_router', 'Tab giữ ngăn xếp riêng, trang cần đăng nhập, mở bằng deep link.',
+            route: Routes.routerDemo, keywords: 'router deep link navigation'),
+        DemoItem('Bloc + get_it', 'Bloc với event, debounce, huỷ lần tìm cũ; tiêm phụ thuộc.',
+            onTap: _page((_) => const ProductSearchScreen()), keywords: 'bloc event di dependency injection'),
+        DemoItem('RxDart', 'combineLatest, zip, merge, debounceTime, scan.',
+            onTap: _page((_) => const RxDartScreen()), keywords: 'stream reactive'),
+        DemoItem('Isolate', 'Tính toán nặng, tiến trình chạy mãi và truyền dữ liệu qua isolate.',
+            onTap: _page((_) => const isolate_demo.HomePage()), keywords: 'compute đa luồng'),
+      ]),
   DemoGroup('System & Web', Icons.settings_ethernet, const Color(0xFF475569),
       keywords: 'hệ thống trình duyệt',
       items: [
+        DemoItem('Cầu nối native', 'EventChannel (pin), Platform View và gọi hàm C bằng FFI.',
+            onTap: _page((_) => const NativeBridgeScreen()), keywords: 'platform channel ffi'),
+        DemoItem('Tác vụ nền', 'Workmanager: một lần, trì hoãn, định kỳ.',
+            onTap: _page((_) => Scaffold(
+                  appBar: AppBar(title: const Text('Tác vụ nền')),
+                  body: const BackgroundServiceScreen(),
+                )), keywords: 'background workmanager'),
+        DemoItem('WebView', 'Trang web bên trong app.',
+            route: Routes.webViewScreen, keywords: 'browser trình duyệt'),
         DemoItem('Code Push (Shorebird)', 'Kiểm tra và tải bản vá OTA.',
             builder: (_) => const OtaCheckTile(),
             keywords: 'ota patch update cập nhật'),
@@ -563,6 +631,10 @@ final List<DemoGroup> demoCatalog = [
   DemoGroup('Theme & UI Kit', Icons.palette, const Color(0xFFA855F7),
       keywords: 'giao diện màu sắc component cài đặt',
       items: [
+        DemoItem('Widget hiện đại', 'ThemeExtension, CarouselView, container transform, Autocomplete, kéo thả sắp xếp, OverlayPortal, SelectionArea.',
+            onTap: _page((_) => const ModernWidgetsScreen()), keywords: 'reorderable carousel theme'),
+        DemoItem('Bố cục thích ứng', 'Một hoặc hai khung theo độ rộng/bản lề, điều khiển bằng bàn phím.',
+            onTap: _page((_) => const AdaptiveLayoutScreen()), keywords: 'tablet foldable shortcuts focus'),
         DemoItem('Widgets Gallery',
             'Tổng hợp các widget trong shared/widgets — test trực quan.',
             route: Routes.widgetsGalleryDemo),
@@ -598,3 +670,6 @@ void _openMobiMap(BuildContext context) {
     primaryColor: tokens.colors.primary,
   );
 }
+
+void Function(BuildContext) _page(WidgetBuilder builder) =>
+    (context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));

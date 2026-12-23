@@ -45,6 +45,7 @@ class _PullUpLoadMoreWrapperState extends State<PullUpLoadMoreWrapper> {
   Future<void> _triggerLoadMore() async {
     setState(() => _isLoading = true);
     await widget.onLoadMore();
+    if (!mounted) return;
     setState(() {
       _isLoading = false;
       _overScrollExtent = 0.0;

@@ -26,6 +26,9 @@ fvm flutter test test/core/network/api_client_test.dart  # single file
 fvm flutter test --name "description substring"        # single test
 # Tests live in test/{core,data,modules}/ mirroring lib/core, repositories, features. No bloc_test/mocktail in pubspec — add before using.
 
+# On a device. Not `flutter test integration_test`: that uninstalls the app and its data
+fvm flutter run -t integration_test/app_test.dart -d <device>
+
 # Quality
 fvm dart format lib/
 fvm flutter analyze   # lenient: analysis_options.yaml ignores avoid_print, deprecated_member_use, empty_catches, etc.
@@ -78,10 +81,15 @@ lib/
 - Git root is `learn_flutter/` (parent of this dir); Flutter project is `learnflutter/`.
 - iOS has extra targets beyond Runner: `ShareExtension`, `LiveActivityExtension`, `NotificationContent`, `HomeWidget`. Extensions use manual signing matching Runner — keep in sync when touching `project.pbxproj`.
 - Dart side of native pipelines: `lib/core/services/{live_activity,home_widget,firebase_message,local_notification}` and `lib/features/share_extension`.
-- AppHub (staging sideload): `build_ci_cd/app_hub/build_upload.sh android|ios` builds `lib/main.dart` and uploads via `scripts/upload-app-package.mjs`; keys in gitignored `build_ci_cd/.env` (see `build_ci_cd/API_UPLOAD_GUIDE.md`). iOS export uses `build_ci_cd/ExportOptions_enterprise.plist` (manual In-House profiles per target). Bump `pubspec.yaml` build number per upload.
+- AppHub (staging sideload): `build_ci_cd/app_hub/build_upload.sh android|ios` always creates a Shorebird release (mandatory, so every AppHub build can be patched) from `lib/main.dart` and uploads via `scripts/upload-app-package.mjs`; keys in gitignored `build_ci_cd/.env` (see `build_ci_cd/API_UPLOAD_GUIDE.md`). iOS export uses `build_ci_cd/ExportOptions_enterprise.plist` (manual In-House profiles per target). Bump `pubspec.yaml` build number per upload.
 - App icon: `fvm dart run flutter_launcher_icons` (config `flutter_launcher_icons.yaml`) — it corrupts `ASSETCATALOG_COMPILER_*` in `project.pbxproj`; revert that file after running.
 - Release/OTA: `fastlane/` (`release_ios.sh`, `release_android.sh`, `patch.sh`; see `fastlane/SHOREBIRD_PIPELINE.md`) and `shore_bird_ci_cd/`.
 - Root `*.py` / `*.xlsx` / `*.csv` files are one-off geocoding/data scripts, not app code.
+
+- Android release signing reads gitignored `android/key.properties` (debug key without it). `MAPS_API_KEY` goes in `android/local.properties`; without it maps are blank.
+- Logs go to Google Chat only when built with `--dart-define=GCHAT_WEBHOOK_URL=...`. Never put the URL in source: the repo is public.
+- Deep link `learnflutter://open/router/...` opens the go_router demo (`Routes.generateRoute`).
+- `mobimap_module` exists on one machine only; elsewhere (CI: `.github/workflows/flutter.yml`) run `scripts/stub_mobimap_module.sh`, then `pub get`.
 
 ## 3D viewer
 

@@ -21,7 +21,9 @@ class ShareExtensionCubit extends BaseCubit<ShareExtensionState> {
     ReceiveSharingIntent.instance.getInitialMedia().then(_handle);
   }
 
-  void _handle(List<SharedMediaFile> files) {
+  void _handle(List<SharedMediaFile> received) {
+    // The plugin also reports the deep links of this app, which the navigator opens.
+    final files = received.where((f) => !f.path.startsWith('learnflutter://')).toList();
     if (files.isEmpty) return;
     final items = files.map((f) {
       // Detect maps URL → parse as location

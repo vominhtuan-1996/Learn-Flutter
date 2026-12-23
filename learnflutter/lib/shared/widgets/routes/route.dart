@@ -11,6 +11,7 @@ import 'package:learnflutter/features/nfc_scan/nfc_scan_screen.dart';
 import 'package:learnflutter/features/loading/hud_screen.dart';
 import 'package:learnflutter/features/loading/loading_effects_screen.dart';
 import 'package:learnflutter/features/loading/shimmer_demo_screen.dart';
+import 'package:learnflutter/features/router_demo/router_demo_screen.dart';
 import 'package:learnflutter/features/login/screens/login_page.dart';
 import 'package:learnflutter/features/component_demos/transformer_page_test_screen.dart';
 import 'package:learnflutter/features/component_demos/draggable_example_screen.dart';
@@ -201,6 +202,7 @@ class Routes {
   static late String? currentRoot;
 
   static const String defaultRoute = "/";
+  static const String routerDemo = "/router";
   static const String testScreen = "/test_screen";
   static const String courasel = "/courasel_screen";
   static const String nesredScroll = "/nested_scroll_screen";
@@ -456,6 +458,15 @@ class Routes {
   static String current(BuildContext context) => ModalRoute.of(context)?.settings.name ?? '';
 
   static Route<dynamic>? generateRoute(RouteSettings settings) {
+    // learnflutter://open/router/product/3 — Android đưa nguyên URI, iOS chỉ đưa phần path.
+    final path = Uri.tryParse(settings.name ?? '')?.path ?? '';
+    if (path == routerDemo || path.startsWith('$routerDemo/')) {
+      final location = path.substring(routerDemo.length);
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => RouterDemoScreen(initialLocation: location.isEmpty ? '/' : location),
+      );
+    }
     final arguments = settings.arguments != null && settings.arguments is ArgumentsScreenModel ? settings.arguments as ArgumentsScreenModel : ArgumentsScreenModel(title: "unknowns");
     switch (settings.name) {
       case talkerScreen:

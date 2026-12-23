@@ -48,7 +48,9 @@ app.*.map.json
 /android/app/release
 test/widget_test/
 windows
-android/app
+/android/app/.cxx/
+/android/app/build/
+/android/app/google-services.json
 # Clone build platforms (optional)
 linux/
 macos/
@@ -79,3 +81,7 @@ assets/models/*.tflite
 
 # AppHub build output
 output/
+
+# scripts/stub_mobimap_module.sh
+pubspec_overrides.yaml
+.dart_tool_stub/

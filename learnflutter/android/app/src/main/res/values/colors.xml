@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_avatar_bg">#4F8EF7</color>
+    <color name="widget_stat_bg">#F9FAFB</color>
+    <color name="widget_text_primary">#111827</color>
+    <color name="widget_text_secondary">#9CA3AF</color>
+    <color name="widget_text_muted">#D1D5DB</color>
+    <color name="widget_divider">#F3F4F6</color>
+    <!-- Live Activity — Material 3 tokens -->
+    <color name="live_surface">#FFFBFE</color>
+    <color name="live_on_surface">#1C1B1F</color>
+    <color name="live_on_surface_variant">#49454F</color>
+    <color name="live_primary">#0061A4</color>
+    <color name="live_primary_container">#D3E4FF</color>
+    <color name="live_on_primary_container">#001D36</color>
+    <color name="live_outline_variant">#CAC4D0</color>
+    <color name="live_surface_container">#F3EDF7</color>
+    <!-- Keep for compatibility -->
+    <color name="live_activity_bg">#FFFBFE</color>
+    <color name="live_text_primary">#1C1B1F</color>
+    <color name="live_text_secondary">#49454F</color>
+    <color name="live_accent">#0061A4</color>
+</resources>

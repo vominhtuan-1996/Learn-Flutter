@@ -7,7 +7,6 @@ import 'package:learnflutter/core/global/func_global.dart';
 import 'package:learnflutter/core/services/log/log_google_chat.dart';
 import 'package:learnflutter/features/material/component/material_textfield/material_textfield.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:http/http.dart' as http;
 
 class LogScreen extends StatefulWidget {
   const LogScreen({super.key});
@@ -100,32 +99,8 @@ class LogScreenState extends State<LogScreen> {
     return '```bash\n$rawCurl\n```';
   }
 
-  Future<void> sendPayloadToApi(String payload) async {
-    final Uri url = Uri.parse(
-        "https://chat.googleapis.com/v1/spaces/AAQAVUl-jME/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=wJoSK0-Wf6gL3lKINQlD0QNvZPPYW3aYtVrVAulBVrQ");
-    final Map<String, String> headers = {
-      'Content-Type': 'application/json',
-    };
-    // final Map<String, dynamic> body = {
-    //   'text': message,
-    // };
-
-    try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body: payload,
-      );
-
-      if (response.statusCode == 200) {
-        // Message sent successfully
-      } else {
-        // Handle error when sending message
-      }
-    } catch (e) {
-      // Handle exceptions
-    }
-  }
+  Future<void> sendPayloadToApi(String payload) =>
+      LogGoogleChat.sendPayloadToApi(jsonDecode(payload) as Map<String, dynamic>);
 
   // Implement your logic to send the message to the API her
   @override
@@ -202,7 +177,7 @@ class LogScreenState extends State<LogScreen> {
             TextButton(
               onPressed: () async {
                 final curl =
-                    '''cURL -X GET -H "Accept: application/json" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiJUdWFubnYyMS50aW4iLCJuYmYiOjE3NDgzOTUzODQsImV4cCI6MTc0ODQzODU4NCwiaWF0IjoxNzQ4Mzk1Mzg0fQ.w-yRipC4tD_bBM8h1AHnnQkr1eqMwR28OMoiO69wIvY" -H "Content-type: application/json"  "https://mapapi.fpt.vn/maintenance/api/stationPop/checkIn?checklist_id=217096&pop_name=HNIP537&lat=21.1091069&lng=105.488787&user_id=Tuannv21.tin" -L''';
+                    '''cURL -X GET -H "Accept: application/json" -H "Authorization: Bearer <token>" -H "Content-type: application/json"  "https://mapapi.fpt.vn/maintenance/api/stationPop/checkIn?checklist_id=217096&pop_name=HNIP537&lat=21.1091069&lng=105.488787&user_id=demo" -L''';
                 // Map<String, dynamic> payload = {
                 //   "cardsV2": [
                 //     {
