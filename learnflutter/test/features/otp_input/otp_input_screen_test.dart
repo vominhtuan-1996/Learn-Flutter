@@ -76,15 +76,19 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: OtpInputScreen()));
     for (final option in [
       'Gạch chân', 'Tròn', 'Nền màu', 'Trượt', 'Lật', 'Rơi xuống', 'Mờ nhoè', //
-      'Xoay', 'Mờ dần', 'Không', 'Gợn sóng', 'Quét sáng', 'Sóng lan', 'Lật vòng', 'Pháo hoa', //
+      'Xoay', 'Mờ dần', 'Không', 'Gợn sóng', 'Quét sáng', 'Sóng lan',
+      'Lật vòng', 'Pháo hoa', //
+      'Giải mã', 'Viền chạy', 'Gộp thành dấu tích', 'Rơi rụng',
+      'Gợn vòng khi nhập', //
       'Văng ra', 'Nhiễu sóng', 'Ô đang nhập phát sáng', 'Rung nhẹ khi nhập', //
-      '4', '5', '8', 'Tím', 'Ẩn ký tự', 'Hiện thoáng qua rồi mới ẩn', 'Chia đôi bằng gạch nối',
+      '4', '5', '8', 'Tím', 'Ẩn ký tự', 'Hiện thoáng qua rồi mới ẩn',
+      'Chia đôi bằng gạch nối',
       'Cho nhập chữ cái',
     ]) {
       await tester.ensureVisible(find.text(option));
       await tester.pump();
       await tester.tap(find.text(option));
-      await run(tester, 1300);
+      await run(tester, 1700);
       expect(tester.takeException(), isNull, reason: option);
       expect(input(tester).status, OtpStatus.editing, reason: option);
     }
@@ -161,6 +165,38 @@ void main() {
     final data = tester.getSemantics(find.bySemanticsLabel('Mã 6 ký tự')).getSemanticsData();
     expect(data.value, isEmpty);
     semantics.dispose();
+  });
+
+  testWidgets('scramble ends on the typed character, and never scrambles a hidden one',
+      (tester) async {
+    final cell = find.byKey(const ValueKey('otp-cell-0'));
+    Set<String?> texts() => tester
+        .widgetList<Text>(find.descendant(of: cell, matching: find.byType(Text)))
+        .map((text) => text.data)
+        .toSet();
+    for (final obscure in [false, true]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: OtpInput(
+              key: ValueKey(obscure),
+              obscure: obscure,
+              entry: OtpEntry.scramble,
+              ripple: true,
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(EditableText), '7');
+      final seen = <String?>{};
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+        seen.addAll(texts());
+      }
+      await run(tester, 300);
+      expect(texts(), {obscure ? '•' : '7'});
+      expect(seen.any((text) => RegExp(r'^\d$').hasMatch(text!) && text != '7'), !obscure);
+    }
   });
 
   testWidgets('the keypad types, erases and can be shuffled', (tester) async {
