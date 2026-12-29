@@ -79,6 +79,20 @@ class LocalNotificationService {
         DarwinNotificationCategory('NOTIF_WARNING'),
         DarwinNotificationCategory('NOTIF_PROMO'),
         DarwinNotificationCategory('NOTIF_IMAGE'),
+        DarwinNotificationCategory('NOTIF_PROGRESS'),
+        DarwinNotificationCategory('NOTIF_COUNTDOWN'),
+        DarwinNotificationCategory('NOTIF_CAROUSEL'),
+        DarwinNotificationCategory('NOTIF_RATING'),
+        DarwinNotificationCategory('NOTIF_CHAT', actions: [
+          DarwinNotificationAction.text(
+            'NOTIF_EVT_reply',
+            'Trả lời',
+            buttonTitle: 'Gửi',
+            placeholder: 'Nhập tin nhắn',
+          ),
+        ]),
+        DarwinNotificationCategory('NOTIF_CHART'),
+        DarwinNotificationCategory('NOTIF_POLL'),
       ],
     );
     final initSettings = InitializationSettings(

@@ -38,15 +38,20 @@ class _LocalNotificationDemoScreenState
   final _titleCtrl = TextEditingController(text: 'Test Notification');
   final _bodyCtrl = TextEditingController(text: 'Nội dung thông báo');
   int _delaySeconds = 5;
+  int _orderStep = 0;
+  late final StreamSubscription<NotifEvent> _eventSub;
 
   @override
   void initState() {
     super.initState();
+    _eventSub = CustomNotificationService.instance.events
+        .listen((e) => _log('📨 ${e.kind} = "${e.value}" (id=${e.id})'));
     _initService();
   }
 
   @override
   void dispose() {
+    _eventSub.cancel();
     _titleCtrl.dispose();
     _bodyCtrl.dispose();
     super.dispose();
@@ -294,6 +299,107 @@ class _LocalNotificationDemoScreenState
                     imageUrl: 'https://picsum.photos/seed/notif/800/400',
                   );
                   _log(id != null ? '✅ Image id=$id' : '⚠️ Thất bại');
+                },
+              ),
+            ]),
+            const SizedBox(height: 12),
+            const _SectionLabel(label: '🚀 Native View nâng cao'),
+            _ButtonRow(children: [
+              _Btn(
+                label: '📦 Progress',
+                color: const Color(0xFF16A34A),
+                onTap: () async {
+                  const steps = ['Đặt hàng', 'Đóng gói', 'Đang giao', 'Hoàn tất'];
+                  final step = _orderStep;
+                  _orderStep = (step + 1) % steps.length;
+                  // Cùng id: mỗi lần bấm cập nhật thông báo sang bước kế tiếp.
+                  final id = await CustomNotificationService.instance.showProgress(
+                    id: 8000,
+                    title: 'Đơn hàng #A1024',
+                    body: 'Trạng thái: ${steps[step]}',
+                    steps: steps,
+                    current: step,
+                  );
+                  _log(id != null ? '✅ Progress bước ${step + 1}' : '⚠️ Thất bại');
+                },
+              ),
+              _Btn(
+                label: '⏳ Countdown',
+                color: const Color(0xFFEA580C),
+                onTap: () async {
+                  final id = await CustomNotificationService.instance.showCountdown(
+                    title: 'Flash sale sắp kết thúc',
+                    body: 'Giảm 50% cho đơn đầu tiên.',
+                    endsAt: DateTime.now().add(const Duration(minutes: 2)),
+                  );
+                  _log(id != null ? '✅ Countdown id=$id' : '⚠️ Thất bại');
+                },
+              ),
+              _Btn(
+                label: '🎠 Carousel',
+                color: const Color(0xFF6366F1),
+                onTap: () async {
+                  final id = await CustomNotificationService.instance.showCarousel(
+                    title: 'Bộ sưu tập mới',
+                    body: '3 mẫu nổi bật tuần này.',
+                    imageUrls: [
+                      for (final seed in ['one', 'two', 'three'])
+                        'https://picsum.photos/seed/$seed/800/400',
+                    ],
+                  );
+                  _log(id != null ? '✅ Carousel id=$id' : '⚠️ Thất bại');
+                },
+              ),
+              _Btn(
+                label: '⭐ Rating',
+                color: const Color(0xFFD97706),
+                onTap: () async {
+                  final id = await CustomNotificationService.instance.showRating(
+                    title: 'Bạn thấy dịch vụ thế nào?',
+                    body: 'Chạm vào sao để đánh giá.',
+                  );
+                  _log(id != null ? '✅ Rating id=$id' : '⚠️ Thất bại');
+                },
+              ),
+              _Btn(
+                label: '💬 Chat',
+                color: const Color(0xFF2563EB),
+                onTap: () async {
+                  final id = await CustomNotificationService.instance.showChat(
+                    title: 'Lan Anh',
+                    messages: const [
+                      (sender: 'Lan Anh', text: 'Chiều nay họp lúc mấy giờ vậy?'),
+                      (sender: null, text: '3 giờ nhé'),
+                      (sender: 'Lan Anh', text: 'Ok, bạn gửi mình tài liệu trước được không?'),
+                    ],
+                  );
+                  _log(id != null ? '✅ Chat id=$id' : '⚠️ Thất bại');
+                },
+              ),
+              _Btn(
+                label: '📈 Chart',
+                color: const Color(0xFF0D9488),
+                onTap: () async {
+                  final id = await CustomNotificationService.instance.showChart(
+                    title: 'Doanh thu 12 ngày qua',
+                    body: 'Tăng so với đầu kỳ.',
+                    points: const [42, 45, 41, 48, 52, 49, 55, 61, 58, 64, 70, 68],
+                    unit: 'triệu',
+                  );
+                  _log(id != null ? '✅ Chart id=$id' : '⚠️ Thất bại');
+                },
+              ),
+              _Btn(
+                label: '🗳️ Poll',
+                color: const Color(0xFF9333EA),
+                onTap: () async {
+                  final id = await CustomNotificationService.instance.showPoll(
+                    title: 'Trưa nay ăn gì?',
+                    body: 'Chọn một món.',
+                    options: const ['Phở', 'Cơm tấm', 'Bún chả'],
+                    votes: const [5, 8, 3],
+                  );
+                  _log(id != null ? '✅ Poll id=$id' : '⚠️ Thất bại');
                 },
               ),
             ]),
