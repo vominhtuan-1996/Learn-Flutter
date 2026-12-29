@@ -29,8 +29,7 @@ class _DraggableExampleScreenState extends State<DraggableExampleScreen> {
       backgroundColor: Colors.grey.shade100,
       onDragging: (v) => setState(() => _isDragging = v),
       onDragEvent: (dx, dy) => setState(() => _lastPos = Offset(dx, dy)),
-      onDeleteWidget: () => ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Đã xoá FAB'))),
+      onDeleteWidget: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã xoá FAB'))),
       floatingActionButton: FloatingActionButton(
         backgroundColor: _isDragging ? Colors.orange : Colors.indigo,
         onPressed: () => showLoading(
@@ -85,15 +84,13 @@ class _DraggableExampleScreenState extends State<DraggableExampleScreen> {
               runSpacing: 8,
               children: [
                 FilledButton(
-                  onPressed: () =>
-                      showLoading(context: context, message: 'Đang đồng bộ...'),
+                  onPressed: () => showLoading(context: context, message: 'Đang đồng bộ...'),
                   child: const Text('Loading: ngắn'),
                 ),
                 FilledButton.tonal(
                   onPressed: () => showLoading(
                     context: context,
-                    message:
-                        'Đang tải dữ liệu cấu hình từ máy chủ, vui lòng chờ trong giây lát...',
+                    message: 'Đang tải dữ liệu cấu hình từ máy chủ, vui lòng chờ trong giây lát...',
                   ),
                   child: const Text('Loading: dài'),
                 ),
@@ -115,8 +112,7 @@ class _DraggableExampleScreenState extends State<DraggableExampleScreen> {
               alignment: Alignment.center,
               child: const Text(
                 'Sample content area',
-                style: TextStyle(
-                    color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
               ),
             ),
           ],
