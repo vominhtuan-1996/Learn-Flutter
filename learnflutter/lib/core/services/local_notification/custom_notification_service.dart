@@ -2,38 +2,42 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'local_notification_service.dart';
 
+/// Các loại thông báo có giao diện riêng. Từ [progress] trở đi cần dữ liệu, dùng các hàm showXxx.
 enum NotifType {
-  info, success, warning, promo, image,
-  progress, countdown, carousel, rating, chat, chart, poll,
+  info('NOTIF_INFO', 'Thông tin', Icons.info, Color(0xFF4F46E5), 'Xem'),
+  success('NOTIF_SUCCESS', 'Thành công', Icons.check_circle, Color(0xFF15803D), 'Đã rõ'),
+  warning('NOTIF_WARNING', 'Cảnh báo', Icons.warning, Color(0xFFC2410C), 'Xử lý'),
+  promo('NOTIF_PROMO', 'Khuyến mãi', Icons.sell, Color(0xFF7E22CE), 'Nhận ưu đãi'),
+  image('NOTIF_IMAGE', 'Hình ảnh', Icons.image, Color(0xFF0369A1), 'Xem ảnh'),
+  progress('NOTIF_PROGRESS', 'Tiến độ', Icons.local_shipping, Color(0xFF15803D), 'Xem chi tiết'),
+  countdown('NOTIF_COUNTDOWN', 'Đếm ngược', Icons.timer, Color(0xFFC2410C), 'Mua ngay'),
+  carousel('NOTIF_CAROUSEL', 'Nhiều ảnh', Icons.view_carousel, Color(0xFF4F46E5), 'Xem ngay'),
+  rating('NOTIF_RATING', 'Đánh giá', Icons.star, Color(0xFFB45309), 'Mở app'),
+  chat('NOTIF_CHAT', 'Tin nhắn', Icons.chat, Color(0xFF4F46E5), 'Mở chat'),
+  chart('NOTIF_CHART', 'Biểu đồ', Icons.show_chart, Color(0xFF15803D), 'Xem chi tiết'),
+  poll('NOTIF_POLL', 'Bình chọn', Icons.poll, Color(0xFF7E22CE), 'Mở app');
+
+  const NotifType(this.categoryId, this.label, this.icon, this.color, this.action);
+
+  /// Cho iOS biết dùng view nào của NotificationContent.
+  final String categoryId;
+  final String label;
+  final IconData icon;
+
+  /// Đủ đậm để đặt chữ trắng lên trên.
+  final Color color;
+  final String action;
 }
 
 /// Người dùng tương tác ngay trên thông báo. [kind]: `rating` (value = số sao),
 /// `vote` (value = vị trí lựa chọn, từ 0), `reply` (value = nội dung trả lời).
 typedef NotifEvent = ({int id, String kind, String value});
-
-extension _NotifTypeExt on NotifType {
-  String get categoryId {
-    switch (this) {
-      case NotifType.info:    return 'NOTIF_INFO';
-      case NotifType.success: return 'NOTIF_SUCCESS';
-      case NotifType.warning: return 'NOTIF_WARNING';
-      case NotifType.promo:   return 'NOTIF_PROMO';
-      case NotifType.image:   return 'NOTIF_IMAGE';
-      case NotifType.progress: return 'NOTIF_PROGRESS';
-      case NotifType.countdown: return 'NOTIF_COUNTDOWN';
-      case NotifType.carousel: return 'NOTIF_CAROUSEL';
-      case NotifType.rating: return 'NOTIF_RATING';
-      case NotifType.chat: return 'NOTIF_CHAT';
-      case NotifType.chart: return 'NOTIF_CHART';
-      case NotifType.poll: return 'NOTIF_POLL';
-    }
-  }
-}
 
 /// Custom native notification:
 /// - Android: RemoteViews XML via MethodChannel
@@ -138,6 +142,9 @@ class CustomNotificationService {
     /// Dữ liệu cho mẫu nâng cao. iOS: payload trả về onTap là JSON của data,
     /// kèm payload gốc ở key 'payload'.
     Map<String, Object?>? data,
+    /// Màu nhấn và chữ trên nút, chỉ có tác dụng trên Android (iOS theo loại).
+    Color? color,
+    String? action,
   }) async {
     if (kIsWeb) return null;
     final notiId = id ?? _idCounter++;
@@ -151,6 +158,7 @@ class CustomNotificationService {
     if (Platform.isAndroid) {
       return _showAndroid(
         id: notiId, title: title, body: body, payload: payload, type: type, imageUrl: imageUrl, data: data,
+        color: color, action: action,
       );
     }
     return null;
@@ -159,11 +167,13 @@ class CustomNotificationService {
   Future<int?> _showAndroid({
     required int id, required String title, required String body, required String payload,
     required NotifType type, String? imageUrl, Map<String, Object?>? data,
+    Color? color, String? action,
   }) async {
     try {
       await _channel.invokeMethod('showCustomNotification', {
         'id': id, 'title': title, 'body': body, 'payload': payload,
         'type': type.name, 'imageUrl': imageUrl, 'data': data,
+        'color': color?.toARGB32(), 'action': action,
       });
       return id;
     } catch (e) {

@@ -19,15 +19,19 @@ class NotificationActionReceiver : BroadcastReceiver() {
         @Suppress("DEPRECATION", "UNCHECKED_CAST") // the typed getter needs API 33
         val data = (intent.getSerializableExtra("data") as? HashMap<String, Any?>).orEmpty()
 
+        @Suppress("DEPRECATION")
+        val look = intent.getSerializableExtra("look") as? CustomNotificationHelper.Look
+            ?: CustomNotificationHelper.Look()
+
         when (val kind = intent.getStringExtra("kind")) {
             "rating" -> {
                 val thanks = "Cảm ơn bạn đã đánh giá $index sao!"
-                CustomNotificationHelper.show(context, id, title, thanks, kind, data = data + ("rating" to index))
+                CustomNotificationHelper.show(context, id, title, thanks, kind, data = data + ("rating" to index), look = look)
                 CustomNotificationHelper.sendEvent(id, kind, "$index")
             }
             "vote" -> {
                 CustomNotificationHelper.show(
-                    context, id, title, "Cảm ơn bạn đã bình chọn!", "poll", data = data + ("selected" to index),
+                    context, id, title, "Cảm ơn bạn đã bình chọn!", "poll", data = data + ("selected" to index), look = look,
                 )
                 CustomNotificationHelper.sendEvent(id, kind, "$index")
             }
@@ -37,7 +41,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 val messages = (data["messages"] as? List<*>).orEmpty() + hashMapOf("sender" to null, "text" to text)
                 // Posting again is required: it also ends the "sending" spinner on the reply.
                 CustomNotificationHelper.show(
-                    context, id, title, text, "chat", data = data + ("messages" to ArrayList(messages)),
+                    context, id, title, text, "chat", data = data + ("messages" to ArrayList(messages)), look = look,
                 )
                 CustomNotificationHelper.sendEvent(id, kind, text)
             }
