@@ -49,8 +49,7 @@ class _CalendarPickerTestScreenState extends State<CalendarPickerTestScreen> {
     Quarter(Quarter.current().year, 1),
   ];
 
-  String _fmt(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+  String _fmt(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   @override
   Widget build(BuildContext context) {
@@ -95,9 +94,7 @@ class _CalendarPickerTestScreenState extends State<CalendarPickerTestScreen> {
               value: _multiDates.isEmpty ? null : _multiDates,
               onChanged: (dates) => setState(() => _multiDates = dates),
             ),
-            result: _multiDates.isEmpty
-                ? '(chưa chọn)'
-                : _multiDates.map(_fmt).join(', '),
+            result: _multiDates.isEmpty ? '(chưa chọn)' : _multiDates.map(_fmt).join(', '),
           ),
           _section(
             title: '4. Multi — có giá trị mặc định',
@@ -132,8 +129,7 @@ class _CalendarPickerTestScreenState extends State<CalendarPickerTestScreen> {
               value: _rangeDatesWithDefault,
               onChanged: (dates) => setState(() => _rangeDatesWithDefault = dates),
             ),
-            result:
-                '${_fmt(_rangeDatesWithDefault.first)} → ${_fmt(_rangeDatesWithDefault.last)}',
+            result: '${_fmt(_rangeDatesWithDefault.first)} → ${_fmt(_rangeDatesWithDefault.last)}',
           ),
           _section(
             title: '7. Giới hạn firstDate / lastDate',
@@ -171,15 +167,13 @@ class _CalendarPickerTestScreenState extends State<CalendarPickerTestScreen> {
           ),
           _section(
             title: '10. BottomSheet picker — chưa có giá trị',
-            description:
-                'Mở bottom sheet style UI Kit, 2 tab: Lịch & Bánh xe.',
+            description: 'Mở bottom sheet style UI Kit, 2 tab: Lịch & Bánh xe.',
             child: CalendarBottomSheetField(
               label: 'Ngày hẹn',
               value: _bottomSheetDate,
               onChanged: (d) => setState(() => _bottomSheetDate = d),
             ),
-            result:
-                _bottomSheetDate == null ? '(chưa chọn)' : _fmt(_bottomSheetDate!),
+            result: _bottomSheetDate == null ? '(chưa chọn)' : _fmt(_bottomSheetDate!),
           ),
           _section(
             title: '11. BottomSheet picker — có default + accent cam',
@@ -188,17 +182,13 @@ class _CalendarPickerTestScreenState extends State<CalendarPickerTestScreen> {
               label: 'Ngày sự kiện',
               accentColor: const Color(0xFFEA580C),
               value: _bottomSheetDateWithDefault,
-              onChanged: (d) =>
-                  setState(() => _bottomSheetDateWithDefault = d),
+              onChanged: (d) => setState(() => _bottomSheetDateWithDefault = d),
             ),
-            result: _bottomSheetDateWithDefault == null
-                ? '(chưa chọn)'
-                : _fmt(_bottomSheetDateWithDefault!),
+            result: _bottomSheetDateWithDefault == null ? '(chưa chọn)' : _fmt(_bottomSheetDateWithDefault!),
           ),
           _section(
             title: '12. QuarterPicker — chưa có giá trị',
-            description:
-                'Chọn quý dạng Qx/yyyy. Mặc định mở ở năm hiện tại.',
+            description: 'Chọn quý dạng Qx/yyyy. Mặc định mở ở năm hiện tại.',
             child: QuarterPickerField(
               label: 'Quý',
               value: _quarter,
@@ -208,8 +198,7 @@ class _CalendarPickerTestScreenState extends State<CalendarPickerTestScreen> {
           ),
           _section(
             title: '13. QuarterPicker — default = quý hiện tại',
-            description:
-                'Khởi tạo bằng `Quarter.current()` (tính từ DateTime.now()).',
+            description: 'Khởi tạo bằng `Quarter.current()` (tính từ DateTime.now()).',
             child: QuarterPickerField(
               label: 'Quý báo cáo',
               value: _quarterWithDefault,
@@ -219,8 +208,7 @@ class _CalendarPickerTestScreenState extends State<CalendarPickerTestScreen> {
           ),
           _section(
             title: '14. QuarterPicker — min/max validation',
-            description:
-                'min = Q1/2023, max = quý hiện tại. Các quý ngoài range bị disable.',
+            description: 'min = Q1/2023, max = quý hiện tại. Các quý ngoài range bị disable.',
             child: QuarterPickerField(
               label: 'Quý hợp lệ',
               accentColor: const Color(0xFFEA580C),
@@ -233,35 +221,28 @@ class _CalendarPickerTestScreenState extends State<CalendarPickerTestScreen> {
           ),
           _section(
             title: '15. QuarterPicker — multi (chưa có giá trị)',
-            description:
-                'Mode chọn nhiều quý rời rạc, tap vào tile để toggle.',
+            description: 'Mode chọn nhiều quý rời rạc, tap vào tile để toggle.',
             child: QuarterMultiPickerField(
               label: 'Các quý',
               value: _multiQuarters,
               onChanged: (qs) => setState(() => _multiQuarters = qs),
             ),
-            result: _multiQuarters.isEmpty
-                ? '(chưa chọn)'
-                : _multiQuarters.map((q) => q.format()).join(', '),
+            result: _multiQuarters.isEmpty ? '(chưa chọn)' : _multiQuarters.map((q) => q.format()).join(', '),
           ),
           _section(
             title: '16. QuarterPicker — multi (có default + min/max)',
-            description:
-                'Default 2 quý, giới hạn min Q1/2022 → max quý hiện tại.',
+            description: 'Default 2 quý, giới hạn min Q1/2022 → max quý hiện tại.',
             child: QuarterMultiPickerField(
               label: 'Quý báo cáo',
               accentColor: const Color(0xFF7C3AED),
               value: _multiQuartersWithDefault,
               minQuarter: Quarter(2022, 1),
               maxQuarter: Quarter.current(),
-              onChanged: (qs) =>
-                  setState(() => _multiQuartersWithDefault = qs),
+              onChanged: (qs) => setState(() => _multiQuartersWithDefault = qs),
             ),
             result: _multiQuartersWithDefault.isEmpty
                 ? '(chưa chọn)'
-                : _multiQuartersWithDefault
-                    .map((q) => q.format())
-                    .join(', '),
+                : _multiQuartersWithDefault.map((q) => q.format()).join(', '),
           ),
           const SizedBox(height: 24),
         ],
@@ -311,8 +292,7 @@ class _CalendarPickerTestScreenState extends State<CalendarPickerTestScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.check_circle_outline,
-                    size: 16, color: Color(0xFF10B981)),
+                const Icon(Icons.check_circle_outline, size: 16, color: Color(0xFF10B981)),
                 const SizedBox(width: 6),
                 const Text(
                   'Kết quả: ',
@@ -321,8 +301,7 @@ class _CalendarPickerTestScreenState extends State<CalendarPickerTestScreen> {
                 Expanded(
                   child: Text(
                     result,
-                    style: const TextStyle(
-                        fontSize: 12, color: Color(0xFF374151)),
+                    style: const TextStyle(fontSize: 12, color: Color(0xFF374151)),
                   ),
                 ),
               ],

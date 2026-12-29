@@ -202,9 +202,7 @@ class _DeckDemoState extends State<_DeckDemo> with SingleTickerProviderStateMixi
             height: 8,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(4),
-              color: i == current
-                  ? widget.cards[i].colors.last
-                  : Theme.of(context).colorScheme.outlineVariant,
+              color: i == current ? widget.cards[i].colors.last : Theme.of(context).colorScheme.outlineVariant,
             ),
           ),
         const SizedBox(width: 16),

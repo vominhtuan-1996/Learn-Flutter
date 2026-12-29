@@ -64,8 +64,7 @@ class _TreeViewTestScreenState extends State<TreeViewTestScreen> {
             labelColor: const Color(0xFF2563EB),
             unselectedLabelColor: const Color(0xFF6B7280),
             indicatorColor: const Color(0xFF2563EB),
-            labelStyle:
-                const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             tabs: const [
               Tab(text: '1. Default'),
               Tab(text: '2. Expand all'),
@@ -91,8 +90,7 @@ class _TreeViewTestScreenState extends State<TreeViewTestScreen> {
             ),
             _buildIndicatorsTab(),
             _wrap(
-              desc:
-                  '`itemBuilder` custom — leaf hiện badge xanh lá, folder badge xanh dương.',
+              desc: '`itemBuilder` custom — leaf hiện badge xanh lá, folder badge xanh dương.',
               child: AppTreeView(
                 tree: _sampleTree(),
                 expandAllOnReady: true,
@@ -104,13 +102,10 @@ class _TreeViewTestScreenState extends State<TreeViewTestScreen> {
                 ),
                 itemBuilder: (context, node) {
                   final isLeaf = node.children.isEmpty;
-                  final color = isLeaf
-                      ? const Color(0xFF16A34A)
-                      : const Color(0xFF2563EB);
+                  final color = isLeaf ? const Color(0xFF16A34A) : const Color(0xFF2563EB);
                   return Container(
                     margin: const EdgeInsets.symmetric(vertical: 3),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
                       color: color.withOpacity(0.08),
                       borderRadius: BorderRadius.circular(8),
@@ -119,9 +114,7 @@ class _TreeViewTestScreenState extends State<TreeViewTestScreen> {
                     child: Row(
                       children: [
                         Icon(
-                          isLeaf
-                              ? Icons.description_outlined
-                              : Icons.folder_outlined,
+                          isLeaf ? Icons.description_outlined : Icons.folder_outlined,
                           size: 18,
                           color: color,
                         ),
@@ -138,8 +131,7 @@ class _TreeViewTestScreenState extends State<TreeViewTestScreen> {
                         ),
                         Text(
                           'L${node.level}',
-                          style: const TextStyle(
-                              fontSize: 11, color: Color(0xFF6B7280)),
+                          style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
                         ),
                       ],
                     ),
@@ -177,23 +169,14 @@ class _TreeViewTestScreenState extends State<TreeViewTestScreen> {
           Expanded(
             child: TabBarView(
               children: [
-                AppTreeView(
-                    tree: _sampleTree(),
-                    expandAllOnReady: true,
-                    indicatorStyle: TreeIndicatorStyle.upDown),
-                AppTreeView(
-                    tree: _sampleTree(),
-                    expandAllOnReady: true,
-                    indicatorStyle: TreeIndicatorStyle.rightDown),
+                AppTreeView(tree: _sampleTree(), expandAllOnReady: true, indicatorStyle: TreeIndicatorStyle.upDown),
+                AppTreeView(tree: _sampleTree(), expandAllOnReady: true, indicatorStyle: TreeIndicatorStyle.rightDown),
                 AppTreeView(
                     tree: _sampleTree(),
                     expandAllOnReady: true,
                     indicatorStyle: TreeIndicatorStyle.plusMinus,
                     indicatorColor: const Color(0xFFEA580C)),
-                AppTreeView(
-                    tree: _sampleTree(),
-                    expandAllOnReady: true,
-                    indicatorStyle: TreeIndicatorStyle.none),
+                AppTreeView(tree: _sampleTree(), expandAllOnReady: true, indicatorStyle: TreeIndicatorStyle.none),
               ],
             ),
           ),
@@ -210,11 +193,8 @@ class _TreeViewTestScreenState extends State<TreeViewTestScreen> {
           color: Colors.white,
           padding: const EdgeInsets.all(12),
           child: Text(
-            _lastTapped == null
-                ? 'Tap vào 1 node…'
-                : 'Đã tap: $_lastTapped',
-            style: const TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w600),
+            _lastTapped == null ? 'Tap vào 1 node…' : 'Đã tap: $_lastTapped',
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ),
         Expanded(
@@ -239,8 +219,7 @@ class _TreeViewTestScreenState extends State<TreeViewTestScreen> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () =>
-                      _externalController?.expandAllChildren(_externalTree),
+                  onPressed: () => _externalController?.expandAllChildren(_externalTree),
                   icon: const Icon(Icons.unfold_more_rounded, size: 18),
                   label: const Text('Expand all'),
                 ),
@@ -248,8 +227,7 @@ class _TreeViewTestScreenState extends State<TreeViewTestScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () =>
-                      _externalController?.collapseNode(_externalTree),
+                  onPressed: () => _externalController?.collapseNode(_externalTree),
                   icon: const Icon(Icons.unfold_less_rounded, size: 18),
                   label: const Text('Collapse all'),
                 ),
@@ -274,8 +252,7 @@ class _TreeViewTestScreenState extends State<TreeViewTestScreen> {
           width: double.infinity,
           color: Colors.white,
           padding: const EdgeInsets.all(12),
-          child: Text(desc,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF374151))),
+          child: Text(desc, style: const TextStyle(fontSize: 12, color: Color(0xFF374151))),
         ),
         Expanded(child: child),
       ],

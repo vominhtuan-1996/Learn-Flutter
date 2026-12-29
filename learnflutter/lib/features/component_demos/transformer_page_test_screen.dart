@@ -16,8 +16,7 @@ class TransformerPageTestScreen extends StatefulWidget {
   State<TransformerPageTestScreen> createState() => _TransformerPageTestScreenState();
 }
 
-class _TransformerPageTestScreenState extends State<TransformerPageTestScreen>
-    with SingleTickerProviderStateMixin {
+class _TransformerPageTestScreenState extends State<TransformerPageTestScreen> with SingleTickerProviderStateMixin {
   TransformerType _type = TransformerType.coverFlow;
   late final TabController _tab = TabController(length: 4, vsync: this);
 

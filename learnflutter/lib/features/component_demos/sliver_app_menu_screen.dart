@@ -109,8 +109,7 @@ class SliverAppMenuScreen extends StatelessWidget {
             title: title,
             color: color,
             items: [
-              for (final (icon, name, route) in items)
-                SliverMenuItem(icon: icon, title: name, onTap: open(route)),
+              for (final (icon, name, route) in items) SliverMenuItem(icon: icon, title: name, onTap: open(route)),
             ],
           ),
       ],
