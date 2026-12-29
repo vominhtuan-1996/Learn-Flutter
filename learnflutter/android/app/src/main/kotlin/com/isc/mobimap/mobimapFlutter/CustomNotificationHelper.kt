@@ -23,6 +23,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
+import java.io.Serializable
 import java.net.HttpURLConnection
 import java.net.URL
 import java.text.NumberFormat
@@ -39,6 +40,9 @@ object CustomNotificationHelper {
     private const val CHANNEL_NAME = "Custom View Notifications"
 
     const val REPLY_KEY = "reply_text"
+
+    /** What the caller may override. Kept in the event intents, so an update looks the same. */
+    data class Look(val payload: String = "", val action: String? = null, val color: Int? = null) : Serializable
 
     /** Set while a Flutter engine is attached; events are dropped without one. */
     var onEvent: ((Map<String, Any>) -> Unit)? = null
@@ -96,15 +100,16 @@ object CustomNotificationHelper {
         type: String = "info",
         imageUrl: String? = null,
         data: Map<String, Any?> = emptyMap(),
+        look: Look = Look(),
     ) {
         val style = Style.of(type)
         val pkg = context.packageName
         if (style == Style.IMAGE && !imageUrl.isNullOrEmpty()) {
             // Network is not allowed on the main thread. Without an image, show text only.
             val appContext = context.applicationContext
-            thread { post(appContext, id, title, body, style, loadImage(imageUrl)) }
+            thread { post(appContext, id, title, body, style, look, loadImage(imageUrl)) }
         } else if (style == Style.CHAT) {
-            postChat(context, id, title, data)
+            postChat(context, id, title, data, look)
         } else if (style == Style.CAROUSEL) {
             val urls = (data["imageUrls"] as? List<*>).orEmpty().filterIsInstance<String>().take(5)
             val appContext = context.applicationContext
@@ -112,19 +117,19 @@ object CustomNotificationHelper {
                 // Small RGB_565 images: the system drops a view whose bitmaps exceed about 5 MB.
                 val images = urls.mapNotNull { loadImage(it, 600, Bitmap.Config.RGB_565) }
                 val extra = if (images.isEmpty()) null else carouselView(pkg, images)
-                post(appContext, id, title, body, style, null, extra)
+                post(appContext, id, title, body, style, look, null, extra)
             }
         } else {
             val extra = when (style) {
                 Style.PROGRESS -> progressView(pkg, data)
                 Style.COUNTDOWN -> countdownView(pkg, remainingMs(data))
-                Style.RATING -> ratingView(context, id, title, data)
+                Style.RATING -> ratingView(context, id, title, data, look)
                 Style.CHART -> chartView(pkg, data)
-                Style.POLL -> pollView(context, id, title, data)
+                Style.POLL -> pollView(context, id, title, data, look)
                 else -> null
             }
             val timeout = if (style == Style.COUNTDOWN) remainingMs(data).coerceAtLeast(1) else 0
-            post(context, id, title, body, style, null, extra, timeout)
+            post(context, id, title, body, style, look, null, extra, timeout)
         }
     }
 
@@ -171,7 +176,7 @@ object CustomNotificationHelper {
             }
         }
 
-    private fun ratingView(context: Context, id: Int, title: String, data: Map<String, Any?>): RemoteViews {
+    private fun ratingView(context: Context, id: Int, title: String, data: Map<String, Any?>, look: Look): RemoteViews {
         val rating = (data["rating"] as? Number)?.toInt() ?: 0
         val stars = listOf(
             R.id.notif_star_1, R.id.notif_star_2, R.id.notif_star_3, R.id.notif_star_4, R.id.notif_star_5,
@@ -183,7 +188,7 @@ object CustomNotificationHelper {
                     star, if (n <= rating) R.drawable.ic_notif_promo else R.drawable.ic_notif_star_outline,
                 )
                 setInt(star, "setColorFilter", Style.RATING.tint)
-                setOnClickPendingIntent(star, eventIntent(context, id, title, "rating", data, n))
+                setOnClickPendingIntent(star, eventIntent(context, id, title, "rating", data, look, n))
             }
         }
     }
@@ -194,13 +199,14 @@ object CustomNotificationHelper {
         title: String,
         kind: String,
         data: Map<String, Any?>,
+        look: Look,
         index: Int = 0,
         flag: Int = PendingIntent.FLAG_IMMUTABLE,
     ): PendingIntent = PendingIntent.getBroadcast(
         context, id * 10 + index,
         Intent(context, NotificationActionReceiver::class.java)
             .putExtra("notif_id", id).putExtra("kind", kind).putExtra("title", title)
-            .putExtra("index", index).putExtra("data", HashMap(data)),
+            .putExtra("index", index).putExtra("data", HashMap(data)).putExtra("look", look),
         PendingIntent.FLAG_UPDATE_CURRENT or flag,
     )
 
@@ -252,7 +258,7 @@ object CustomNotificationHelper {
         }
     }
 
-    private fun pollView(context: Context, id: Int, title: String, data: Map<String, Any?>): RemoteViews? {
+    private fun pollView(context: Context, id: Int, title: String, data: Map<String, Any?>, look: Look): RemoteViews? {
         val options = (data["options"] as? List<*>).orEmpty().filterIsInstance<String>().take(4)
         if (options.isEmpty()) return null
         val given = (data["votes"] as? List<*>).orEmpty()
@@ -269,7 +275,7 @@ object CustomNotificationHelper {
                     setTextViewText(R.id.notif_poll_label, if (i == selected) "✓ $option" else option)
                     if (selected == null) {
                         // Results show only after voting.
-                        setOnClickPendingIntent(R.id.notif_poll_row, eventIntent(context, id, title, "vote", data, i))
+                        setOnClickPendingIntent(R.id.notif_poll_row, eventIntent(context, id, title, "vote", data, look, i))
                     } else {
                         val percent = (votes[i] * 100f / total).roundToInt()
                         setTextViewText(R.id.notif_poll_percent, "$percent%")
@@ -281,7 +287,7 @@ object CustomNotificationHelper {
     }
 
     /** Uses the system conversation style: it already has bubbles, avatars and inline reply. */
-    private fun postChat(context: Context, id: Int, title: String, data: Map<String, Any?>) {
+    private fun postChat(context: Context, id: Int, title: String, data: Map<String, Any?>, look: Look) {
         val style = NotificationCompat.MessagingStyle(Person.Builder().setName("Bạn").build())
         val messages = (data["messages"] as? List<*>).orEmpty().filterIsInstance<Map<*, *>>()
         val now = System.currentTimeMillis()
@@ -292,7 +298,7 @@ object CustomNotificationHelper {
         // The system writes the typed text into this intent, so it must be mutable.
         val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
         val reply = NotificationCompat.Action.Builder(
-            R.drawable.ic_notif_chat, "Trả lời", eventIntent(context, id, title, "reply", data, flag = mutable),
+            R.drawable.ic_notif_chat, "Trả lời", eventIntent(context, id, title, "reply", data, look, flag = mutable),
         ).addRemoteInput(RemoteInput.Builder(REPLY_KEY).setLabel("Nhập tin nhắn").build()).build()
 
         notify(context, id, NotificationCompat.Builder(context, CHANNEL_ID)
@@ -301,16 +307,27 @@ object CustomNotificationHelper {
             .setColor(Style.CHAT.tint)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(openAppIntent(context, id))
+            .setContentIntent(openAppIntent(context, id, look.payload))
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .addAction(reply)
             .build())
     }
 
-    private fun openAppIntent(context: Context, id: Int): PendingIntent = PendingIntent.getActivity(
+    /** The intent of flutter_local_notifications, so that a tap reaches Dart with the payload. */
+    private fun openAppIntent(
+        context: Context,
+        id: Int,
+        payload: String,
+        action: String = "SELECT_NOTIFICATION",
+    ): PendingIntent = PendingIntent.getActivity(
         context, id,
-        context.packageManager.getLaunchIntentForPackage(context.packageName),
+        Intent(context, MainActivity::class.java)
+            .setAction(action)
+            .putExtra("notificationId", id)
+            .putExtra("payload", payload)
+            .putExtra("actionId", "open")
+            .putExtra("cancelNotification", true),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
@@ -344,11 +361,13 @@ object CustomNotificationHelper {
         title: String,
         body: String,
         style: Style,
+        look: Look,
         image: Bitmap?,
         extra: RemoteViews? = null,
         timeoutMs: Long = 0, // 0 = stays until dismissed
     ) {
         val packageName = context.packageName
+        val tint = look.color ?: style.tint
         val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
 
         // Collapsed view
@@ -357,7 +376,7 @@ object CustomNotificationHelper {
             setTextViewText(R.id.notif_body, body)
             setTextViewText(R.id.notif_time, time)
             setImageViewResource(R.id.notif_icon, style.icon)
-            setInt(R.id.notif_icon, "setColorFilter", style.tint)
+            setInt(R.id.notif_icon, "setColorFilter", tint)
         }
 
         // Expanded view
@@ -367,12 +386,16 @@ object CustomNotificationHelper {
             setTextViewText(R.id.notif_time_exp, time)
             setImageViewResource(R.id.notif_icon_exp, style.icon)
             if (style.header != 0) {
-                setInt(R.id.notif_header_exp, "setBackgroundResource", style.header)
+                if (look.color != null) {
+                    setInt(R.id.notif_header_exp, "setBackgroundColor", look.color)
+                } else {
+                    setInt(R.id.notif_header_exp, "setBackgroundResource", style.header)
+                }
                 setInt(R.id.notif_icon_exp, "setColorFilter", Color.WHITE)
                 setTextColor(R.id.notif_title_exp, Color.WHITE)
                 setTextColor(R.id.notif_time_exp, Color.WHITE)
             } else {
-                setInt(R.id.notif_icon_exp, "setColorFilter", style.tint)
+                setInt(R.id.notif_icon_exp, "setColorFilter", tint)
             }
             if (style == Style.PROMO) setViewVisibility(R.id.notif_badge_exp, View.VISIBLE)
             if (extra != null) {
@@ -386,7 +409,6 @@ object CustomNotificationHelper {
             }
         }
 
-        val openPendingIntent = openAppIntent(context, id)
 
         // PendingIntent: dismiss
         val dismissPendingIntent = PendingIntent.getBroadcast(
@@ -404,13 +426,18 @@ object CustomNotificationHelper {
             .setCustomBigContentView(expanded)
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setColor(style.tint)
-            .setContentIntent(openPendingIntent)
+            .setColor(tint)
+            .setContentIntent(openAppIntent(context, id, look.payload))
             .setAutoCancel(true)
             .setOnlyAlertOnce(true) // updates with the same id stay silent
             .setTimeoutAfter(timeoutMs)
             .apply {
-                style.openLabel?.let { addAction(android.R.drawable.ic_menu_view, it, openPendingIntent) }
+                (look.action ?: style.openLabel)?.let {
+                    addAction(
+                        android.R.drawable.ic_menu_view, it,
+                        openAppIntent(context, id, look.payload, "SELECT_FOREGROUND_NOTIFICATION"),
+                    )
+                }
                 style.dismissLabel?.let { addAction(android.R.drawable.ic_delete, it, dismissPendingIntent) }
             }
             .build()

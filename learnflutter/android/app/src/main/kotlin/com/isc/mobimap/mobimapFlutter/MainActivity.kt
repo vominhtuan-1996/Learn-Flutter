@@ -35,7 +35,13 @@ class MainActivity : FlutterFragmentActivity() {
                         val type    = call.argument<String>("type") ?: "info"
                         val image   = call.argument<String>("imageUrl")
                         val data    = call.argument<Map<String, Any?>>("data") ?: emptyMap()
-                        CustomNotificationHelper.show(this, id, title, body, type, image, data)
+                        val look = CustomNotificationHelper.Look(
+                            payload = call.argument<String>("payload") ?: "",
+                            action = call.argument<String>("action"),
+                            // Dart sends the colour as an unsigned number, too big for an Int.
+                            color = call.argument<Number>("color")?.toInt(),
+                        )
+                        CustomNotificationHelper.show(this, id, title, body, type, image, data, look)
                         result.success(id)
                     }
                     else -> result.notImplemented()

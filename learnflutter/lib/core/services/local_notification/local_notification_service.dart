@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
@@ -30,6 +31,12 @@ class LocalNotificationService {
   /// Expose plugin để các service khác (CustomNotificationService) reuse
   /// cùng instance, tránh double-init native singleton.
   FlutterLocalNotificationsPlugin get plugin => _plugin;
+
+  final _taps = StreamController<String?>.broadcast();
+
+  /// Payload của thông báo vừa được bấm. Màn hình nghe ở đây, vì [init] chỉ chạy một lần trong
+  /// `main` nên callback `onTap` truyền vào sau đó không có tác dụng.
+  Stream<String?> get taps => _taps.stream;
 
   bool _initialized = false;
   int _autoId = 0;
@@ -105,6 +112,7 @@ class LocalNotificationService {
       initSettings,
       onDidReceiveNotificationResponse: (response) {
         onTap?.call(response.payload);
+        _taps.add(response.payload);
       },
       onDidReceiveBackgroundNotificationResponse: onBackgroundTap,
     );
