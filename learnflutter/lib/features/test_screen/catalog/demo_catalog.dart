@@ -16,7 +16,7 @@ import 'package:learnflutter/features/product_search/product_search_screen.dart'
 import 'package:learnflutter/features/rx_dart/rx_dart_test_screen.dart';
 import 'package:learnflutter/features/security_demo/security_demo_screen.dart';
 import 'package:learnflutter/features/voice_demo/voice_demo_screen.dart';
-import 'package:learnflutter/features/isolate/main.dart' as isolate_demo;
+import 'package:learnflutter/features/isolate/isolate_screen.dart';
 import 'package:learnflutter/features/otp_input/otp_input_screen.dart';
 import 'package:learnflutter/app/localization/app_local_translate.dart';
 import 'package:learnflutter/core/animation/widget/icon_animation_widget.dart';
@@ -603,8 +603,8 @@ final List<DemoGroup> demoCatalog = [
             onTap: _page((_) => const ProductSearchScreen()), keywords: 'bloc event di dependency injection'),
         DemoItem('RxDart', 'combineLatest, zip, merge, debounceTime, scan.',
             onTap: _page((_) => const RxDartScreen()), keywords: 'stream reactive'),
-        DemoItem('Isolate', 'Tính toán nặng, tiến trình chạy mãi và truyền dữ liệu qua isolate.',
-            onTap: _page((_) => const isolate_demo.HomePage()), keywords: 'compute đa luồng'),
+        DemoItem('Isolate', 'Đo độ giật khi tính nặng, worker chạy mãi, chi phí truyền dữ liệu.',
+            onTap: _page((_) => const IsolateScreen()), keywords: 'compute đa luồng worker'),
       ]),
   DemoGroup('System & Web', Icons.settings_ethernet, const Color(0xFF475569),
       keywords: 'hệ thống trình duyệt',

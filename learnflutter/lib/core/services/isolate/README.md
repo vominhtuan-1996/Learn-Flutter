@@ -20,7 +20,7 @@ Các demo Isolate khác (truyền dữ liệu, tiến trình vô hạn, so sánh
 | --- | --- |
 | Tính toán một lần, trả một kết quả (decode JSON object, map list lớn, tính fib) | `AppIsolateHandler().compute(...)` |
 | Mảng JSON lớn, muốn nhận từng phần tử / map sang model trong Isolate / cần timeout có kill Isolate | `parseJson<T>(...)` |
-| Worker chạy lâu, giao tiếp 2 chiều liên tục | Tự viết `Isolate.spawn` + `SendPort` (xem `lib/features/isolate/infinite_process_page.dart`) |
+| Worker chạy lâu, giao tiếp 2 chiều liên tục | Tự viết `Isolate.spawn` + `SendPort` (xem `lib/features/isolate/pi_worker_cubit.dart`) |
 
 ## API
 
