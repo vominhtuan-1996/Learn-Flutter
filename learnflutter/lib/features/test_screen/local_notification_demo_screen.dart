@@ -6,9 +6,9 @@ import 'package:learnflutter/core/services/home_widget/home_widget_service.dart'
 import 'package:learnflutter/core/services/live_activity/live_activity_data.dart';
 import 'package:learnflutter/core/services/live_activity/live_activity_service.dart';
 import 'package:learnflutter/core/services/local_notification/local_notification_service.dart';
-import 'package:learnflutter/core/services/local_notification/local_notification_widget.dart';
 import 'package:learnflutter/shared/widgets/inputs/keyboard_textfield/keyboard_textfield.dart';
 import 'package:learnflutter/core/services/local_notification/custom_notification_service.dart';
+import 'package:learnflutter/features/test_screen/widgets/notification_customizer.dart';
 
 /// Demo màn hình test [LocalNotificationService].
 ///
@@ -40,33 +40,36 @@ class _LocalNotificationDemoScreenState
   int _delaySeconds = 5;
   int _orderStep = 0;
   late final StreamSubscription<NotifEvent> _eventSub;
+  late final StreamSubscription<String?> _tapSub;
 
   @override
   void initState() {
     super.initState();
     _eventSub = CustomNotificationService.instance.events
         .listen((e) => _log('📨 ${e.kind} = "${e.value}" (id=${e.id})'));
+    _tapSub = _service.taps.listen((payload) {
+      setState(() => _lastTapPayload = payload ?? '(empty)');
+      _log('Notification tapped → payload: ${payload ?? '(empty)'}');
+    });
     _initService();
   }
 
   @override
   void dispose() {
     _eventSub.cancel();
+    _tapSub.cancel();
     _titleCtrl.dispose();
     _bodyCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _initService() async {
-    await _service.init(
-      onTap: (payload) {
-        setState(() => _lastTapPayload = payload ?? '(empty)');
-        _log('Notification tapped → payload: ${payload ?? '(empty)'}');
-      },
-    );
+    await _service.init();
+    if (!mounted) return;
     setState(() => _initialized = true);
     _log('Service initialized');
     final enabled = await _service.isEnabled();
+    if (!mounted) return;
     setState(() => _permissionGranted = enabled);
     _log('isEnabled() = $enabled');
   }
@@ -234,74 +237,13 @@ class _LocalNotificationDemoScreenState
               onDelayed: _showDelayed,
             ),
             const SizedBox(height: 12),
-            const _SectionLabel(label: '🎨 Custom Native View'),
-            _ButtonRow(children: [
-              _Btn(
-                label: 'ℹ️ Info',
-                color: const Color(0xFF6366F1),
-                onTap: () async {
-                  final id = await CustomNotificationService.instance.show(
-                    title: _titleCtrl.text.trim().isEmpty ? 'Thông báo mới' : _titleCtrl.text.trim(),
-                    body: _bodyCtrl.text.trim().isEmpty ? 'Bạn có tin nhắn mới từ hệ thống.' : _bodyCtrl.text.trim(),
-                    type: NotifType.info,
-                    payload: 'notif_info',
-                  );
-                  _log(id != null ? '✅ Info id=$id' : '⚠️ Thất bại');
-                },
-              ),
-              _Btn(
-                label: '✅ Success',
-                color: const Color(0xFF16A34A),
-                onTap: () async {
-                  final id = await CustomNotificationService.instance.show(
-                    title: 'Thành công',
-                    body: 'Đồng bộ dữ liệu hoàn tất. Tất cả thay đổi đã được lưu.',
-                    type: NotifType.success,
-                    payload: 'notif_success',
-                  );
-                  _log(id != null ? '✅ Success id=$id' : '⚠️ Thất bại');
-                },
-              ),
-              _Btn(
-                label: '⚠️ Warning',
-                color: const Color(0xFFEA580C),
-                onTap: () async {
-                  final id = await CustomNotificationService.instance.show(
-                    title: 'Cảnh báo hệ thống',
-                    body: 'Phiên đăng nhập sắp hết hạn sau 5 phút. Vui lòng lưu công việc và đăng nhập lại.',
-                    type: NotifType.warning,
-                    payload: 'notif_warning',
-                  );
-                  _log(id != null ? '✅ Warning id=$id' : '⚠️ Thất bại');
-                },
-              ),
-              _Btn(
-                label: '🎁 Promo',
-                color: const Color(0xFF7C3AED),
-                onTap: () async {
-                  final id = await CustomNotificationService.instance.show(
-                    title: 'Ưu đãi đặc biệt hôm nay!',
-                    body: 'Giảm 30% cho tất cả gói dịch vụ cao cấp. Chỉ còn 2 giờ để nhận ưu đãi này.',
-                    type: NotifType.promo,
-                    payload: 'notif_promo',
-                  );
-                  _log(id != null ? '✅ Promo id=$id' : '⚠️ Thất bại');
-                },
-              ),
-              _Btn(
-                label: '🖼️ Image',
-                color: const Color(0xFF0EA5E9),
-                onTap: () async {
-                  final id = await CustomNotificationService.instance.show(
-                    title: 'Ảnh mới từ hệ thống',
-                    body: 'Nhấn để xem chi tiết hình ảnh.',
-                    type: NotifType.image,
-                    imageUrl: 'https://picsum.photos/seed/notif/800/400',
-                  );
-                  _log(id != null ? '✅ Image id=$id' : '⚠️ Thất bại');
-                },
-              ),
-            ]),
+            const _SectionLabel(label: '🎨 Tuỳ biến giao diện thông báo'),
+            NotificationCustomizer(
+              title: _titleCtrl,
+              body: _bodyCtrl,
+              onLog: _log,
+              onSent: (id) => setState(() => _lastShownId = id),
+            ),
             const SizedBox(height: 12),
             const _SectionLabel(label: '🚀 Native View nâng cao'),
             _ButtonRow(children: [
@@ -553,49 +495,6 @@ class _LocalNotificationDemoScreenState
                   ),
                   'big-picture',
                 ),
-              ),
-            ]),
-            const SizedBox(height: 12),
-            const _SectionLabel(label: '🎨 In-App Custom Banner'),
-            _ButtonRow(children: [
-              _Btn(
-                label: 'Info',
-                color: const Color(0xFF2563EB),
-                onTap: () => LocalNotificationOverlay.show(
-                  context,
-                  title: 'Thông báo',
-                  body: 'Đây là in-app custom banner.',
-                  icon: Icons.info_outline,
-                  color: const Color(0xFF2563EB),
-                  onTap: () => _log('In-app banner tapped'),
-                ),
-              ),
-              _Btn(
-                label: 'Success',
-                color: const Color(0xFF16A34A),
-                onTap: () => LocalNotificationOverlay.show(
-                  context,
-                  title: 'Thành công',
-                  body: 'Đồng bộ dữ liệu hoàn tất.',
-                  icon: Icons.check_circle_outline,
-                  color: const Color(0xFF16A34A),
-                ),
-              ),
-              _Btn(
-                label: 'Error',
-                color: const Color(0xFFEF4444),
-                onTap: () => LocalNotificationOverlay.show(
-                  context,
-                  title: 'Lỗi',
-                  body: 'Không kết nối được đến máy chủ.',
-                  icon: Icons.error_outline,
-                  color: const Color(0xFFEF4444),
-                ),
-              ),
-              _Btn(
-                label: 'Dismiss',
-                color: const Color(0xFF6B7280),
-                onTap: LocalNotificationOverlay.dismiss,
               ),
             ]),
             const SizedBox(height: 12),
