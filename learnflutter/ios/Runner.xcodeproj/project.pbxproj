@@ -32,6 +32,7 @@
 		BB0000041CF9000F007C1234 /* WarningNotificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000041CF9000F007C0000 /* WarningNotificationView.swift */; };
 		BB0000051CF9000F007C1234 /* PromoNotificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000051CF9000F007C0000 /* PromoNotificationView.swift */; };
 		BB0000071CF9000F007C1234 /* ImageNotificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000071CF9000F007C0000 /* ImageNotificationView.swift */; };
+		BB0000081CF9000F007C1234 /* AdvancedNotificationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000081CF9000F007C0000 /* AdvancedNotificationViews.swift */; };
 		CA8A63279F647908CCC97188 /* Pods_NotificationContent.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 569A6AA0CCFB51BD76A9275D /* Pods_NotificationContent.framework */; };
 		CC0000011CF9000F007C1234 /* InfoNotificationView.xib in Resources */ = {isa = PBXBuildFile; fileRef = CC0000011CF9000F007C0000 /* InfoNotificationView.xib */; };
 		CC0000021CF9000F007C1234 /* SuccessNotificationView.xib in Resources */ = {isa = PBXBuildFile; fileRef = CC0000021CF9000F007C0000 /* SuccessNotificationView.xib */; };
@@ -166,6 +167,7 @@
 		BB0000041CF9000F007C0000 /* WarningNotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarningNotificationView.swift; sourceTree = "<group>"; };
 		BB0000051CF9000F007C0000 /* PromoNotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromoNotificationView.swift; sourceTree = "<group>"; };
 		BB0000071CF9000F007C0000 /* ImageNotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageNotificationView.swift; sourceTree = "<group>"; };
+		BB0000081CF9000F007C0000 /* AdvancedNotificationViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvancedNotificationViews.swift; sourceTree = "<group>"; };
 		CC0000011CF9000F007C0000 /* InfoNotificationView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = InfoNotificationView.xib; sourceTree = "<group>"; };
 		CC0000021CF9000F007C0000 /* SuccessNotificationView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = SuccessNotificationView.xib; sourceTree = "<group>"; };
 		CC0000031CF9000F007C0000 /* WarningNotificationView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = WarningNotificationView.xib; sourceTree = "<group>"; };
@@ -429,6 +431,7 @@
 				BB0000051CF9000F007C0000 /* PromoNotificationView.swift */,
 				CC0000041CF9000F007C0000 /* PromoNotificationView.xib */,
 				BB0000071CF9000F007C0000 /* ImageNotificationView.swift */,
+				BB0000081CF9000F007C0000 /* AdvancedNotificationViews.swift */,
 			);
 			path = views;
 			sourceTree = "<group>";
@@ -917,6 +920,7 @@
 				BB0000041CF9000F007C1234 /* WarningNotificationView.swift in Sources */,
 				BB0000051CF9000F007C1234 /* PromoNotificationView.swift in Sources */,
 				BB0000071CF9000F007C1234 /* ImageNotificationView.swift in Sources */,
+				BB0000081CF9000F007C1234 /* AdvancedNotificationViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

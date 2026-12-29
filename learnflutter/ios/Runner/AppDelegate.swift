@@ -29,6 +29,7 @@ struct LiveActivityAttributes: ActivityAttributes {
 
     // Lưu [String: Any] tránh @available trên stored property.
     private var liveActivities: [String: Any] = [:]
+    private var notifEvents: FlutterMethodChannel?
 
     override func application(
         _ application: UIApplication,
@@ -43,6 +44,12 @@ struct LiveActivityAttributes: ActivityAttributes {
 
         if let registrar = self.registrar(forPlugin: "NativeBridgeDemo") {
             NativeBridgeDemo.register(with: registrar)
+        }
+
+        if let registrar = self.registrar(forPlugin: "CustomNotificationEvents") {
+            notifEvents = FlutterMethodChannel(
+                name: "com.learnflutter/custom_notification", binaryMessenger: registrar.messenger()
+            )
         }
 
         UNUserNotificationCenter.current().delegate = self
@@ -177,7 +184,21 @@ struct LiveActivityAttributes: ActivityAttributes {
         let action   = response.actionIdentifier
         let category = response.notification.request.content.categoryIdentifier
         NSLog("🟢 didReceive action='%@' category='%@'", action, category)
-        completionHandler()
+
+        // "NOTIF_EVT_<kind>_<value>" from NotificationContent: send to CustomNotificationService.
+        if action.hasPrefix("NOTIF_EVT_") {
+            let parts = action.dropFirst("NOTIF_EVT_".count).split(separator: "_", maxSplits: 1).map(String.init)
+            let text = (response as? UNTextInputNotificationResponse)?.userText
+            notifEvents?.invokeMethod("onEvent", arguments: [
+                "id": Int(response.notification.request.identifier) ?? -1,
+                "kind": parts.first ?? "",
+                "value": text ?? (parts.count > 1 ? parts[1] : ""),
+            ])
+            completionHandler()
+            return
+        }
+        // Lets the plugins (flutter_local_notifications, Firebase) report the tap to Dart.
+        super.userNotificationCenter(center, didReceive: response, withCompletionHandler: completionHandler)
     }
 }
 
