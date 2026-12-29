@@ -9,6 +9,13 @@ enum NotifCategory {
     static let warning = "NOTIF_WARNING"
     static let promo   = "NOTIF_PROMO"
     static let image   = "NOTIF_IMAGE"
+    static let progress  = "NOTIF_PROGRESS"
+    static let countdown = "NOTIF_COUNTDOWN"
+    static let carousel  = "NOTIF_CAROUSEL"
+    static let rating    = "NOTIF_RATING"
+    static let chat      = "NOTIF_CHAT"
+    static let chart     = "NOTIF_CHART"
+    static let poll      = "NOTIF_POLL"
 }
 
 class NotificationViewController: UIViewController, UNNotificationContentExtension {
@@ -53,6 +60,17 @@ class NotificationViewController: UIViewController, UNNotificationContentExtensi
 
     func didReceive(_ response: UNNotificationResponse,
                     completionHandler: @escaping (UNNotificationContentExtensionResponseOption) -> Void) {
+        if let reply = response as? UNTextInputNotificationResponse, let chat = contentView as? ChatNotificationView {
+            chat.addBubble(reply.userText, sender: nil)
+            resizeToFit()
+            // Let the user see the bubble before the notification closes.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { completionHandler(.dismissAndForwardAction) }
+            return
+        }
+        if response.actionIdentifier.hasPrefix("NOTIF_EVT_") {
+            completionHandler(.dismissAndForwardAction)
+            return
+        }
         switch response.actionIdentifier {
         case "ACTION_OPEN": completionHandler(.dismissAndForwardAction)
         default:            completionHandler(.dismiss)
@@ -79,6 +97,15 @@ class NotificationViewController: UIViewController, UNNotificationContentExtensi
         let open: () -> Void    = { [weak self] in self?.extensionContext?.performNotificationDefaultAction() }
         let dismiss: () -> Void = { [weak self] in self?.extensionContext?.dismissNotificationContentExtension() }
 
+        func advanced(_ v: AdvancedNotificationView) -> AdvancedNotificationView {
+            v.onOpen    = open
+            v.onDismiss = dismiss
+            v.onOfferSubmit = { [weak self] id, title in
+                self?.extensionContext?.notificationActions = [UNNotificationAction(identifier: id, title: title)]
+            }
+            return v
+        }
+
         switch category {
         case NotifCategory.success:
             let v = SuccessNotificationView.fromXib()
@@ -98,6 +125,20 @@ class NotificationViewController: UIViewController, UNNotificationContentExtensi
             v.onOpen    = open
             v.onDismiss = dismiss
             return v
+        case NotifCategory.progress:
+            return advanced(ProgressNotificationView())
+        case NotifCategory.countdown:
+            return advanced(CountdownNotificationView())
+        case NotifCategory.carousel:
+            return advanced(CarouselNotificationView())
+        case NotifCategory.rating:
+            return advanced(RatingNotificationView())
+        case NotifCategory.chat:
+            return advanced(ChatNotificationView())
+        case NotifCategory.chart:
+            return advanced(ChartNotificationView())
+        case NotifCategory.poll:
+            return advanced(PollNotificationView())
         default:
             let v = InfoNotificationView.fromXib()
             v.onOpen    = open

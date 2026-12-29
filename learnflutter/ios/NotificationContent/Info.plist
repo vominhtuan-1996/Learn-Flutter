@@ -31,8 +31,17 @@
 				<string>NOTIF_WARNING</string>
 				<string>NOTIF_PROMO</string>
 				<string>NOTIF_IMAGE</string>
+				<string>NOTIF_PROGRESS</string>
+				<string>NOTIF_COUNTDOWN</string>
+				<string>NOTIF_CAROUSEL</string>
+				<string>NOTIF_RATING</string>
+				<string>NOTIF_CHAT</string>
+				<string>NOTIF_CHART</string>
+				<string>NOTIF_POLL</string>
 			</array>
 			<key>UNNotificationExtensionDefaultContentHidden</key>
+			<true/>
+			<key>UNNotificationExtensionUserInteractionEnabled</key>
 			<true/>
 			<key>UNNotificationExtensionInitialContentSizeRatio</key>
 			<real>0.6</real>
