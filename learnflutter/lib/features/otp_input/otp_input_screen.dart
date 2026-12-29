@@ -31,6 +31,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
     OtpEntry.drop: 'Rơi xuống',
     OtpEntry.blur: 'Mờ nhoè',
     OtpEntry.spin: 'Xoay',
+    OtpEntry.scramble: 'Giải mã',
     OtpEntry.fade: 'Mờ dần',
     OtpEntry.none: 'Không',
   };
@@ -38,17 +39,20 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
     OtpVerifyEffect.pulse: 'Nhấp nháy',
     OtpVerifyEffect.wave: 'Gợn sóng',
     OtpVerifyEffect.scan: 'Quét sáng',
+    OtpVerifyEffect.orbit: 'Viền chạy',
   };
   static const _successEffects = {
     OtpSuccessEffect.pop: 'Nảy lên',
     OtpSuccessEffect.wave: 'Sóng lan',
     OtpSuccessEffect.flip: 'Lật vòng',
     OtpSuccessEffect.sparks: 'Pháo hoa',
+    OtpSuccessEffect.merge: 'Gộp thành dấu tích',
   };
   static const _errorEffects = {
     OtpErrorEffect.shake: 'Rung lắc',
     OtpErrorEffect.scatter: 'Văng ra',
     OtpErrorEffect.glitch: 'Nhiễu sóng',
+    OtpErrorEffect.fall: 'Rơi rụng',
   };
   static final _accents = {
     const Color(0xFF2563EB): 'Xanh dương',
@@ -72,6 +76,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
   bool _letters = false;
   bool _peek = false;
   bool _glow = false;
+  bool _ripple = false;
   bool _haptics = false;
   bool _keypad = false;
   bool _shuffled = false;
@@ -156,7 +161,8 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
     _isPreview = true;
     _controller.setText(_code);
     setState(() => _status = status);
-    await Future<void>.delayed(const Duration(milliseconds: 1100));
+    // Long enough for the longest success effect.
+    await Future<void>.delayed(Duration(milliseconds: status == OtpStatus.success ? 1500 : 1100));
     if (mounted && round == _round) _restart();
   }
 
@@ -265,6 +271,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                       errorEffect: _errorEffect,
                       peek: _peek,
                       glow: _glow,
+                      ripple: _ripple,
                       hapticOnType: _haptics,
                       useNativeKeyboard: !_keypad,
                       accent: _accent,
@@ -330,6 +337,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                     _switch('Hiện thoáng qua rồi mới ẩn', _peek,
                         _obscure ? (v) => setState(() => _peek = v) : null),
                     _switch('Ô đang nhập phát sáng', _glow, (v) => setState(() => _glow = v)),
+                    _switch('Gợn vòng khi nhập', _ripple, (v) => setState(() => _ripple = v)),
                     _switch('Rung nhẹ khi nhập', _haptics, (v) => setState(() => _haptics = v)),
                     _switch('Chia đôi bằng gạch nối', _grouped,
                         _length.isEven ? (v) => setState(() => _grouped = v) : null,

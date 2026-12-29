@@ -945,7 +945,7 @@ class Routes {
         );
       case materialSegmentedScreen:
         return SlideRightRoute(
-          routeSettings: RouteSettings(name: silderVerticalScreen),
+          routeSettings: RouteSettings(name: materialSegmentedScreen),
           builder: (_) => MaterialSegmentedScreen(),
         );
       case animationScreen:

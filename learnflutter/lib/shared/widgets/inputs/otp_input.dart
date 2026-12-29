@@ -53,6 +53,9 @@ class OtpInput extends StatefulWidget {
   /// A soft light around the cell that is next.
   final bool glow;
 
+  /// A ring spreads from a cell when a character lands in it.
+  final bool ripple;
+
   /// A light tap for every character.
   final bool hapticOnType;
 
@@ -83,6 +86,7 @@ class OtpInput extends StatefulWidget {
     this.errorEffect = OtpErrorEffect.shake,
     this.peek = false,
     this.glow = false,
+    this.ripple = false,
     this.hapticOnType = false,
     this.useNativeKeyboard = true,
     this.groupSize = 0,
@@ -131,8 +135,10 @@ class _OtpInputState extends State<OtpInput> with SingleTickerProviderStateMixin
     } else if (widget.status == OtpStatus.verifying) {
       _motion.repeat(period: const Duration(milliseconds: 1100));
     } else if (_motion.value == 0) {
-      final isError = widget.status == OtpStatus.error;
-      _motion.animateTo(1, duration: Duration(milliseconds: isError ? 500 : 800));
+      final milliseconds = widget.status == OtpStatus.error
+          ? (widget.errorEffect == OtpErrorEffect.fall ? 800 : 500)
+          : (widget.successEffect == OtpSuccessEffect.merge ? 1400 : 800);
+      _motion.animateTo(1, duration: Duration(milliseconds: milliseconds));
     }
   }
 
@@ -240,6 +246,7 @@ class _OtpInputState extends State<OtpInput> with SingleTickerProviderStateMixin
           accent: accent,
           hasCursor: isNext && cell.value.isEmpty,
           hasGlow: isNext && widget.glow,
+          ripple: widget.ripple && !MediaQuery.disableAnimationsOf(context),
           obscure: widget.obscure,
           peek: widget.peek,
           entry: MediaQuery.disableAnimationsOf(context) ? OtpEntry.none : widget.entry,
@@ -250,11 +257,12 @@ class _OtpInputState extends State<OtpInput> with SingleTickerProviderStateMixin
     );
 
     return CustomPaint(
-      foregroundPainter: OtpSparksPainter(
-        progress: _motion,
-        color: accent,
-        isActive: isSuccess && widget.successEffect == OtpSuccessEffect.sparks,
-      ),
+      foregroundPainter: switch (widget.successEffect) {
+        OtpSuccessEffect.sparks when isSuccess =>
+          OtpSparksPainter(progress: _motion, color: accent),
+        OtpSuccessEffect.merge when isSuccess => OtpCheckPainter(progress: _motion, color: accent),
+        _ => null,
+      },
       child: FittedBox(
         fit: BoxFit.scaleDown,
         // The custom cells leave the hidden field readable, so a secret code needs its own label.
@@ -290,6 +298,7 @@ class _OtpCell extends StatefulWidget {
     required this.accent,
     required this.hasCursor,
     required this.hasGlow,
+    required this.ripple,
     required this.obscure,
     required this.peek,
     required this.entry,
@@ -303,6 +312,7 @@ class _OtpCell extends StatefulWidget {
   final Color accent;
   final bool hasCursor;
   final bool hasGlow;
+  final bool ripple;
   final bool obscure;
   final bool peek;
   final OtpEntry entry;
@@ -313,14 +323,19 @@ class _OtpCell extends StatefulWidget {
   State<_OtpCell> createState() => _OtpCellState();
 }
 
-class _OtpCellState extends State<_OtpCell> {
+class _OtpCellState extends State<_OtpCell> with SingleTickerProviderStateMixin {
   static const _peekFor = Duration(milliseconds: 700);
 
+  late final _ripple =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
   Timer? _peek;
 
   @override
   void didUpdateWidget(_OtpCell old) {
     super.didUpdateWidget(old);
+    if (widget.ripple && widget.value.isNotEmpty && old.value != widget.value) {
+      _ripple.forward(from: 0);
+    }
     if (!widget.peek || !widget.obscure || widget.value.isEmpty) {
       _peek?.cancel();
     } else if (old.value != widget.value) {
@@ -332,6 +347,7 @@ class _OtpCellState extends State<_OtpCell> {
   @override
   void dispose() {
     _peek?.cancel();
+    _ripple.dispose();
     super.dispose();
   }
 
@@ -358,7 +374,17 @@ class _OtpCellState extends State<_OtpCell> {
                 borderRadius: decoration.borderRadius,
                 color: widget.accent.withValues(alpha: 0.4 * pose.light),
               ),
-              child: child,
+              child: CustomPaint(
+                painter: OtpRipplePainter(
+                  progress: _ripple,
+                  color: widget.accent,
+                  shape: decoration,
+                ),
+                foregroundPainter: pose.orbit == null
+                    ? null
+                    : OtpOrbitPainter(turn: pose.orbit!, color: widget.accent, shape: decoration),
+                child: child,
+              ),
             ),
           ),
         );
@@ -381,7 +407,7 @@ class _OtpCellState extends State<_OtpCell> {
           duration: Duration(
             milliseconds: switch (widget.entry) {
               OtpEntry.none => 0,
-              OtpEntry.drop => 420,
+              OtpEntry.drop || OtpEntry.scramble => 420,
               _ => 240,
             },
           ),
