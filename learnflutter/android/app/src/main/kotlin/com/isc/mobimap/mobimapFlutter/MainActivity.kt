@@ -10,6 +10,11 @@ class MainActivity : FlutterFragmentActivity() {
     private val CUSTOM_NOTIF_CHANNEL = "com.learnflutter/custom_notification"
     private val LIVE_ACTIVITY_CHANNEL = "live_activity"
 
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        CustomNotificationHelper.onEvent = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -18,15 +23,19 @@ class MainActivity : FlutterFragmentActivity() {
         NativeBridgeDemo.register(this, flutterEngine)
 
         // Custom notification bridge (existing)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CUSTOM_NOTIF_CHANNEL)
+        val notifChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CUSTOM_NOTIF_CHANNEL)
+        CustomNotificationHelper.onEvent = { notifChannel.invokeMethod("onEvent", it) }
+        notifChannel
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "showCustomNotification" -> {
                         val id      = call.argument<Int>("id") ?: 0
                         val title   = call.argument<String>("title") ?: ""
                         val body    = call.argument<String>("body") ?: ""
-                        val payload = call.argument<String>("payload") ?: ""
-                        CustomNotificationHelper.show(this, id, title, body, payload)
+                        val type    = call.argument<String>("type") ?: "info"
+                        val image   = call.argument<String>("imageUrl")
+                        val data    = call.argument<Map<String, Any?>>("data") ?: emptyMap()
+                        CustomNotificationHelper.show(this, id, title, body, type, image, data)
                         result.success(id)
                     }
                     else -> result.notImplemented()

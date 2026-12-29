@@ -100,6 +100,9 @@
         <!-- Dismiss custom notification via BroadcastReceiver -->
         <receiver
             android:exported="false"
+            android:name=".NotificationActionReceiver" />
+        <receiver
+            android:exported="false"
             android:name=".NotificationDismissReceiver">
             <intent-filter>
                 <action android:name="com.learnflutter.DISMISS_NOTIFICATION" />
